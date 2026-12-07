@@ -20,7 +20,6 @@ retriesExhausted, other | startFailed | error | retry | The route could not star
 validation | invalidRouteApp | error | none | The route names no app.
 validation | invalidRouteDevice | error | chooseDevice | X32 is not a known output device.
 validation | invalidRouteChannels | error | chooseDevice | Channels 5,6 do not fit: X32 has 4 output channels.
-validation | invalidRouteDuplicatePair | error | chooseDevice | Channels 3,4 of X32 are also used by another route.
 validation | invalidRouteDuplicateID | error | none | The route id is used more than once.
 teardown failures | teardownLeftovers | warning | none | 2 teardown steps failed. A tap or aggregate device likely stays until the app quits, the app may stay muted.
 teardown failure, one | appNotRunning | info | none | Waiting for com.example.music to start.

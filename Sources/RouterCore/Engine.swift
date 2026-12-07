@@ -38,8 +38,8 @@ public enum RouteEngineError: Error, Equatable, Sendable {
 /// was gone and when the app starts again after it quit.
 ///
 /// Validation decisions: a route whose id appears more than once is held in `failed(.validation)`
-/// as a whole and none of its entries runs. Of two enabled routes that share a channel of a device,
-/// the earlier one in the list runs and the later one fails validation.
+/// as a whole and none of its entries runs. Enabled routes that share a channel pair of a device
+/// all run. Validation does not reject them.
 ///
 /// Restarts: a running route restarts on `helperStarted` of its app, because a helper that started
 /// after the tap was built is not tapped otherwise (see `ProcessMonitoring`). It also restarts on any

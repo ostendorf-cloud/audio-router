@@ -76,7 +76,6 @@ public enum RouteIssueKind: String, Equatable, Sendable, CaseIterable {
     case invalidRouteApp
     case invalidRouteDevice
     case invalidRouteChannels
-    case invalidRouteDuplicatePair
     case invalidRouteDuplicateID
     /// A teardown step failed. A tap or aggregate device can stay until the app quits.
     case teardownLeftovers

@@ -193,18 +193,23 @@ private func transient(_ status: Int32 = 1) -> RouterError {
         #expect(rig.log == ["start b 201"])
     }
 
-    @Test func theLaterOfTwoOverlappingRoutesFailsValidation() throws {
-        let rig = EngineRig()
-        let overlap = EngineSamples.route("c", number: 3, pair: 4)
+    @Test func twoRoutesOnOnePairBothRun() throws {
+        let rig = EngineRig(apps: [player, EngineSamples.other])
+        let shared = EngineSamples.route("c", number: 3, pair: 3, app: EngineSamples.otherID)
+        try rig.run([a, shared])
+        #expect(rig.state(a) == .running(warnings: []))
+        #expect(rig.state(shared) == .running(warnings: []))
+        #expect(rig.log == ["start a 101,102", "start c 201"])
+        rig.engine.setOn(false)
+        #expect(rig.log == ["start a 101,102", "start c 201", "stop a", "stop c"])
+    }
+
+    @Test func twoRoutesOverlappingByOneChannelBothRun() throws {
+        let rig = EngineRig(apps: [player, EngineSamples.other])
+        let overlap = EngineSamples.route("c", number: 3, pair: 4, app: EngineSamples.otherID)
         try rig.run([a, overlap])
         #expect(rig.state(a) == .running(warnings: []))
-        #expect(
-            rig.state(overlap)
-                == .failed(
-                    .validation([
-                        .duplicateDestinationPair(
-                            route: overlap.id, first: 4, other: a.id, otherFirst: 3, uid: EngineSamples.mixerUID)
-                    ])))
+        #expect(rig.state(overlap) == .running(warnings: []))
     }
 
     @Test func globalOffTearsEverythingDownBeforeItReturnsAndOnStartsAgain() throws {

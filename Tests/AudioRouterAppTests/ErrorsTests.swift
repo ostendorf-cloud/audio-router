@@ -66,7 +66,6 @@ private struct Fixture {
 }
 
 private func fixtures() -> [Fixture] {
-    let other = UUID(uuidString: "00000000-0000-0000-0000-000000000009")!
     var list = [
         Fixture("waitingForApp", snapshot(.waitingForApp)),
         Fixture("waitingForDevice, device gone", snapshot(.waitingForDevice, devices: [])),
@@ -111,7 +110,6 @@ private func fixtures() -> [Fixture] {
                     .validation([
                         .emptyBundleID(route: routeID), .unknownDevice(route: routeID, uid: "dev"),
                         .pairOutOfRange(route: routeID, first: 5, deviceChannels: 4),
-                        .duplicateDestinationPair(route: routeID, first: 3, other: other, otherFirst: 4, uid: "dev"),
                         .duplicateRouteID(route: routeID),
                     ])))),
         Fixture("teardown failures", snapshot(.running(warnings: []), teardown: ["remove tap", "remove aggregate"])),
