@@ -116,14 +116,12 @@ import Testing
         #expect(rig.model.messages(for: .destinationPair) == ["This device has 2 output channels."])
     }
 
-    @Test func overlapWithAnotherRouteNamesThatRoute() {
+    @Test func overlapWithAnotherRouteSavesWithoutAMessage() {
         let other = EditorSamples.route(1, name: "Music", pair: 3)
         let rig = Rig(stored: [other])
         rig.fillNew(pair: 4)
-        #expect(rig.model.save() == false)
-        #expect(
-            rig.model.messages(for: .destinationPair) == ["Shares a channel with \"Music\" (channels 3,4)."])
-        #expect(rig.store.saves.isEmpty)
+        #expect(rig.model.save())
+        #expect(rig.model.messages(for: .destinationPair).isEmpty)
     }
 
     @Test func aRouteDoesNotClashWithItself() {

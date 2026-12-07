@@ -22,6 +22,7 @@ Route the audio of single macOS apps to channel pairs of any output device.
 - An app with its own output device, set in the app, loses a working route when the default leaves that device.
 - No cross device routing, no device inputs as a source, no gain per route.
 - Several routes at once on one device are not measured.
+  That includes several routes on the same channel pair. The editor allows it, the audio is not verified.
 - A helper process that starts after a route started is not tapped until the route restarts.
   The app restarts the route by itself.
 - Requires macOS 14.2 or later. That is the API floor of the process tap.

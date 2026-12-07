@@ -278,11 +278,6 @@ public enum RouteIssues {
                 message: "Channels \(first),\(first + 1) do not fit: \(names.device) has \(deviceChannels)"
                     + " output channels.",
                 action: .chooseDevice)
-        case .duplicateDestinationPair(_, let first, _, _, _):
-            return RouteIssue(
-                kind: .invalidRouteDuplicatePair, severity: .error,
-                message: "Channels \(first),\(first + 1) of \(names.device) are also used by another route.",
-                action: .chooseDevice)
         case .duplicateRouteID:
             return RouteIssue(
                 kind: .invalidRouteDuplicateID, severity: .error,

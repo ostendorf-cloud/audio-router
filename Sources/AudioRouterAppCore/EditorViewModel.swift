@@ -160,14 +160,13 @@ public final class EditorViewModel {
             return [EditorIssue(field: .destinationPair, message: EditorText.invalidPair)]
         }
         let others = routes.filter { $0.id != route.id }
-        // The route under edit goes last, so a clash is reported on it and not on the other route.
-        // It is checked as enabled, so its device and pair errors show for a switched off route too.
+        // The route under edit is checked as enabled, so its device and pair errors show for a switched off route too.
         var checked = route
         checked.enabled = true
         let errors = RouteValidator.validate(
             others + [checked], devices: validatorDevices, processes: []
         ).filter { $0.routeID == route.id }
-        return errors.map { map($0, others: others) }
+        return errors.map { map($0) }
     }
 
     /// The messages of one field, empty while the form has not been checked yet.
@@ -289,7 +288,7 @@ public final class EditorViewModel {
     /// The id a new route gets, fixed while the form is open so the checks and the save agree.
     @ObservationIgnored private var pendingID = UUID()
 
-    private func map(_ error: RouteValidationError, others: [Route]) -> EditorIssue {
+    private func map(_ error: RouteValidationError) -> EditorIssue {
         switch error {
         case .emptyBundleID:
             return EditorIssue(field: .app, message: EditorText.chooseApp)
@@ -299,11 +298,6 @@ public final class EditorViewModel {
         case .pairOutOfRange(_, _, let channels):
             return EditorIssue(
                 field: .destinationPair, message: "This device has \(EditorText.channelCount(channels)).")
-        case .duplicateDestinationPair(_, _, let other, let otherFirst, _):
-            let name = others.first { $0.id == other }?.name ?? "another route"
-            return EditorIssue(
-                field: .destinationPair,
-                message: "Shares a channel with \"\(name)\" (channels \(EditorText.pairLabel(otherFirst))).")
         case .duplicateRouteID:
             return EditorIssue(field: .general, message: EditorText.sameRouteTwice)
         }
