@@ -20,6 +20,6 @@ permissions:
 
 jobs:
   analyze:
-    uses: ostendorf-cloud/workflows/.github/workflows/reusable-codeql.yaml@eef404c7c477dd49408558f53ebf453cb1357bee  # v0.10.0
+    uses: ostendorf-cloud/workflows/.github/workflows/reusable-codeql.yaml@c2b450c0af2a8c9f19ef9ef196b56122bc4534d1  # v0.11.0
     with:
       languages: '["actions"]'
