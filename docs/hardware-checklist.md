@@ -246,6 +246,20 @@ These are the open items of findings section 1. Record the answers here, not in 
 - Notes:
 - [ ] Pass  [ ] Fail
 
+### 6a. Two apps on one channel pair (issue 100)
+
+- Ownership: stays with the owner. It needs two playing apps and a listening check.
+
+- Do: in the app, enable two routes for QuickTime Player and Spotify, both to the same pair of the X-USB,
+  for example 3,4. Play both at the same time.
+  Then switch one route off in the menu.
+- Expected: both routes start and stay up. Both apps are audible on that pair. The sum does not clip.
+  After one route stops, the other keeps playing without a glitch.
+  Not measured so far, no reference yet. Record any refusal, error text, glitch or dropout.
+- Result:
+- Notes:
+- [ ] Pass  [ ] Fail
+
 ### 7. Two routes on two different devices (findings section 5, item 1)
 
 - Ownership: stays with the owner. One route fails on the runner, so two are untested
