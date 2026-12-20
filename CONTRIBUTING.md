@@ -82,3 +82,65 @@ task check   # every check, one after another
 Tests use no audio hardware and no permission. New device or process code goes behind a protocol
 and gets a fake. Changes to the Core Audio implementation need a run on a real Mac, see
 "Verifying the prototype on a real Mac" in `AGENTS.md`.
+
+## Building from source
+
+- Build and test with `swift build` and `swift test`. `task check` runs everything CI runs.
+- Building from source needs the Command Line Tools only, Xcode is not required.
+  - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.
+    Their compiler plugins ship with Xcode only, so the Command Line Tools cannot build them.
+  - `task lint:swiftui-macros` checks that, and CI runs it.
+  - Lines like `ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found`
+    are harmless. SwiftPM passes search paths that this Command Line Tools install does not have.
+  - Creating the directories may silence them. This is optional and not verified:
+
+    ```sh
+    sudo mkdir -p /Library/Developer/CommandLineTools/Developer/Library/Frameworks \
+      /Library/Developer/CommandLineTools/Developer/usr/lib
+    ```
+
+- Build the app bundle:
+  - `task bundle` builds `dist/audio-router.app`, arm64, signed ad hoc with the hardened runtime.
+  - With `SIGNING_IDENTITY="Developer ID Application: <name> (<team id>)"` it signs with that identity and a
+    secure timestamp instead. `SIGNING_KEYCHAIN` names the keychain, `SIGNING_REQUIRED=true` forbids the ad hoc
+    fallback. See `scripts/sign-app.sh`.
+  - `task bundle:verify` checks the plist, signature, hardened runtime, entitlements, architecture and that the
+    prototype is absent. `VERIFY_SIGNATURE=developer-id` adds the Developer ID chain and the timestamp,
+    `VERIFY_SIGNATURE=notarized` adds `spctl` and `stapler validate`. See `scripts/verify-signature.sh`.
+  - `task bundle:zip` writes `dist/audio-router-<version>-arm64.zip` and verifies the signature of the unzipped copy.
+  - `task bundle:notarize` submits the zip with `notarytool` and staples the app. It needs the `APPLE_NOTARY_*`
+    variables of `scripts/notarize.sh`. Run `task bundle:zip` again afterwards.
+  - `task test:signing` tests the signing scripts offline with fake tools.
+- A local ad hoc build is not notarized. Gatekeeper is assumed to block it when it carries the quarantine flag,
+  for example after a download. The ways to open it are on the docs page
+  [Open a local build](docs/02.guides/2.open-a-local-build.md). Each way is not verified.
+  A new ad hoc build may ask for the audio capture permission again. Not verified.
+- The release workflow `app-release.yaml` signs, notarizes and staples the app on a published release.
+  Then it attaches the zip and its `.sha256` file to the release.
+  - The secrets and the variable it needs are listed in `AGENTS.md`.
+  - Its `homebrew` job then pushes `Casks/audio-router.rb` to `ostendorf-cloud/homebrew-tap`.
+    `scripts/render-cask.sh` renders the cask, `scripts/publish-homebrew-cask.sh` verifies the zip and pushes it.
+  - To push the cask of a published release again, run `app-release.yaml` by hand on `main` with `cask-tag` set.
+    The `verify-asset` job checks the asset of that tag first.
+    A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.
+  - `task test:cask` tests the cask scripts offline. `task lint:cask-audit` runs `brew audit` and `brew style`.
+    It taps a scratch tap, so only CI runs it.
+- Open questions and measurements: [prototype findings](docs/04.reference/4.prototype-findings.md).
+- What the owner checks by hand before a release: [hardware checklist](docs/05.operations/1.hardware-checklist.md).
+- Rules for contributors and agents: [AGENTS.md](AGENTS.md).
+
+## Documentation
+
+The user documentation is Markdown in `docs/`, English in `docs/` and German in `docs/de/`, with the same file names.
+`apps/docs` builds it as a static site with duxt. A change that a user sees changes both languages.
+
+```sh
+task setup   # install the pinned tools, including Node and pnpm
+pnpm install
+pnpm --filter @audio-router/docs exec nuxt dev
+task check   # includes the docs checks
+```
+
+`nuxt dev` serves the site on `http://127.0.0.1:3100`. `task build:docs` writes the static site to
+`apps/docs/.output/public`.
+The site URL comes from `DOCS_SITE_URL` and defaults to `https://docs.example.com`.
