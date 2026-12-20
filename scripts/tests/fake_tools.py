@@ -127,3 +127,22 @@ def run_script(
         )
         calls = log.read_text(encoding="utf-8").splitlines()
     return Result(completed.returncode, completed.stdout, completed.stderr, calls)
+
+
+# A codesign that accepts any app as an ad hoc build with the hardened runtime and no entitlements,
+# shaped after the measured output of the real tool. FAKE_VERIFY_STATUS makes `--verify` fail.
+CODESIGN_AD_HOC = """\
+log_call()
+if ARGS[0] == "--verify":
+    sys.exit(int(os.environ.get("FAKE_VERIFY_STATUS", "0")))
+if ARGS[0] == "-dvv":
+    sys.stderr.write(
+        "CodeDirectory v=20500 size=1234 flags=0x10002(adhoc,runtime) hashes=30+7\\n"
+        "Signature=adhoc\\n"
+    )
+    sys.exit(0)
+if ARGS[0] == "-d":
+    sys.stdout.write('<?xml version="1.0"?><plist version="1.0"><dict></dict></plist>')
+    sys.exit(0)
+sys.exit(64)
+"""
