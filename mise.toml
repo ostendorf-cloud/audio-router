@@ -1,9 +1,12 @@
 # Every tool this repository needs, pinned, except the Swift toolchain. The toolchain comes from
-# Xcode or the Command Line Tools: see "Deviations" in AGENTS.md.
+# Xcode or the Command Line Tools: see "Deviations" in AGENTS.md. node and pnpm are for the landing page
+# (apps/landing) and are the versions of ostendorf-cloud/skills.
 [tools]
 "github:kirchDev/gitignore-sync" = "0.13.0"
 actionlint = "1.7.12"
 markdownlint-cli2 = "0.25.0"
+node = "26.15.0"
+pnpm = "12.29.0"
 python = "3.15.3"
 ruff = "0.17.7"
 task = "3.55.0"

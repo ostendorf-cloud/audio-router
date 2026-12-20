@@ -35,6 +35,9 @@ class Styles(unittest.TestCase):
             "scripts/check_spelling.py": "#",
             "scripts/tests/test_x.py": "#",
             "hooks/git/commit-msg": "#",
+            "apps/landing/shared/settings.ts": "//",
+            "apps/landing/eslint.config.mjs": "//",
+            "apps/landing/public/theme-preference.js": "//",
         }
         for path, style in cases.items():
             with self.subTest(path=path):
@@ -47,6 +50,9 @@ class Styles(unittest.TestCase):
             "Resources/Info.plist.template",
             "Resources/Branding/app-icon.svg",
             "README.md",
+            "apps/landing/app/app.vue",
+            "apps/landing/app/assets/css/landing.css",
+            "apps/landing/node_modules/x/index.js",
             "LICENSE",
             "Resources/AppIcon.iconset/icon_16x16.png",
             "Tests/RouterCoreTests/testdata/case.swift",

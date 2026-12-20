@@ -1,0 +1,200 @@
+// Copyright 2026 Simon Ostendorf
+// SPDX-License-Identifier: Apache-2.0
+
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+// The second server of playwright.config.ts: no legal address set.
+const port = Number(process.env.LANDING_E2E_PORT ?? 4281)
+const bare = `http://127.0.0.1:${port + 1}`
+
+const locales = [
+  {
+    code: 'en-US',
+    heading: 'One app. One channel pair.',
+    docs: 'Documentation',
+    language: /^Language/,
+    theme: /^Theme/,
+    flagMark: '#3c3b6e',
+    other: { name: 'Deutsch', path: '/de-DE', flagMark: '#dd0000' },
+    imprint: /Imprint/,
+    privacy: /Privacy/,
+    download: 'Download',
+  },
+  {
+    code: 'de-DE',
+    heading: 'Eine App. Ein Kanalpaar.',
+    docs: 'Dokumentation',
+    language: /^Sprache/,
+    theme: /^Darstellung/,
+    flagMark: '#dd0000',
+    other: { name: 'English', path: '/en-US', flagMark: '#3c3b6e' },
+    imprint: /Impressum/,
+    privacy: /Datenschutz/,
+    download: 'Download',
+  },
+]
+
+const modes = ['light', 'dark'] as const
+const widths = [1440, 360]
+
+// Both languages, both color modes and both widths have no accessibility finding.
+for (const locale of locales) {
+  for (const mode of modes) {
+    for (const width of widths) {
+      test(`${locale.code}, ${mode}, ${width} px: shows the headline and has no accessibility finding`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: mode })
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`/${locale.code}`)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale.heading)
+        await expect(
+          page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first(),
+        ).toBeVisible()
+        await expect(page.locator('html')).toHaveClass(mode === 'dark' ? /dark/ : /^(?!.*dark)/)
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+      })
+    }
+  }
+}
+
+for (const locale of locales) {
+  test.describe(locale.code, () => {
+    test('has the header in the order of the plan', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const header = page.getByRole('banner')
+      const buttons = header.getByRole('button')
+      await expect(header.getByRole('link', { name: locale.docs })).toHaveAttribute(
+        'href',
+        'https://github.com/example/audio-router#readme',
+      )
+      await expect(buttons.nth(0)).toHaveAccessibleName(locale.language)
+      await expect(buttons.nth(0).locator(`svg rect[fill="${locale.flagMark}"]`)).toHaveCount(1)
+      await expect(buttons.nth(1)).toHaveAccessibleName(locale.theme)
+      await expect(header.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
+        'href',
+        'https://github.com/example/audio-router',
+      )
+    })
+
+    test('works the install switch by keyboard and keeps the command visible without clipping', async ({
+      page,
+    }) => {
+      await page.goto(`/${locale.code}`)
+      const tabs = page.getByRole('tablist')
+      await expect(async () => {
+        await tabs.getByRole('tab').first().focus()
+        await page.keyboard.press('ArrowRight')
+        await expect(tabs.getByRole('tab', { name: locale.download })).toHaveAttribute('aria-selected', 'true', {
+          timeout: 1000,
+        })
+      }).toPass({ timeout: 15_000 })
+      const command = page.getByText('shasum -a 256 -c audio-router-<version>-arm64.zip.sha256')
+      await expect(command).toHaveCount(1)
+      await expect(command).toBeVisible()
+      const hidden = await command.evaluate((node) => node.scrollWidth - node.clientWidth)
+      expect(hidden).toBeLessThanOrEqual(1)
+      await page.reload()
+      await expect(tabs.getByRole('tab', { name: locale.download })).toHaveAttribute('aria-selected', 'true')
+    })
+
+    test('shows the requirements and the marks "not verified"', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await expect(page.getByText(/14\.2/).first()).toBeVisible()
+      await expect(page.getByText(/macOS 27/).first()).toBeVisible()
+      await expect(page.getByText(/not verified|nicht verifiziert/i).first()).toBeVisible()
+    })
+
+    test('links to the imprint and the privacy page when both are set', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      const footer = page.getByRole('contentinfo')
+      await expect(footer.getByRole('link', { name: locale.imprint })).toHaveAttribute(
+        'href',
+        'https://example.com/imprint',
+      )
+      await expect(footer.getByRole('link', { name: locale.privacy })).toHaveAttribute(
+        'href',
+        'https://example.com/privacy',
+      )
+    })
+
+    test('has no legal link when none is set', async ({ page }) => {
+      await page.goto(`${bare}/${locale.code}`)
+      const footer = page.getByRole('contentinfo')
+      await expect(footer.getByRole('link', { name: locale.imprint })).toHaveCount(0)
+      await expect(footer.getByRole('link', { name: locale.privacy })).toHaveCount(0)
+      await expect(footer.getByRole('navigation', { name: /Legal|Rechtliches/ })).toHaveCount(0)
+    })
+
+    test('switches the language, stays on the page and keeps the flag after a reload', async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await expect(async () => {
+        await page.getByRole('button', { name: locale.language }).click()
+        await expect(page.getByRole('menuitemradio', { name: locale.other.name })).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 15_000 })
+      await page.getByRole('menuitemradio', { name: locale.other.name }).click()
+      await expect(page).toHaveURL(new RegExp(`${locale.other.path}/?$`))
+      await page.reload()
+      await expect(page).toHaveURL(new RegExp(`${locale.other.path}/?$`))
+      const button = page.getByRole('banner').getByRole('button').nth(0)
+      await expect(button.locator(`svg rect[fill="${locale.other.flagMark}"]`)).toHaveCount(1)
+    })
+  })
+}
+
+test('the color mode control switches to dark and keeps the choice', async ({ page }) => {
+  await page.goto('/en-US')
+  // The page is prerendered, so a click before the page has loaded opens nothing: try again until it does.
+  await expect(async () => {
+    await page.getByRole('button', { name: /^Theme/ }).click()
+    await expect(page.getByRole('menuitemradio', { name: 'Dark' })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await expect(page.locator('html.dark')).toHaveCount(1)
+  await page.reload()
+  await expect(page.locator('html.dark')).toHaveCount(1)
+  await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark')
+})
+
+test('an unknown address answers 404 with the page of the site', async ({ page }) => {
+  const response = await page.goto('/no-such-page')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('asks no other origin for anything', async ({ page }) => {
+  const origin = new URL(page.url() === 'about:blank' ? `http://127.0.0.1:${port}` : page.url()).origin
+  const foreign: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol.startsWith('http') && url.origin !== origin) foreign.push(request.url())
+  })
+  for (const code of ['en-US', 'de-DE']) {
+    await page.goto(`/${code}`, { waitUntil: 'networkidle' })
+  }
+  expect(foreign).toEqual([])
+})
+
+// No text may be cut off: a code block wraps its long lines, and the page never scrolls sideways.
+for (const width of widths) {
+  for (const locale of ['en-US', 'de-DE']) {
+    test(`no code block hides text and the page does not scroll sideways at ${width} pixels in ${locale}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(`/${locale}`)
+      const blocks = await page.locator('pre').evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          text: (node.textContent ?? '').slice(0, 30),
+          hidden: node.scrollWidth - node.clientWidth,
+        })),
+      )
+      expect(blocks.length).toBeGreaterThanOrEqual(2)
+      expect(blocks.filter((block) => block.hidden > 1)).toEqual([])
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(sideways).toBeLessThanOrEqual(0)
+    })
+  }
+}

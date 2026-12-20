@@ -72,3 +72,9 @@ The check scripts are Python 3.15, standard library only, with type hints and an
   `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.
 - The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
   They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
+
+## Landing page
+
+- `site_build.py` builds `apps/landing` with the placeholders of `build/landing/build.env` and checks the files.
+- `site_server.py` serves the build for the browser tests and fills the static-server placeholders.
+- `image_check.py` builds the landing image and runs it hardened. It needs a container engine, CI only.

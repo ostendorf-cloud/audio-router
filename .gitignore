@@ -1,5 +1,5 @@
 # region gitignore-sync
-# stacks: core, agents, git, mise, swift, python, dotenv, vscode, intellij, vim, macos
+# stacks: core, agents, git, mise, swift, python, node, dotenv, vscode, intellij, vim, macos
 # ─────────────────────────────────────────
 
 # region core@v1
@@ -63,6 +63,18 @@ __pycache__/
 htmlcov/
 # endregion
 
+# region node@v1
+node_modules
+dist
+coverage
+/logs
+*.log
+*.tsbuildinfo
+.eslintcache
+.npm
+*.tgz
+# endregion
+
 # region dotenv@v1
 .env
 .env.*
@@ -120,3 +132,10 @@ dist/
 
 # Agents
 .claude/.cc-writes/
+
+# Landing page (apps/landing). nuxt generate leaves a symlink named dist.
+apps/landing/dist
+apps/landing/test-results/
+apps/landing/playwright-report/
+.nuxt/
+.output/
