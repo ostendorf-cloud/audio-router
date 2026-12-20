@@ -194,9 +194,104 @@ tasks:
     cmds:
       - python scripts/check_agents_md.py
 
+  # The landing page (apps/landing), built into the image build/landing. The checks of the web part
+  # are named check:landing-*. The Swift part is named check:swift-*.
+  install:web:
+    desc: Install the packages of the web workspace from the lockfile
+    run: once
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  install:web-browsers:
+    desc: Install the browser of the end to end tests, with its system packages in CI
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/landing exec playwright install {{if .CI}}--with-deps {{end}}chromium
+
+  prepare:landing:
+    desc: Generate the types and the ESLint config of the landing page
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/landing exec nuxt prepare
+
+  build:landing:
+    desc: Build the landing page as static files in apps/landing/.output/public, with the placeholders of its image
+    run: once
+    deps: [install:web]
+    cmds:
+      - python scripts/site_build.py build landing
+
+  dev:landing:
+    desc: Start the landing page with reload on 127.0.0.1
+    deps: [install:web]
+    vars:
+      LANDING_PORT: '{{.LANDING_PORT | default "3200"}}'
+    cmds:
+      - pnpm --filter @audio-router/landing exec nuxt dev --host 127.0.0.1 --port {{.LANDING_PORT}}
+
+  image:landing:
+    desc: Build the landing image as localhost/audio-router-landing:dev
+    vars:
+      ENGINE: '{{.ENGINE | default "podman"}}'
+      VERSION: '{{.VERSION | default "dev"}}'
+      REVISION:
+        sh: git rev-parse --short=12 HEAD 2>/dev/null || echo unknown
+    cmds:
+      - >-
+        {{.ENGINE}} build --file build/landing/Containerfile
+        --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}}
+        --tag localhost/audio-router-landing:dev .
+
+  check:landing-build:
+    desc: The landing page builds as a static site with the placeholders of its image and holds the files a host needs
+    deps: [build:landing]
+    cmds:
+      - python scripts/site_build.py verify landing
+
+  # CI only: not part of "check", because it needs a browser with its system packages.
+  check:landing-e2e:
+    desc: Browser tests of the landing page against the build, in both languages and modes. CI only
+    deps: [build:landing, install:web-browsers]
+    cmds:
+      - pnpm --filter @audio-router/landing exec playwright test
+
+  check:landing-i18n:
+    desc: Both languages of the landing page have the same keys, no key is unused and no template holds fixed text
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/landing exec node scripts/check-i18n.ts
+
+  # CI only: not part of "check", because it needs a container engine.
+  check:landing-image:
+    desc: Builds the landing image, runs it read-only and checks that it answers. CI only, needs a container engine
+    vars:
+      ENGINE: '{{.ENGINE | default "podman"}}'
+    cmds:
+      - python scripts/image_check.py --engine {{.ENGINE}}
+
+  check:landing-lint:
+    desc: ESLint of the landing page
+    deps: [prepare:landing]
+    cmds:
+      - pnpm --filter @audio-router/landing exec eslint .
+
+  check:landing-test:
+    desc: Vitest tests of the settings, the install methods, the head and the content of the landing page
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/landing exec vitest run
+
+  check:landing-typecheck:
+    desc: Type check of the landing page
+    deps: [prepare:landing]
+    cmds:
+      - pnpm --filter @audio-router/landing exec vue-tsc --noEmit
+
   # Every check, in parallel. The Swift tasks share .build: SwiftPM serializes them with its own
-  # lock, so check:swift-build and check:swift-test can run side by side. check:cask-audit and
-  # check:bundle are CI only and not listed here.
+  # lock, so check:swift-build and check:swift-test can run side by side. check:cask-audit,
+  # check:bundle, check:landing-e2e and check:landing-image are CI only and not listed here.
   check:
     desc: Every check, in parallel
     deps:
@@ -208,6 +303,11 @@ tasks:
       - check:commit-subjects
       - check:core-imports
       - check:gitignore
+      - check:landing-build
+      - check:landing-i18n
+      - check:landing-lint
+      - check:landing-test
+      - check:landing-typecheck
       - check:license-headers
       - check:license-spdx
       - check:markdown

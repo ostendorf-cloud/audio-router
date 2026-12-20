@@ -1,0 +1,182 @@
+/* Copyright 2026 Simon Ostendorf */
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The brand of audio-router: calm neutral grays and one accent, the blue of the app icon
+ * (Resources/Branding/app-icon.svg, gradient from #1b4db3 to #0a7f7c). The tokens override those of
+ * the UI library. This is the only place of the landing page with color values, besides the flags
+ * and the picture script for link previews.
+ *
+ * Contrast of the pairs (WCAG, computed from the sRGB values):
+ *   light  accent #1b4db3 on background #ffffff   7.61 : 1
+ *   light  accent #1b4db3 on muted      #f3f5f6   6.94 : 1
+ *   light  accent foreground #ffffff on accent    7.61 : 1
+ *   light  focus ring #1b4db3 on background       7.61 : 1
+ *   dark   accent #7a9feb on background #0e1012   7.27 : 1
+ *   dark   accent #7a9feb on card       #141618   6.88 : 1
+ *   dark   accent #7a9feb on popover    #191b1d   6.58 : 1
+ *   dark   accent #7a9feb on muted      #222426   5.91 : 1
+ *   dark   accent foreground #0b1220 on accent    7.12 : 1
+ *   dark   focus ring #7a9feb on background       7.27 : 1
+ * The dark accent is the same hue as the light one, lifted in lightness until the text on the dark
+ * background reaches 4.5 : 1 with room to spare. The focus ring needs 3 : 1.
+ */
+:root {
+  --radius: 0.5rem;
+
+  /* The two ends of the gradient of the app icon. The mark and the glows use them in both modes. */
+  --brand-blue: #1b4db3;
+  --brand-teal: #0a7f7c;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.005 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.005 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.005 250);
+
+  --primary: #1b4db3;
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.968 0.003 250);
+  --secondary-foreground: oklch(0.27 0.005 250);
+  --muted: oklch(0.968 0.003 250);
+  --muted-foreground: oklch(0.49 0.01 250);
+  --accent: oklch(0.955 0.004 250);
+  --accent-foreground: oklch(0.21 0.005 250);
+  --destructive: oklch(0.5 0.19 27);
+
+  --border: oklch(0.92 0.003 250);
+  --input: oklch(0.62 0.01 250);
+  --ring: #1b4db3;
+
+  --sidebar: oklch(0.985 0.002 250);
+  --sidebar-foreground: oklch(0.27 0.005 250);
+  --sidebar-primary: #1b4db3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.955 0.004 250);
+  --sidebar-accent-foreground: oklch(0.21 0.005 250);
+  --sidebar-border: oklch(0.92 0.003 250);
+  --sidebar-ring: #1b4db3;
+}
+
+.dark {
+  --background: oklch(0.17 0.005 250);
+  --foreground: oklch(0.96 0.003 250);
+  --card: oklch(0.2 0.005 250);
+  --card-foreground: oklch(0.96 0.003 250);
+  --popover: oklch(0.22 0.005 250);
+  --popover-foreground: oklch(0.96 0.003 250);
+
+  --primary: #7a9feb;
+  --primary-foreground: #0b1220;
+  --secondary: oklch(0.26 0.005 250);
+  --secondary-foreground: oklch(0.96 0.003 250);
+  --muted: oklch(0.26 0.005 250);
+  --muted-foreground: oklch(0.72 0.01 250);
+  --accent: oklch(0.3 0.006 250);
+  --accent-foreground: oklch(0.96 0.003 250);
+  --destructive: oklch(0.7 0.16 25);
+
+  --border: oklch(0.3 0.005 250);
+  --input: oklch(0.56 0.01 250);
+  --ring: #7a9feb;
+
+  --sidebar: oklch(0.2 0.005 250);
+  --sidebar-foreground: oklch(0.96 0.003 250);
+  --sidebar-primary: #7a9feb;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: oklch(0.3 0.006 250);
+  --sidebar-accent-foreground: oklch(0.96 0.003 250);
+  --sidebar-border: oklch(0.3 0.005 250);
+  --sidebar-ring: #7a9feb;
+}
+
+/* The color mode control has an icon for each choice. The attribute on the html element, set before
+   the first paint from the stored choice, decides which one shows. Without it the choice is system. */
+.theme-icon {
+  display: none;
+}
+
+html:not([data-theme-preference]) .theme-icon-system,
+html[data-theme-preference='system'] .theme-icon-system,
+html[data-theme-preference='light'] .theme-icon-light,
+html[data-theme-preference='dark'] .theme-icon-dark {
+  display: block;
+}
+
+/* A jump to an anchor leaves room for the sticky header. */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* The mark: the gradient of the app icon. */
+.mark-start {
+  stop-color: var(--brand-blue);
+}
+
+.mark-end {
+  stop-color: var(--brand-teal);
+}
+
+/*
+ * The background. The hero has a grid that fades out and two soft glows, one in each hue of the icon.
+ * A band is a section with a soft glow at its top edge and a line in the accent above it. All of it is
+ * gradients of the tokens: no image, no request, no motion. The glows stay below 25 percent, so the
+ * text on top keeps its contrast.
+ */
+.hero-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 25%, #000 20%, transparent 78%);
+}
+
+.hero-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: -20% -10% 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 38% 45% at 18% 12%, color-mix(in oklch, var(--brand-blue) 24%, transparent), transparent),
+    radial-gradient(ellipse 34% 40% at 86% 22%, color-mix(in oklch, var(--brand-teal) 22%, transparent), transparent),
+    linear-gradient(to bottom, transparent 70%, var(--background));
+}
+
+.band {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    linear-gradient(to right, transparent, color-mix(in oklch, var(--primary) 55%, transparent), transparent),
+    radial-gradient(ellipse 60% 220px at 50% 0, color-mix(in oklch, var(--primary) 12%, transparent), transparent);
+  background-size:
+    100% 1px,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+
+.hairline {
+  background-image: linear-gradient(to right, transparent, var(--border), transparent);
+}
+
+/* The panel of the install switch: a card on the glow with a ring of the accent. */
+.install-panel {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--primary) 30%, var(--border)),
+    0 24px 60px -24px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

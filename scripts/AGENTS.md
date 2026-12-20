@@ -92,3 +92,9 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
 - `check_spelling.py` and `check_wording.py` are the copies of the other repositories, only the exempt paths differ.
   They read tracked and new files that are not ignored.
   `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.
+
+## Landing page
+
+- `site_build.py` builds `apps/landing` with the placeholders of `build/landing/build.env` and checks the files.
+- `site_server.py` serves the build for the browser tests and fills the static-server placeholders.
+- `image_check.py` builds the landing image and runs it hardened. It needs a container engine, CI only.

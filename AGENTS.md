@@ -33,6 +33,8 @@ The global baseline already applies here and is not repeated below.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
 - `.github/workflows/`: pins, release flow and CodeQL scope are in `.github/workflows/AGENTS.md`.
+- `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
+  Settings, screenshots and the README rule: `apps/landing/AGENTS.md`. `privacy.yaml` lists what it processes.
 - `docs/infrastructure-dependencies.md` lists what is set outside this repository and still missing.
 - `docs/prototype-findings.md` is a template the owner fills from a real Mac. Never fill it with guesses.
 - `docs/hardware-checklist.md` is what the owner runs on a real Mac before a release.
@@ -50,7 +52,8 @@ job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE
 `check:commit-signatures` asks GitHub and does nothing outside a pull request.
 `swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
 `check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
-`check:bundle` and `check:cask-audit` are CI only and not part of `check`.
+`check:bundle`, `check:cask-audit`, `check:landing-e2e` and `check:landing-image` are CI only and not part of `check`.
+The other `check:landing-*` tasks need Node and pnpm from `mise.toml`.
 `check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
 `task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
 
@@ -80,6 +83,8 @@ job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE
 - Tests use no network, no audio hardware and no permission. New device or process code goes behind a protocol.
   Agents cannot verify on a real Mac: the sandbox has no audio permission and Core Audio lists no devices there.
 - A README claim marked "not verified" stays marked until the owner's hardware checklist confirms it.
+- Keep the landing page text in step with the README: it says nothing the README does not, and a "not verified"
+  mark leaves the page in the same pull request as the README.
 - Every Swift file starts with the license header:
 
   ```swift

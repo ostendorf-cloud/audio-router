@@ -5,6 +5,9 @@ Route the audio of single macOS apps to channel pairs of any output device.
 ## What it does
 
 - A menu bar app. It has no Dock icon.
+- It runs only on your Mac and has no network code.
+  It captures audio only from the app you route, through a Core Audio process tap, after macOS asks to allow
+  audio capture.
 - A route sends one app to one stereo channel pair of an output device, for example channels 3 and 4 of a mixer.
 - While a route runs, the app is silent on its normal output.
 - Routes are stored and start again after an app restart or a device return.
@@ -103,6 +106,8 @@ Route the audio of single macOS apps to channel pairs of any output device.
 
 ## Development
 
+- The landing page is in `apps/landing`. `task dev:landing` runs it, `task build:landing` builds it and
+  `task image:landing` builds its container image.
 - Build and test with `swift build` and `swift test`. `task check` runs everything CI runs.
 - Building from source needs the Command Line Tools only, Xcode is not required.
   - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.

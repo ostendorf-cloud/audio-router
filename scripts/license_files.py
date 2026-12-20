@@ -10,11 +10,13 @@ The header is two comment lines: the copyright line, then the SPDX line. AGENTS.
 it. A shebang and the `// swift-tools-version:` line of Package.swift stay above it.
 
 Covered: the files of a type that takes a comment on its first lines, listed by git
-(tracked files and new files that are not ignored): Swift, shell, Python and the git hooks.
+(tracked files and new files that are not ignored): Swift, shell, Python, TypeScript, JavaScript
+and the git hooks.
 Not covered, on purpose:
 
 - YAML files, the Taskfile and the workflows: `addlicense` never checked them, and the
   release workflows are out of reach of the check task
+- Vue and CSS files of apps/landing: their comment styles are not a line prefix
 - types without a comment or where a comment changes behavior: JSON, lockfiles,
   Markdown, plain text, SVG, images, property list templates, license texts
 - generated files that name themselves in their first lines
@@ -40,6 +42,9 @@ STYLE_BY_SUFFIX = {
     ".swift": "//",
     ".sh": "#",
     ".py": "#",
+    ".ts": "//",
+    ".mjs": "//",
+    ".js": "//",
 }
 STYLE_BY_NAME = {"commit-msg": "#"}
 SKIPPED_DIRECTORIES = ("testdata", "node_modules", "vendor", ".build")
