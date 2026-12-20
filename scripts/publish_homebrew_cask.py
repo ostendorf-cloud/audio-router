@@ -39,7 +39,8 @@ Environment:
 
 Neither token is ever printed.
 
-Exit codes: 0 pushed, up to date or a pre-release skipped, 1 any refusal or failure.
+Exit codes: 0 pushed, up to date or a pre-release skipped, 1 any refusal or failure, 2 a tag whose
+version render_cask.py refuses, such as v01.0.0.
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+import app_bundle
 import render_cask
 
 TAG_PATTERN = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?")
@@ -64,7 +66,11 @@ JQ_FLAGS = '"\\(.isDraft) \\(.isPrerelease)"'
 
 
 class Failure(Exception):
-    """A refusal. The message goes to stderr and the exit code is 1."""
+    """A refusal. The message goes to stderr and the exit code is code."""
+
+    def __init__(self, message: str, code: int = 1):
+        super().__init__(message)
+        self.code = code
 
 
 def version_key(version: str) -> tuple[tuple[int, int, str], ...]:
@@ -78,7 +84,7 @@ def gh(*args: str, token: str | None = None, **options) -> subprocess.CompletedP
     env = dict(os.environ)
     if token is not None:
         env["GH_TOKEN"] = token
-    return subprocess.run(["gh", *args], env=env, check=False, **options)
+    return app_bundle.run_tool(["gh", *args], env=env, check=False, **options)
 
 
 def release_flags(tag: str) -> tuple[str, str]:
@@ -170,7 +176,10 @@ def publish(tag: str, work_dir: Path) -> int:
     zip_file, sums_file = download(tag, version, download_dir)
     got = verify_downloads(tag, zip_file, sums_file, verify_mode)
 
-    cask_text = render_cask.render(version, got)
+    try:
+        cask_text = render_cask.render(version, got)
+    except ValueError as error:
+        raise Failure(str(error), 2) from error
     # States for the reader what the cask must carry before it leaves this job.
     cask_lines = cask_text.splitlines()
     if f'  version "{version}"' not in cask_lines or f'  sha256 "{got}"' not in cask_lines:
@@ -203,7 +212,7 @@ def publish(tag: str, work_dir: Path) -> int:
             "Accept: application/vnd.github.raw+json",
             f"{endpoint}?ref={tap_branch}",
             token=tap_token,
-            capture_output=True,
+            stdout=subprocess.PIPE,
         )
         if raw.returncode != 0:
             raise Failure(read_error)
@@ -265,7 +274,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return publish(tag, work_dir)
     except Failure as failure:
         print(failure, file=sys.stderr)
-        return 1
+        return failure.code
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 

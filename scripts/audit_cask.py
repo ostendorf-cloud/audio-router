@@ -21,8 +21,9 @@ acceptable.
 Environment:
     AUDIT_TAP   name of the scratch tap, default audio-router-ci/audit
 
-Exit codes: 0 both commands passed, 1 one of them or a step before them failed, 2 wrong usage, a
-missing cask, no brew or a scratch tap that is already tapped.
+Exit codes: 0 both commands passed, 1 the audit or the style check failed, the code of brew when
+a listing, tap or trust failed, 2 wrong usage, a missing cask, no brew or a scratch tap that is
+already tapped.
 """
 
 from __future__ import annotations
@@ -35,6 +36,8 @@ import sys
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+
+import app_bundle
 
 NAME_PATTERN = re.compile(r"[a-z0-9][a-z0-9@._+-]*")
 BREW_ENVIRONMENT = {
@@ -52,13 +55,13 @@ def die(message: str) -> int:
 
 def brew_quiet(*args: str) -> None:
     """Runs brew and ignores its output and its status. Used for cleanup only."""
-    subprocess.run(
+    app_bundle.run_tool(
         ["brew", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False
     )
 
 
 def git(work: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(work), *args], check=True)
+    app_bundle.run_tool(["git", "-C", str(work), *args], check=True)
 
 
 def audit(cask: Path, tap: str, name: str) -> int:
@@ -69,9 +72,9 @@ def audit(cask: Path, tap: str, name: str) -> int:
     try:
         # The list is read first and searched as a variable, so a pipe cannot end by SIGPIPE and
         # read as "not tapped". A failing listing stops the run.
-        listing = subprocess.run(["brew", "tap"], capture_output=True, text=True, check=False)
+        listing = app_bundle.run_tool(["brew", "tap"], capture_output=True, text=True, check=False)
         if listing.returncode != 0:
-            return 1
+            return listing.returncode
         if tap in listing.stdout.splitlines():
             return die(
                 f"{tap} is already tapped: untap it first, this check needs its own scratch tap"
@@ -94,23 +97,27 @@ def audit(cask: Path, tap: str, name: str) -> int:
             "cask under audit",
         )
 
-        if subprocess.run(["brew", "tap", tap, str(work)], check=False).returncode != 0:
-            return 1
+        tap_code = app_bundle.run_tool(["brew", "tap", tap, str(work)], check=False).returncode
+        if tap_code != 0:
+            return tap_code
         tapped = True
 
         # brew audit and brew style refuse to load a cask from an untrusted tap. The narrow form
         # trusts this one cask only.
         trusted = True
-        if subprocess.run(["brew", "trust", "--cask", ref], check=False).returncode != 0:
-            return 1
+        trust_code = app_bundle.run_tool(["brew", "trust", "--cask", ref], check=False).returncode
+        if trust_code != 0:
+            return trust_code
 
         status = 0
         if (
-            subprocess.run(["brew", "audit", "--cask", "--strict", ref], check=False).returncode
+            app_bundle.run_tool(
+                ["brew", "audit", "--cask", "--strict", ref], check=False
+            ).returncode
             != 0
         ):
             status = 1
-        if subprocess.run(["brew", "style", "--cask", ref], check=False).returncode != 0:
+        if app_bundle.run_tool(["brew", "style", "--cask", ref], check=False).returncode != 0:
             status = 1
         return status
     except subprocess.CalledProcessError as error:

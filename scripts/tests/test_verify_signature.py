@@ -151,6 +151,26 @@ class Verify(unittest.TestCase):
         result = self.run_case(1, self.adhoc, ents="not a plist")
         self.assertIn("cannot read the signed entitlements", result.stderr)
 
+    def test_a_number_is_not_a_boolean_in_the_entitlements(self):
+        # The file holds no key, so an integer under a key never equals it, and 1 is not true.
+        ents = (
+            ENTS_HEAD + '<plist version="1.0"><dict><key>x</key><integer>1</integer></dict></plist>'
+        )
+        result = self.run_case(1, self.adhoc, ents=ents)
+        self.assertIn("differ from Resources/AudioRouter.entitlements", result.stderr)
+
+    def test_malformed_xml_is_not_a_traceback(self):
+        result = self.run_case(1, self.adhoc, ents="<plist><dict></plist>")
+        self.assertIn("cannot read the signed entitlements", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_output_of_only_newlines_counts_as_no_entitlements(self):
+        self.run_case(0, self.adhoc, ents="\n\n")
+
+    def test_the_runtime_flag_must_be_on_the_code_directory_line(self):
+        info = self.adhoc.replace("(adhoc,runtime)", "(adhoc\nruntime)")
+        self.run_case(1, info)
+
     def test_the_entitlements_compare_ignores_order_and_whitespace(self):
         spaced = ENTS_HEAD + '\n<plist version="1.0">\n  <dict>\n  </dict>\n</plist>\n'
         self.run_case(0, self.adhoc, ents=spaced)

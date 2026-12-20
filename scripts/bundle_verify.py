@@ -78,7 +78,7 @@ def names_with_prototype(app: Path) -> list[Path]:
 
 def check(app: Path) -> None:
     plist_path = app / "Contents" / "Info.plist"
-    result = subprocess.run(["plutil", "-lint", str(plist_path)], check=False)
+    result = app_bundle.run_tool(["plutil", "-lint", str(plist_path)], check=False)
     if result.returncode != 0:
         raise Failure("", result.returncode)
     code = verify_signature.main([str(app)])
@@ -118,7 +118,7 @@ def check(app: Path) -> None:
     found = names_with_prototype(app)
     if found:
         raise Failure("audio-router-proto is in the bundle: " + "\n".join(str(p) for p in found))
-    lipo = subprocess.run(
+    lipo = app_bundle.run_tool(
         ["lipo", "-archs", str(binary)], stdout=subprocess.PIPE, text=True, check=False
     )
     if lipo.returncode != 0:

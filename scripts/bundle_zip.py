@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import zipfile
@@ -43,7 +42,7 @@ class Failure(Exception):
 
 
 def ditto(*args: str) -> None:
-    result = subprocess.run(["ditto", *args], check=False)
+    result = app_bundle.run_tool(["ditto", *args], check=False)
     if result.returncode != 0:
         raise Failure("", result.returncode)
 

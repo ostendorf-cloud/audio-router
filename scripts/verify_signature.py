@@ -30,13 +30,18 @@ import plistlib
 import re
 import subprocess
 import sys
+import xml.parsers.expat
 from collections.abc import Sequence
 from pathlib import Path
+
+import app_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTITLEMENTS = ROOT / "Resources" / "AudioRouter.entitlements"
 LEVELS = ("any", "developer-id", "notarized")
-RUNTIME_FLAG = re.compile(r"^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime[^)]*\)", re.MULTILINE)
+RUNTIME_FLAG = re.compile(
+    r"^CodeDirectory .*flags=0x[0-9a-f]+\([^)\n]*runtime[^)\n]*\)", re.MULTILINE
+)
 DEVELOPER_ID_PREFIX = "Developer ID Application: "
 
 
@@ -50,18 +55,18 @@ class Failure(Exception):
 
 def signed_entitlements(app: str) -> tuple[str, dict[str, object]]:
     """Returns the entitlements text codesign prints and its parsed dictionary."""
-    result = subprocess.run(
+    result = app_bundle.run_tool(
         ["codesign", "-d", "--entitlements", "-", "--xml", app],
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         check=False,
     )
     text = result.stdout.decode("utf-8", errors="replace")
-    if not text:
+    if not text.strip():
         return text, {}
     try:
         parsed = plistlib.loads(result.stdout)
-    except (plistlib.InvalidFileException, ValueError, OSError) as error:
+    except (plistlib.InvalidFileException, xml.parsers.expat.ExpatError, ValueError) as error:
         raise Failure("cannot read the signed entitlements") from error
     return text, parsed
 
@@ -72,13 +77,13 @@ def as_json(value: object) -> str:
 
 def verify(app: str, level: str, identity: str) -> str:
     """Runs the checks of level. Returns the text of the success line."""
-    result = subprocess.run(
+    result = app_bundle.run_tool(
         ["codesign", "--verify", "--deep", "--strict", "--verbose=2", app], check=False
     )
     if result.returncode != 0:
         raise Failure("", result.returncode)
 
-    described = subprocess.run(
+    described = app_bundle.run_tool(
         ["codesign", "-dvv", app], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False
     )
     if described.returncode != 0:
@@ -93,7 +98,8 @@ def verify(app: str, level: str, identity: str) -> str:
         raise Failure("the signature carries the sandbox entitlement")
     with ENTITLEMENTS.open("rb") as handle:
         want = plistlib.load(handle)
-    if got != want:
+    # Compare as JSON text, so a number is not a boolean (1 == True) and key order is free.
+    if as_json(got) != as_json(want):
         raise Failure(
             f"the signed entitlements {as_json(got)} differ from "
             f"Resources/AudioRouter.entitlements {as_json(want)}"
@@ -120,7 +126,7 @@ def verify(app: str, level: str, identity: str) -> str:
     if level == "developer-id":
         return f"signature ok ({level}: {leaf})"
 
-    spctl = subprocess.run(
+    spctl = app_bundle.run_tool(
         ["spctl", "-a", "-vvv", "-t", "exec", app],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -132,7 +138,7 @@ def verify(app: str, level: str, identity: str) -> str:
     print(assessment)
     if "source=Notarized Developer ID" not in assessment.splitlines():
         raise Failure("Gatekeeper does not see a notarized Developer ID app")
-    stapler = subprocess.run(["xcrun", "stapler", "validate", app], check=False)
+    stapler = app_bundle.run_tool(["xcrun", "stapler", "validate", app], check=False)
     if stapler.returncode != 0:
         raise Failure("the stapled notarization ticket does not validate")
     return f"signature ok ({level}: {leaf})"
@@ -157,9 +163,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if str(failure):
             print(failure, file=sys.stderr)
         return failure.code
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
     print(message)
     return 0
 

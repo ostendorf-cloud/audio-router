@@ -69,7 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(args) > 1:
         print("usage: check_core_imports.py [dir]", file=sys.stderr)
         return 2
-    root = args[0] if args else "Sources/RouterCore"
+    root = (args[0] if args else "") or "Sources/RouterCore"
     if not Path(root).is_dir():
         print(f"{root} is missing", file=sys.stderr)
         return 1
@@ -89,4 +89,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # The findings go to stdout and the summary to stderr: keep their order in a CI log.
+    sys.stdout.reconfigure(line_buffering=True)
     sys.exit(main())

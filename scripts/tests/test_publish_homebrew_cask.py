@@ -156,10 +156,7 @@ class Publish(unittest.TestCase):
         result = fake_tools.run_script(
             "publish_homebrew_cask.py", fake_directory=self.fakes, env=environment
         )
-        if want_code == 0:
-            self.assertEqual(result.code, 0, result.stderr)
-        else:
-            self.assertNotEqual(result.code, 0)
+        self.assertEqual(result.code, want_code, result.stderr)
         if want_stderr:
             self.assertIn(want_stderr, result.stderr)
         calls = [re.sub(r"--dir \S+", "--dir <dir>", call) for call in result.calls]
@@ -352,6 +349,17 @@ class Publish(unittest.TestCase):
             [view(), *downloads(), GET_SHA, f"{put()} --silent"],
             FAKE_PUT_FAILS="1",
         )
+
+    def test_a_tag_that_render_cask_refuses_exits_with_2(self):
+        sums = f"{self.env['ZIP_SHA256']}  audio-router-01.0.0-arm64.zip"
+        result = self.run_case(
+            "v01.0.0",
+            2,
+            "version '01.0.0' is not MAJOR.MINOR.PATCH",
+            [view("v01.0.0"), *downloads("v01.0.0")],
+            FAKE_SUMS=sums,
+        )
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_a_missing_tag_or_tap_token_stops(self):
         for name in ("TAG", "TAP_TOKEN"):

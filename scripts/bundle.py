@@ -26,6 +26,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+import app_bundle
 import sign_app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +83,7 @@ def render_plist(template: str, version: str) -> str:
 
 
 def git_describe() -> str:
-    result = subprocess.run(
+    result = app_bundle.run_tool(
         ["git", "describe", "--tags", "--always"],
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -94,7 +95,7 @@ def git_describe() -> str:
 
 def run(*args: str) -> str:
     """Runs a tool and returns its stdout. A failing tool raises CalledProcessError."""
-    return subprocess.run(args, stdout=subprocess.PIPE, text=True, check=True).stdout
+    return app_bundle.run_tool(args, stdout=subprocess.PIPE, text=True, check=True).stdout
 
 
 def build(plist: str, version: str) -> int:
@@ -110,7 +111,7 @@ def build(plist: str, version: str) -> int:
         "--product",
         "AudioRouterApp",
     )
-    subprocess.run(run_inherit, check=True)
+    app_bundle.run_tool(run_inherit, check=True)
     bin_dir = run("swift", "build", "-c", "release", "--arch", "arm64", "--show-bin-path").rstrip(
         "\n"
     )
@@ -124,9 +125,9 @@ def build(plist: str, version: str) -> int:
         shutil.copy(Path(bin_dir) / "AudioRouterApp", app / "Contents" / "MacOS" / "audio-router")
 
         (app / "Contents" / "Info.plist").write_text(plist, encoding="utf-8")
-        subprocess.run(["plutil", "-lint", str(app / "Contents" / "Info.plist")], check=True)
+        app_bundle.run_tool(["plutil", "-lint", str(app / "Contents" / "Info.plist")], check=True)
 
-        subprocess.run(
+        app_bundle.run_tool(
             [
                 "iconutil",
                 "-c",
@@ -184,9 +185,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return build(plist, version)
     except subprocess.CalledProcessError as error:
         return error.returncode or 1
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

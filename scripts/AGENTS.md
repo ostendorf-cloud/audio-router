@@ -71,7 +71,9 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
 `check_commit_signatures.py` is the exception, it has `run(environment)`.
 `ruff.toml` sets the rules, `task check:scripts-lint` runs `ruff check` and `ruff format --check`.
 
-- External tools run through `subprocess.run` with an argument list. The tests compare those lists, keep them.
+- External tools run through `app_bundle.run_tool` (`subprocess.run`) with an argument list.
+  The tests compare those lists, keep them. A tool that is not installed gives code 127 like in a shell.
+- `signing_keychain.py` and `notarize.py` turn SIGTERM and SIGHUP into an exit, so the decoded key files are removed.
 - Plists are read with `plistlib`, also the entitlements and `Info.plist`. Only `plutil -lint` stays a tool call.
   So the tests run on Linux and the compare of the entitlements is semantic. `notarytool` prints JSON, read with `json`.
 - The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.

@@ -26,6 +26,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+import app_bundle
+
 ROOT = Path(__file__).resolve().parents[1]
 BRANDING = ROOT / "Resources" / "Branding"
 ICONSET = ROOT / "Resources" / "AppIcon.iconset"
@@ -37,7 +39,7 @@ def render_all(work: Path) -> None:
     modules = work / "module-cache"
     os.environ["CLANG_MODULE_CACHE_PATH"] = str(modules)
     renderer = work / "render"
-    subprocess.run(
+    app_bundle.run_tool(
         [
             "swiftc",
             "-O",
@@ -51,7 +53,9 @@ def render_all(work: Path) -> None:
     )
 
     def render(source: Path, size: int, target: Path) -> None:
-        subprocess.run([str(renderer), "render", str(source), str(size), str(target)], check=True)
+        app_bundle.run_tool(
+            [str(renderer), "render", str(source), str(size), str(target)], check=True
+        )
 
     for state in STATES:
         svg = BRANDING / f"menubar-{state}.svg"
@@ -63,7 +67,7 @@ def render_all(work: Path) -> None:
         render(svg, size, ICONSET / f"icon_{size}x{size}.png")
         render(svg, size * 2, ICONSET / f"icon_{size}x{size}@2x.png")
 
-    subprocess.run(
+    app_bundle.run_tool(
         [str(renderer), "sheet", str(BRANDING), str(ICONSET), str(BRANDING / "preview.png")],
         check=True,
     )
@@ -79,9 +83,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         render_all(work)
     except subprocess.CalledProcessError as error:
         return error.returncode or 1
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print(f"rendered {BRANDING} and {ICONSET}")

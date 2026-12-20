@@ -83,7 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(args) > 1:
         print("usage: lint_swiftui_macros.py [dir]", file=sys.stderr)
         return 2
-    root = args[0] if args else "Sources"
+    root = (args[0] if args else "") or "Sources"
     if not Path(root).is_dir():
         print(f"lint-swiftui-macros: {root} is not a directory", file=sys.stderr)
         return 2
@@ -107,4 +107,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # The findings go to stdout and the summary to stderr: keep their order in a CI log.
+    sys.stdout.reconfigure(line_buffering=True)
     sys.exit(main())

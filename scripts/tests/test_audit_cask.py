@@ -24,7 +24,7 @@ import subprocess
 
 if ARGS == ["tap"]:
     if os.environ.get("FAKE_TAP_LIST_FAILS") == "yes":
-        sys.exit(1)
+        sys.exit(int(os.environ.get("FAKE_EXIT", "1")))
     if os.environ.get("FAKE_TAPPED") == "yes":
         # The scratch tap first, then enough lines to fill a pipe buffer: a "brew tap | grep -q"
         # would end by SIGPIPE here.
@@ -34,7 +34,7 @@ if ARGS == ["tap"]:
     sys.exit(0)
 log_call()
 if os.environ.get("FAKE_FAIL") == ARGS[0]:
-    sys.exit(1)
+    sys.exit(int(os.environ.get("FAKE_EXIT", "1")))
 if ARGS[0] == "tap":
     # The tapped checkout must hold the cask, committed.
     if not os.path.isfile(os.path.join(ARGS[2], "Casks", "audio-router.rb")):
@@ -101,6 +101,19 @@ class Audit(unittest.TestCase):
 
     def test_a_failing_tap_listing_stops_the_run_instead_of_reading_as_not_tapped(self):
         self.run_case(1, [], {"FAKE_TAP_LIST_FAILS": "yes"})
+
+    def test_a_failing_tap_trust_or_listing_passes_on_the_code_of_brew(self):
+        cases = (
+            ("tap", [FULL[0]], {}),
+            ("trust", [FULL[0], FULL[1], FULL[4], FULL[5]], {}),
+            ("list", [], {"FAKE_TAP_LIST_FAILS": "yes"}),
+        )
+        for fail, calls, extra in cases:
+            with self.subTest(fail=fail):
+                env = {"FAKE_EXIT": "7", **extra}
+                if not extra:
+                    env["FAKE_FAIL"] = fail
+                self.run_case(7, calls, env)
 
     def test_a_missing_cask_is_refused(self):
         self.run_case(2, [], cask=self.work / "missing.rb")

@@ -10,8 +10,11 @@ while in use and gone after every run. That Apple accepts the zip is what the re
 import base64
 import plistlib
 import re
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -298,6 +301,115 @@ class BundleNotarize(unittest.TestCase):
         self.assertEqual(result.code, 1)
         self.assertEqual(result.calls, [])
         self.assertIn("cannot read ARFullVersion", result.stderr)
+
+
+class Signals(unittest.TestCase):
+    """A canceled CI job sends SIGTERM. The decoded .p8 must not stay on disk."""
+
+    def test_sigterm_and_sighup_remove_the_decoded_key(self):
+        for number in (signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=number.name), tempfile.TemporaryDirectory() as directory:
+                work = Path(directory)
+                fakes = work / "bin"
+                fakes.mkdir()
+                runner_temp = work / "runner-temp"
+                runner_temp.mkdir()
+                marker = work / "started"
+                fake_tools.install(
+                    fakes,
+                    "xcrun",
+                    f"""\
+log_call()
+open({str(marker)!r}, "w").close()
+import time
+time.sleep(60)
+""",
+                )
+                app = work / "audio-router.app"
+                (app / "Contents").mkdir(parents=True)
+                zip_file = work / "a.zip"
+                zip_file.touch()
+                (work / "calls").touch()
+                environment = fake_tools.build_environment(
+                    fakes,
+                    work / "calls",
+                    {
+                        "RUNNER_TEMP": str(runner_temp),
+                        "APPLE_NOTARY_KEY_ID": KEY_ID,
+                        "APPLE_NOTARY_ISSUER_ID": ISSUER_ID,
+                        "APPLE_NOTARY_KEY_P8_BASE64": KEY_BASE64,
+                    },
+                )
+                process = subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(fake_tools.SCRIPTS / "notarize.py"),
+                        str(zip_file),
+                        str(app),
+                    ],
+                    env=environment,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                self.addCleanup(process.kill)
+                for _ in range(200):
+                    if marker.exists():
+                        break
+                    time.sleep(0.05)
+                self.assertTrue(marker.exists(), "the fake xcrun never started")
+                self.assertTrue(any(runner_temp.iterdir()), "the key folder should exist now")
+                process.send_signal(number)
+                self.assertEqual(process.wait(timeout=30), 128 + number)
+                self.assertEqual(list(runner_temp.iterdir()), [], "the key files are left behind")
+
+
+class MissingTool(unittest.TestCase):
+    """A tool that is not installed is a failing tool, not a crash."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.work = Path(self.temporary.name)
+        self.fakes = self.work / "bin"
+        self.fakes.mkdir()
+        fake_tools.install(self.fakes, "sleep", "log_call()\n")
+        self.runner_temp = self.work / "runner-temp"
+        self.runner_temp.mkdir()
+        self.app = self.work / "audio-router.app"
+        (self.app / "Contents").mkdir(parents=True)
+        self.zip = self.work / "a.zip"
+        self.zip.touch()
+
+    def run_script(self, **env):
+        environment = {
+            "RUNNER_TEMP": str(self.runner_temp),
+            "APPLE_NOTARY_KEY_ID": KEY_ID,
+            "APPLE_NOTARY_ISSUER_ID": ISSUER_ID,
+            "APPLE_NOTARY_KEY_P8_BASE64": KEY_BASE64,
+            # Only the fake sleep is on the PATH, so xcrun is not found.
+            "PATH": str(self.fakes),
+            **env,
+        }
+        return fake_tools.run_script("notarize.py", [str(self.zip), str(self.app)], env=environment)
+
+    def test_a_missing_xcrun_fails_the_upload(self):
+        result = self.run_script()
+        self.assertEqual(result.code, 1)
+        self.assertIn("xcrun: command not found", result.stderr)
+        self.assertIn("the upload failed", result.stderr)
+        self.assertEqual(list(self.runner_temp.iterdir()), [])
+
+    def test_a_missing_xcrun_is_a_failed_poll_that_gives_up_with_the_id(self):
+        result = self.run_script(NOTARY_SUBMISSION_ID=ID)
+        self.assertEqual(result.code, 1)
+        self.assertIn("5 in a row", result.stderr)
+        self.assertIn(f"NOTARY_SUBMISSION_ID={ID}", result.stderr)
+        self.assertEqual(result.calls, ["sleep 30"] * 4)
+
+    def test_a_missing_runner_temp_folder_is_not_reported_as_a_missing_tool(self):
+        result = self.run_script(RUNNER_TEMP=str(self.work / "nowhere"))
+        self.assertEqual(result.code, 1)
+        self.assertNotIn("command not found", result.stderr)
 
 
 if __name__ == "__main__":

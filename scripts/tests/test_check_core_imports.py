@@ -85,6 +85,13 @@ class Check(unittest.TestCase):
         self.assertEqual(result.code, 1)
         self.assertIn("B.swift:1: import CoreAudio", result.stdout)
 
+    def test_an_empty_argument_means_the_default_directory(self):
+        root = self.core.parent.parent
+        self.swift("import Foundation\n")
+        (root / "Other.swift").write_text("import CoreAudio\n", encoding="utf-8")
+        result = fake_tools.run_script("check_core_imports.py", [""], cwd=root)
+        self.assertEqual(result.code, 0, result.output)
+
     def test_a_missing_directory_fails(self):
         result = self.run_check()
         self.assertEqual(result.code, 1)

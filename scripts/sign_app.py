@@ -22,10 +22,11 @@ Exit codes: 0 signed and verified, 1 a refusal or a failing codesign (its own co
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from collections.abc import Iterator, Sequence
 from pathlib import Path
+
+import app_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTITLEMENTS = ROOT / "Resources" / "AudioRouter.entitlements"
@@ -53,7 +54,7 @@ def nested_code(directory: Path) -> Iterator[Path]:
 
 
 def codesign(*args: str) -> None:
-    result = subprocess.run(["codesign", *args], check=False)
+    result = app_bundle.run_tool(["codesign", *args], check=False)
     if result.returncode != 0:
         raise Failure("", result.returncode)
 
@@ -107,9 +108,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if str(failure):
             print(failure, file=sys.stderr)
         return failure.code
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
     return 0
 
 

@@ -136,6 +136,15 @@ class Lint(unittest.TestCase):
         self.assertIn("are not allowed in", result.stderr)
         self.assertIn("See AGENTS.md.", result.stderr)
 
+    def test_an_empty_argument_means_the_default_directory(self):
+        # Sources of the repository is the default. An empty argument must not scan ".".
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "Sources").mkdir()
+            (Path(directory) / "Sources" / "A.swift").write_text("struct A {}\n", encoding="utf-8")
+            (Path(directory) / "Other.swift").write_text("@State var x = 0\n", encoding="utf-8")
+            result = fake_tools.run_script("lint_swiftui_macros.py", [""], cwd=Path(directory))
+            self.assertEqual(result.code, 0, result.output)
+
     def test_a_missing_directory_is_an_error(self):
         self.expect("does-not-exist", 2, "is not a directory")
 

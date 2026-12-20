@@ -23,7 +23,8 @@ not match it. The id only helps when the app is the same.
 Environment, an App Store Connect team API key:
     APPLE_NOTARY_KEY_ID         key id.
     APPLE_NOTARY_ISSUER_ID      issuer id.
-    APPLE_NOTARY_KEY_P8_BASE64  base64 of the .p8 private key file.
+    APPLE_NOTARY_KEY_P8_BASE64  base64 of the .p8 private key file. White space in it is ignored,
+                                the padding is required.
     NOTARY_TIMEOUT              optional limit of the polling, default 45m. An integer with an
                                 optional suffix s, m or h (seconds without one).
     NOTARY_POLL_INTERVAL        optional seconds between two polls, at least 1, default 30.
@@ -48,11 +49,14 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+
+import app_bundle
 
 REQUIRED = ("APPLE_NOTARY_KEY_ID", "APPLE_NOTARY_ISSUER_ID", "APPLE_NOTARY_KEY_P8_BASE64")
 UUID = re.compile(r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
@@ -89,7 +93,7 @@ def field(name: str, text: str) -> str:
 
 
 def xcrun(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
-    return subprocess.run(
+    return app_bundle.run_tool(
         ["xcrun", *args], stdout=subprocess.PIPE if capture else None, text=True, check=False
     )
 
@@ -171,7 +175,7 @@ def poll(submission: str, auth: list[str], limit: int, interval: int) -> tuple[s
                 file=sys.stderr,
             )
             raise Failure("")
-        subprocess.run(["sleep", str(interval)], check=False)
+        app_bundle.run_tool(["sleep", str(interval)], check=False)
         elapsed += interval
 
 
@@ -224,20 +228,27 @@ def notarize(zip_file: str, app: str) -> None:
         shutil.rmtree(work, ignore_errors=True)
 
 
+def exit_on_signal(number: int, frame: object) -> None:
+    """Turns SIGTERM and SIGHUP into an exit, so the finally block removes the key files."""
+    raise SystemExit(128 + number)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 2:
         print("usage: notarize.py <zip> <path to .app>", file=sys.stderr)
         return 2
+    signal.signal(signal.SIGTERM, exit_on_signal)
+    signal.signal(signal.SIGHUP, exit_on_signal)
     try:
         notarize(args[0], args[1].removesuffix("/"))
     except Failure as failure:
         if str(failure):
             print(failure, file=sys.stderr)
         return failure.code
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
     return 0
 
 

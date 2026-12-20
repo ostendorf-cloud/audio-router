@@ -12,7 +12,8 @@ Environment:
     SIGNING_KEYCHAIN       path of the keychain file to create or remove. delete does nothing
                            without it.
     APPLE_CERT_P12_BASE64  create: base64 of the .p12 with the certificate, its key and the
-                           intermediate. White space in it is ignored.
+                           intermediate. White space in it is ignored, the padding
+                           is required.
     APPLE_CERT_PASSWORD    create: password of the .p12.
     SIGNING_IDENTITY       create: the identity the keychain must hold,
                            "Developer ID Application: ...".
@@ -32,11 +33,14 @@ import binascii
 import os
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+
+import app_bundle
 
 DEVELOPER_ID_PREFIX = "Developer ID Application: "
 REQUIRED = ("SIGNING_KEYCHAIN", "APPLE_CERT_P12_BASE64", "APPLE_CERT_PASSWORD", "SIGNING_IDENTITY")
@@ -58,7 +62,7 @@ def base_directory() -> str:
 
 def security(*args: str, capture: bool = False, quiet: bool = False) -> str:
     """Runs security. A failing call raises Failure with the code of the tool."""
-    result = subprocess.run(
+    result = app_bundle.run_tool(
         ["security", *args],
         stdout=subprocess.PIPE if capture or quiet else None,
         text=True,
@@ -174,20 +178,27 @@ def delete() -> None:
     print("signing keychain and key files removed")
 
 
+def exit_on_signal(number: int, frame: object) -> None:
+    """Turns SIGTERM and SIGHUP into an exit, so the finally block removes the key files."""
+    raise SystemExit(128 + number)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1 or args[0] not in ("create", "delete"):
         print("usage: signing_keychain.py create|delete", file=sys.stderr)
         return 2
+    signal.signal(signal.SIGTERM, exit_on_signal)
+    signal.signal(signal.SIGHUP, exit_on_signal)
     try:
         create() if args[0] == "create" else delete()
     except Failure as failure:
         if str(failure):
             print(failure, file=sys.stderr)
         return failure.code
-    except FileNotFoundError as error:
-        print(f"{error.filename}: command not found", file=sys.stderr)
-        return 127
+    except OSError as error:
+        print(f"{error.filename or ''}: {error.strerror or error}".lstrip(": "), file=sys.stderr)
+        return 1
     return 0
 
 

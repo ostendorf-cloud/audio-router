@@ -8,8 +8,11 @@ never involved: that the import works is what the release run proves."""
 
 import base64
 import re
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -242,6 +245,60 @@ class Keychain(unittest.TestCase):
     def test_wrong_usage(self):
         result = fake_tools.run_script("signing_keychain.py", [], fake_directory=self.fakes)
         self.assertEqual(result.code, 2)
+
+
+class Signals(unittest.TestCase):
+    """A canceled CI job sends SIGTERM. The decoded .p12 must not stay on disk."""
+
+    def test_sigterm_and_sighup_remove_the_decoded_p12(self):
+        for number in (signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=number.name), tempfile.TemporaryDirectory() as directory:
+                work = Path(directory)
+                fakes = work / "bin"
+                fakes.mkdir()
+                runner_temp = work / "runner-temp"
+                runner_temp.mkdir()
+                marker = work / "started"
+                # import is slow: it tells the test that the .p12 exists, then waits.
+                fake_tools.install(
+                    fakes,
+                    "security",
+                    f"""\
+log_call()
+if ARGS[0] == "import":
+    open({str(marker)!r}, "w").close()
+    import time
+    time.sleep(60)
+""",
+                )
+                environment = fake_tools.build_environment(
+                    fakes,
+                    work / "calls",
+                    {
+                        "RUNNER_TEMP": str(runner_temp),
+                        "SIGNING_KEYCHAIN": str(work / "k.keychain-db"),
+                        "APPLE_CERT_P12_BASE64": P12_BASE64,
+                        "APPLE_CERT_PASSWORD": CERT_PASSWORD,
+                        "SIGNING_IDENTITY": IDENTITY,
+                    },
+                )
+                (work / "calls").touch()
+                process = subprocess.Popen(
+                    [sys.executable, str(fake_tools.SCRIPTS / "signing_keychain.py"), "create"],
+                    env=environment,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                self.addCleanup(process.kill)
+                for _ in range(200):
+                    if marker.exists():
+                        break
+                    time.sleep(0.05)
+                self.assertTrue(marker.exists(), "the fake import never started")
+                self.assertTrue(any(runner_temp.iterdir()), "the .p12 folder should exist now")
+                process.send_signal(number)
+                self.assertEqual(process.wait(timeout=30), 128 + number)
+                self.assertEqual(list(runner_temp.iterdir()), [], "the key files are left behind")
 
 
 if __name__ == "__main__":
