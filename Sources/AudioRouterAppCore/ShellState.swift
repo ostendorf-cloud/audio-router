@@ -17,7 +17,7 @@ public enum ShellStatus: Equatable, Sendable {
     /// A route failed, or the engine could not start.
     case error
 
-    /// The name of the menu bar template image, without extension. `scripts/bundle.sh` copies
+    /// The name of the menu bar template image, without extension. `scripts/bundle.py` copies
     /// `Resources/Branding/<name>.png` and `<name>@2x.png` into `Contents/Resources` of the app.
     public var imageName: String {
         switch self {

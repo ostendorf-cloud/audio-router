@@ -137,7 +137,7 @@ No step is `yes`. Rows that need a tap stay `no`, because the runner gave no tap
 
 | Step | Runner can do it | Why | Evidence |
 | --- | --- | --- | --- |
-| 1 First open of the downloaded app | partly | Checksum, `codesign`, `spctl` and `stapler` can run on the asset. The quarantine flag from a browser download, the Gatekeeper dialog and the menu bar look need a person. | Not probed. `scripts/verify-signature.sh` runs `spctl` and `stapler validate` in `notarized` mode (lines 82 and 85), but on the built app, not on the published asset. |
+| 1 First open of the downloaded app | partly | Checksum, `codesign`, `spctl` and `stapler` can run on the asset. The quarantine flag from a browser download, the Gatekeeper dialog and the menu bar look need a person. | Not probed. `scripts/verify_signature.py` runs `spctl` and `stapler validate` in `notarized` mode, but on the built app, not on the published asset. |
 | 2 Permission prompt for the app | no | The prompt is the test. A written TCC row would skip it. | Q2: `write ok`. No prompt was seen either way. |
 | 3 Permission denial in the app | no | Needs a denied state and a read of the error display. | Q2 shows a writable database, not what a denial looks like. |
 | 4 Permission flow of the tool | no | Tests the prompt and the name of the terminal app. | Q2: the client the check uses is unverified. |
@@ -187,7 +187,7 @@ Not shown or failed:
 Filed as issues 84, 85 and 86. The owner triages them.
 
 - Issue 84, automate in CI: the signature and notarization checks of the release asset, the machine part of step 1.
-  `scripts/verify-signature.sh` already runs `spctl` and `stapler validate` on the built app, so the gap is the
+  `scripts/verify_signature.py` already runs `spctl` and `stapler validate` on the built app, so the gap is the
   published asset.
 - Issue 85, keep as hardware checklist: every step marked `no`, and the user facing half of steps 1, 8d and 8e:
   dialogs, listening, the real X32 and AirPods.

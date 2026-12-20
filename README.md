@@ -121,13 +121,13 @@ Route the audio of single macOS apps to channel pairs of any output device.
   - `task bundle` builds `dist/audio-router.app`, arm64, signed ad hoc with the hardened runtime.
   - With `SIGNING_IDENTITY="Developer ID Application: <name> (<team id>)"` it signs with that identity and a
     secure timestamp instead. `SIGNING_KEYCHAIN` names the keychain, `SIGNING_REQUIRED=true` forbids the ad hoc
-    fallback. See `scripts/sign-app.sh`.
+    fallback. See `scripts/sign_app.py`.
   - `task bundle:verify` checks the plist, signature, hardened runtime, entitlements, architecture and that the
     prototype is absent. `VERIFY_SIGNATURE=developer-id` adds the Developer ID chain and the timestamp,
-    `VERIFY_SIGNATURE=notarized` adds `spctl` and `stapler validate`. See `scripts/verify-signature.sh`.
+    `VERIFY_SIGNATURE=notarized` adds `spctl` and `stapler validate`. See `scripts/verify_signature.py`.
   - `task bundle:zip` writes `dist/audio-router-<version>-arm64.zip` and verifies the signature of the unzipped copy.
   - `task bundle:notarize` submits the zip with `notarytool` and staples the app. It needs the `APPLE_NOTARY_*`
-    variables of `scripts/notarize.sh`. Run `task bundle:zip` again afterwards.
+    variables of `scripts/notarize.py`. Run `task bundle:zip` again afterwards.
   - `task check:signing-scripts` tests the signing scripts offline with fake tools.
 - A local ad hoc build is not notarized. Gatekeeper is assumed to block it when it carries the quarantine flag,
   for example after a download. Open it in one of these ways. Each way is not verified.
@@ -139,7 +139,7 @@ Route the audio of single macOS apps to channel pairs of any output device.
   Then it attaches the zip and its `.sha256` file to the release.
   - The secrets and the variable it needs are listed in `AGENTS.md`.
   - Its `homebrew` job then pushes `Casks/audio-router.rb` to `ostendorf-cloud/homebrew-tap`.
-    `scripts/render-cask.sh` renders the cask, `scripts/publish-homebrew-cask.sh` verifies the zip and pushes it.
+    `scripts/render_cask.py` renders the cask, `scripts/publish_homebrew_cask.py` verifies the zip and pushes it.
   - To push the cask of a published release again, run `app-release.yaml` by hand on `main` with `cask-tag` set.
     The `verify-asset` job checks the asset of that tag first.
     A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.

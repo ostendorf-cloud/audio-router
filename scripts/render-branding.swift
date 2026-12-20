@@ -1,7 +1,7 @@
 // Copyright 2026 Simon Ostendorf
 // SPDX-License-Identifier: Apache-2.0
 
-// Renders the branding SVGs with AppKit. scripts/render-branding.sh compiles and runs it.
+// Renders the branding SVGs with AppKit. scripts/render_branding.py compiles and runs it.
 //   render-branding render <svg> <pixels> <out.png>   one square PNG in sRGB
 //   render-branding sheet <branding dir> <iconset dir> <out.png>   the contact sheet preview.png
 // NSImage reads SVG through CoreSVG, so no tool outside the macOS SDK is needed.
