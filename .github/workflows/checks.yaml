@@ -132,6 +132,111 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
       - run: task --trusted-hosts github.com lint:actions
 
+  # The docs site and its scripts run on Linux with the Node, pnpm and Python of mise.toml.
+  # docs-build: The static export of the docs site builds.
+  docs-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com build:docs
+
+  # Both languages of the docs have the same pages and a complete front matter.
+  docs-i18n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com check:docs-i18n
+
+  # ESLint of the docs app.
+  docs-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com check:docs-lint
+
+  # `duxt report` has no error and no warning after a build.
+  docs-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com check:docs-links
+
+  # Tests of the docs checks. One of them builds the site under a base path.
+  docs-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com check:docs-test
+
+  # Type check of the docs scripts and tests.
+  docs-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task node pnpm
+      - run: task --trusted-hosts github.com check:docs-typecheck
+
+  # Tests of the Python scripts.
+  scripts-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task python
+      - run: task --trusted-hosts github.com test:scripts
+
+  # The committed wordmarks are what scripts/wordmark.py writes.
+  wordmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task python
+      - run: task --trusted-hosts github.com lint:wordmark
+
   # Validates renovate.json with the shared reusable workflow.
   renovate-config:
     uses: ostendorf-cloud/workflows/.github/workflows/reusable-renovate-config.yaml@eef404c7c477dd49408558f53ebf453cb1357bee  # v0.10.0
@@ -146,3 +251,7 @@ jobs:
       year: "2026"
       find-commands: |
         find . -name "*.swift" -not -path "./.build/*" -not -path "./.claude/worktrees/*"
+        find . -name "*.ts" -not -path "*/node_modules/*" -not -path "*/.nuxt/*" -not -path "*/.output/*"
+        find . -name "*.vue" -not -path "*/node_modules/*" -not -path "*/.nuxt/*" -not -path "*/.output/*"
+        find . -name "*.mjs" -not -path "*/node_modules/*" -not -path "*/.nuxt/*" -not -path "*/.output/*"
+        find . -name "*.py" -not -path "*/node_modules/*" -not -path "*/.nuxt/*" -not -path "*/.output/*"

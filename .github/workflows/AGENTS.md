@@ -42,3 +42,7 @@
 - The cask strips no quarantine attribute. A notarized release should open without a Gatekeeper warning.
   Not verified until the first notarized release ran.
 - `lint:license` in the Taskfile and `find-commands` in `checks.yaml` are kept in step by hand.
+- The docs jobs `docs-build`, `docs-i18n`, `docs-lint`, `docs-links`, `docs-test` and `docs-typecheck`, and the jobs
+  `scripts-test` and `wordmark`, copy the shape of the `ostendorf-cloud/static-server` jobs at v0.2.0 with the pins of
+  this file. Each installs only the tools it needs (`install_args`). They build the docs site, they deploy nothing.
+- The `license` job lists one `find` per file type, so it needs no shell grouping.
