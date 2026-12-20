@@ -12,7 +12,6 @@
   The version lives in the git tag and `CHANGELOG.md`.
 - `release.yaml` builds and publishes no binary.
 - `renovate.json` extends `github>ostendorf-cloud/workflows#v0.10.0`.
-  The `renovate.yaml` caller has no `workflow_run` trigger, workflows#74 is not merged.
 - Local builds, the `bundle` CI job and a manual dry run of `app-release.yaml` are signed ad hoc,
   because only a release run gets the signing secrets. They are not notarized.
 - `app-release.yaml` signs with the Developer ID, notarizes, staples and attaches the arm64 zip to a published

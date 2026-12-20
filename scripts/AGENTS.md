@@ -55,7 +55,8 @@
 ## Python checks
 
 The Bash scripts above stay as they are. Porting them to Python is a separate change.
-The check scripts are Python 3.15, standard library only, with type hints and `main(argv) -> int`.
+The check scripts are Python 3.15, standard library only, with type hints and an exit code from `main`.
+`check_commit_signatures.py` is the exception, it has `run(environment)`.
 `ruff.toml` sets the rules, `task check:scripts-lint` runs `ruff check` and `ruff format --check`.
 
 - `commit_msg.py` checks one message. The hook `hooks/git/commit-msg` is a thin wrapper around it.

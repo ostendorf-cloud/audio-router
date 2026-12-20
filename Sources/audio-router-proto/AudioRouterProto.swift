@@ -78,7 +78,8 @@ struct AudioRouterProto {
             source.setEventHandler {
                 if starting.isSet {
                     Diagnostics.write(
-                        "stop requested while the route starts. The start cannot be cancelled, "  // spelling-ok: user-visible string
+                        "stop requested while the route starts. "
+                            + "The start cannot be cancelled, "  // spelling-ok: user-visible string
                             + "the route stops "
                             + "when it returns. If it hangs, kill the process: kill -KILL \(getpid()). Whether a "
                             + "tap or aggregate device survives that is not known, see docs/prototype-findings.md.\n")
