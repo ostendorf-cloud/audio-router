@@ -9,7 +9,7 @@
   `VERIFY_SIGNATURE` picks `any`, `developer-id` or `notarized`.
 - `signing-keychain.sh` creates and removes the temporary release keychain.
 - `notarize.sh` runs `notarytool` and `stapler` (`task bundle:notarize`).
-- Each script has a `_test.sh` with fake tools, run by `task test:signing` (CI job `signing`, macOS).
+- Each script has a `_test.sh` with fake tools, run by `task check:signing-scripts` (CI job `signing`, macOS).
 - No script may print a secret value. The tests check that with sentinel values, keep them when a script changes.
 - `notarize.sh` polls for up to `NOTARY_TIMEOUT` (45m in the workflow). A timeout prints the submission id.
   `NOTARY_SUBMISSION_ID` continues that submission without an upload. The ticket only fits the same signed code.
@@ -25,7 +25,8 @@
 
 - `bundle.sh` and `Resources/` build `dist/audio-router.app` (`task bundle`, `task bundle:verify`,
   `task bundle:zip`). Only the `AudioRouterApp` product goes in, never `audio-router-proto`.
-- `task bundle:verify` is not in `task check`, the `bundle` CI job runs it.
+- `task check:bundle` runs `bundle`, `bundle:verify` and `bundle:zip`.
+  It is not in `task check`, the `bundle` CI job runs it.
 - `bundle.sh` copies the menu bar PNGs into `Contents/Resources`, see `Resources/Branding/AGENTS.md`.
 
 ## Homebrew cask
@@ -34,11 +35,11 @@
 - The `homebrew` job of `app-release.yaml` renders `Casks/audio-router.rb` from the hash of the published zip
   and pushes it to `ostendorf-cloud/homebrew-tap`.
 - The cask is generated: never edit it in the tap, change the render script.
-- Each script has a `_test.sh` with a fake `gh` or `brew`, run by `task test:cask`.
+- Each script has a `_test.sh` with a fake `gh` or `brew`, run by `task check:cask-scripts` (CI job `cask`).
 
 ## Macro lint
 
-- `lint-swiftui-macros.sh` (`task lint:swiftui-macros`, CI job `swiftui-macros`) fails with file, line and reason
+- `lint-swiftui-macros.sh` (`task check:swiftui-macros`, CI job `swiftui-macros`) fails with file, line and reason
   when `Sources` holds a macro whose plugin ships with Xcode only. The list sits at the top of the script.
 - Extend the list when a new SDK adds a macro from a plugin the Command Line Tools lack.
   Find them with `grep -rn externalMacro` in the swiftinterface files of every framework under
@@ -50,3 +51,22 @@
   and code after a string that holds `//` on the same line.
 - `lint-swiftui-macros_test.sh` runs it on temporary trees, and the task runs that test first.
 - CI builds with Xcode, so the `build` job does not catch a macro. Only this lint does.
+
+## Python checks
+
+The Bash scripts above stay as they are. Porting them to Python is a separate change.
+The check scripts are Python 3.15, standard library only, with type hints and `main(argv) -> int`.
+`ruff.toml` sets the rules, `task check:scripts-lint` runs `ruff check` and `ruff format --check`.
+
+- `commit_msg.py` checks one message. The hook `hooks/git/commit-msg` is a thin wrapper around it.
+  `check_commits.py` runs it over a range, `check_commit_signatures.py` asks GitHub for the verified state.
+  A commit check reads the commits of the range only, never the old history.
+- `license_files.py` is the one file set of `check_license_headers.py` and `check_license_spdx.py`.
+  The header is the copyright line and the SPDX line of `AGENTS.md`. `--fix` writes a missing one.
+  The copies in other repositories check the SPDX line only. Here the copyright line is part of the check,
+  because `addlicense` enforced it before, and YAML files are not covered.
+- `check_spelling.py` and `check_wording.py` are the copies of the other repositories, only the exempt paths differ.
+  They read tracked and new files that are not ignored.
+  `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.
+- The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
+  They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
