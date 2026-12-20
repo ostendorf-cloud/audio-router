@@ -1,4 +1,8 @@
-name: checks
+# One job per check, named like the check. Each job runs exactly one task, the same one a person
+# runs locally. The job ids fmt, build, test, bundle, markdownlint, yamllint and actionlint are
+# required status checks of the ruleset on main, so they keep their ids and only the task they
+# run changed. The license caller below is required as well.
+name: check
 
 on:
   push:
@@ -8,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Core Audio only exists on macOS, so the Swift jobs run on a macOS runner with the Swift
   # toolchain that ships with its Xcode. The pinned mise tools run on Linux.
@@ -16,21 +24,36 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: swift format lint --strict --recursive Package.swift Sources Tests
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task
+      - run: task --trusted-hosts github.com check:swift-format
 
   build:
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: swift build
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task
+      - run: task --trusted-hosts github.com check:swift-build
 
   test:
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: swift test
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: task
+      - run: task --trusted-hosts github.com check:swift-test
 
   # Builds the arm64 release bundle with ad hoc signing and verifies it. Never sees a signing secret,
   # so a pull request from a fork builds the same way. Needs only task, the
@@ -41,10 +64,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
           install_args: task
-      - run: task --trusted-hosts github.com bundle bundle:verify bundle:zip
+      - run: task --trusted-hosts github.com check:bundle
 
   # The tests of the signing scripts, with fake codesign, security, spctl and xcrun. No certificate,
   # no network, no secrets. macOS, so base64 --decode and plutil are the ones the release job uses.
@@ -58,7 +83,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
           install_args: task
-      - run: task --trusted-hosts github.com test:signing
+      - run: task --trusted-hosts github.com check:signing-scripts
 
   # The CI runners build with Xcode, which has the SwiftUI macro plugins. This check keeps the
   # sources buildable with the Command Line Tools alone. It needs bash, awk and find only.
@@ -67,10 +92,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
           install_args: task
-      - run: task --trusted-hosts github.com lint:swiftui-macros
+      - run: task --trusted-hosts github.com check:swiftui-macros
 
   # The tests of the cask scripts, with a fake gh and a fake brew. No network, no secrets.
   cask:
@@ -83,7 +110,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
           install_args: task
-      - run: task --trusted-hosts github.com test:cask
+      - run: task --trusted-hosts github.com check:cask-scripts
 
   # Runs brew audit --cask --strict and brew style on a rendered cask in a scratch tap, so a cask
   # the tap's audit would reject fails here instead of after a release. Homebrew comes with the
@@ -98,47 +125,57 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
           install_args: task
-      - run: task --trusted-hosts github.com lint:cask-audit
+      - run: task --trusted-hosts github.com check:cask-audit
 
   markdownlint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
-      - run: task --trusted-hosts github.com lint:markdown
+      - run: task --trusted-hosts github.com check:markdown
 
   agents-md:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
-      - run: task --trusted-hosts github.com lint:agents-md
+      - run: task --trusted-hosts github.com check:agents-md
 
   yamllint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
-      - run: task --trusted-hosts github.com lint:yaml
+      - run: task --trusted-hosts github.com check:yaml
 
   actionlint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
-      - run: task --trusted-hosts github.com lint:actions
+      - run: task --trusted-hosts github.com check:actions
 
   # Validates renovate.json with the shared reusable workflow.
   renovate-config:
     uses: ostendorf-cloud/workflows/.github/workflows/reusable-renovate-config.yaml@eef404c7c477dd49408558f53ebf453cb1357bee  # v0.10.0
 
-  # The shared reusable workflow pins addlicense itself and takes the file set as complete
-  # "find" invocations, one per line. task lint:license keeps the same invocation for local
-  # development, and AGENTS.md records that the two are kept in step by hand.
+  # Still the required status check "license / License headers" of the ruleset. The shared reusable
+  # workflow pins addlicense itself and takes the file set as complete "find" invocations. It covers the
+  # Swift files only. The jobs license-headers and license-spdx below run the same check as a person
+  # runs locally, for every file type the script scripts/license_files.py names. A later change
+  # moves the ruleset to them and removes this caller.
   license:
     uses: ostendorf-cloud/workflows/.github/workflows/reusable-license.yaml@eef404c7c477dd49408558f53ebf453cb1357bee  # v0.10.0
     with:
@@ -146,3 +183,136 @@ jobs:
       year: "2026"
       find-commands: |
         find . -name "*.swift" -not -path "./.build/*" -not -path "./.claude/worktrees/*"
+
+  # The commit checks read the commits of the pull request only, never the history before it.
+  # They need the whole history of the branch, so the checkout is not shallow.
+  commit-subjects:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:commit-subjects
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+  # Every commit of the pull request has a Signed-off-by line. Same checkout as above.
+  commit-signoff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:commit-signoff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+  # GitHub reports every commit of the pull request as verified. The script asks the API, so it
+  # needs the token and no history. It does nothing outside a pull request.
+  commit-signatures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:commit-signatures
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  license-headers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:license-headers
+
+  license-spdx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:license-spdx
+
+  spelling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:spelling
+
+  wording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:wording
+
+  gitignore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:gitignore
+
+  scripts-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:scripts-lint
+
+  scripts-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task --trusted-hosts github.com check:scripts-test
+
+  # The one job without a task: see the skill code-scanning.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        with:
+          fail-on-severity: moderate
+          license-check: false

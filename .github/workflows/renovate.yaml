@@ -15,7 +15,7 @@ on:
   # workflow left out can leave a pending check, and Renovate then waits
   # for the next scheduled tick.
   workflow_run:
-    workflows: [checks, codeql, dco]
+    workflows: [check, codeql, dco]
     types: [completed]
     branches: ["renovate/**"]
 
