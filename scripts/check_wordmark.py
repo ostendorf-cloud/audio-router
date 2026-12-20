@@ -6,7 +6,7 @@ Usage:
     python scripts/check_wordmark.py
 
 The copies are in .github/assets (README) and apps/docs/public (docs logo). Exits 0 when every
-copy is equal, 1 when one differs or is missing.
+copy is equal, 1 when one differs or is missing, 2 on a wrong usage.
 """
 
 from __future__ import annotations
