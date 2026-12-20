@@ -242,4 +242,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Child tools write to the same stream, so keep the order of the lines in a CI log.
+    sys.stdout.reconfigure(line_buffering=True)
     sys.exit(main())
