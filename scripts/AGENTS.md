@@ -66,6 +66,7 @@ The check scripts are Python 3.15, standard library only, with type hints and an
   The header is the copyright line and the SPDX line of `AGENTS.md`. `--fix` writes a missing one.
   The copies in other repositories check the SPDX line only. Here the copyright line is part of the check,
   because `addlicense` enforced it before, and YAML files are not covered.
+- `check_agents_md.py` limits the length of every `AGENTS.md`. It replaces the shared task that is gone.
 - `check_spelling.py` and `check_wording.py` are the copies of the other repositories, only the exempt paths differ.
   They read tracked and new files that are not ignored.
   `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.

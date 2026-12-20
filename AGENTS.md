@@ -50,8 +50,7 @@ task check
 job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE` and `HEAD` override the range.
 `check:commit-signatures` asks GitHub and does nothing outside a pull request.
 `swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
-`check:agents-md` wraps `lint:agents-md` of a shared include, which cannot be renamed. It checks the line limits of
-every `AGENTS.md`. The include loads from github.com on a fresh cache, so the first run needs the network.
+`check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
 `check:bundle` and `check:cask-audit` are CI only and not part of `check`.
 `check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
 `task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
