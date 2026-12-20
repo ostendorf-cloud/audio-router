@@ -147,7 +147,7 @@ public enum ChannelMapper {
     /// `kAudioDevicePropertyStreams`. This checks what it can: exactly one new stream, the old
     /// streams keep their order, the channels per stream equal the buffer list, and the new
     /// stream has the tap's channel count. Where several streams have the same channel count,
-    /// that does not prove the order, only a run does (docs/prototype-findings.md section 9).
+    /// that does not prove the order, only a run does (docs/04.reference/4.prototype-findings.md section 9).
     /// Only an interleaved tap is handled, the caller falls back when this throws.
     public static func tapBufferByStreamDiff(
         before: [UInt32],

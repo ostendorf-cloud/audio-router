@@ -51,13 +51,15 @@
 ## Known limits of the engine
 
 - Several routes at once on one device (two aggregates on one device) are not measured.
-  Do not claim they work. The hardware checklist (`docs/hardware-checklist.md`, issue 28) covers it.
+  Do not claim they work. The hardware checklist (`docs/05.operations/1.hardware-checklist.md`, issue 28) covers it.
 - Whether a denied capture permission fails with an OSStatus or delivers silence is not measured
-  (`docs/prototype-findings.md` section 1). As an OSStatus it ends in `retriesExhausted`, as silence in the
-  `noSignal` warning. `EngineConfiguration.classify` can map a measured status to `permanent`.
+  (`docs/04.reference/4.prototype-findings.md` section 1).
+  As an OSStatus it ends in `retriesExhausted`, as silence in the `noSignal` warning.
+  `EngineConfiguration.classify` can map a measured status to `permanent`.
 - Why the default counts: a device stream tap mixes the app's audio "destined for the selected
-  device stream" (`CATapDescription.h` line 87, quoted in `docs/prototype-findings.md` line 235,
-  paraphrased in line 439). An app that follows the default sends nothing to the destination.
+  device stream" (`CATapDescription.h` line 87, quoted in the section "Fix: the device stream tap" of
+  `docs/04.reference/4.prototype-findings.md`, paraphrased in the section "Stream id diff (order free choice)").
+  An app that follows the default sends nothing to the destination.
   The hardware checklist verifies that the app is audible on the new default after the move.
 - A destination that is back while the default stays elsewhere keeps the route waiting.
 - The rule assumes every app follows the default output. An app with its own output device

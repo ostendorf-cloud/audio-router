@@ -1,9 +1,12 @@
 # audio-router
 
 Routes the audio of single macOS apps to channel pairs of any output device.
-The concept is `docs/concepts/audio-router.md`. This repository holds the menu bar app (phase 2, release 0.1.0)
+The concept paper left the repository, read it at
+<https://github.com/ostendorf-cloud/audio-router/blob/ad4c3f4/docs/concepts/audio-router.md>.
+This repository holds the menu bar app (phase 2, release 0.1.0)
 and `audio-router-proto`, the command line diagnostic tool from phase 1.
-The README describes install and use. Keep it in step with the app sections below.
+The user docs in `docs/` describe install and use, the README is the short entry page.
+Keep both in step with the app sections below.
 Stated limits of the release: macOS 14.2 floor, tested on macOS 27 only, arm64 only.
 Releases after 0.1.0 are signed with a Developer ID, notarized and stapled. Not verified until the first one ran.
 
@@ -31,10 +34,14 @@ The global baseline already applies here and is not repeated below.
   Signing, notarization, cask and macro lint: `scripts/AGENTS.md`.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
+- `apps/docs` builds `docs/` as a static site: `apps/docs/AGENTS.md`.
 - `.github/workflows/`: pins, release flow and CodeQL scope are in `.github/workflows/AGENTS.md`.
-- `docs/infrastructure-dependencies.md` lists what is set outside this repository and still missing.
-- `docs/prototype-findings.md` is a template the owner fills from a real Mac. Never fill it with guesses.
-- `docs/hardware-checklist.md` is what the owner runs on a real Mac before a release.
+- `docs/` holds the user docs in English and, in `docs/de/`, in German. Rules: the skills `docs` and `duxt`.
+- `docs/04.reference/4.prototype-findings.md` is a template the owner fills from a real Mac.
+  Never fill it with guesses.
+- `docs/05.operations/1.hardware-checklist.md` is what the owner runs on a real Mac before a release.
+- What is set outside this repository and still missing is tracked outside it. The last list is
+  <https://github.com/ostendorf-cloud/audio-router/blob/ad4c3f4/docs/infrastructure-dependencies.md>.
 
 ## Commands
 
@@ -45,7 +52,8 @@ task check
 ```
 
 `task check` runs format, license, RouterCore import, SwiftUI macro, AGENTS.md, markdown, YAML and workflow lint
-and the cask and signing script tests. Then it builds and tests.
+and the cask and signing script tests, the docs, script and wordmark checks. Then it builds and tests.
+The docs checks need Node and pnpm, run `task setup` first.
 `task lint:agents-md` comes from a shared include and checks the line limits of every `AGENTS.md`.
 The include loads from github.com on a fresh cache, so the first run needs the network.
 `task bundle:verify` and `task lint:cask-audit` are CI only and not part of `check`.
@@ -78,8 +86,9 @@ The include loads from github.com on a fresh cache, so the first run needs the n
   `CATapDescription.h` in `$(xcrun --show-sdk-path)/System/Library/Frameworks/CoreAudio.framework/Headers`.
 - Tests use no network, no audio hardware and no permission. New device or process code goes behind a protocol.
   Agents cannot verify on a real Mac: the sandbox has no audio permission and Core Audio lists no devices there.
-- A README claim marked "not verified" stays marked until the owner's hardware checklist confirms it.
-- Every Swift file starts with the license header:
+- A claim marked "not verified" in the README, the docs or `CONTRIBUTING.md` stays marked until the owner's hardware
+  checklist confirms it.
+- Every Swift, TypeScript, Vue, `.mjs` and Python file starts with the license header, in its comment style:
 
   ```swift
   // Copyright 2026 Simon Ostendorf

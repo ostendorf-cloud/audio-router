@@ -72,7 +72,7 @@ public struct ChannelPair: Equatable, Sendable {
 /// How the tap is made. Both modes tap the same processes.
 public enum TapMode: String, Equatable, Sendable, CaseIterable {
     /// `CATapDescription(stereoMixdownOfProcesses:)`. A 2 channel tap. Measured on a 32 channel
-    /// device: 24.1 dB too quiet, see docs/prototype-findings.md section 9.
+    /// device: 24.1 dB too quiet, see docs/04.reference/4.prototype-findings.md section 9.
     case stereoMixdown = "stereo-mixdown"
     /// `CATapDescription(processes:deviceUID:stream:)`. The tap has the format of one output
     /// stream of the target device, no mixdown.

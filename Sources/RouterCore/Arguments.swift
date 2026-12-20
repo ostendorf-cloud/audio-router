@@ -47,7 +47,7 @@ public enum ArgumentParser {
         Channels count from 1. The pair must be two adjacent channels, for example 3,4.
         --tap-mode picks how the tap is made. The default is device-stream: it taps output stream 0 of the
         device without a mixdown. stereo-mixdown loses 24 dB on a 32 channel device, see
-        docs/prototype-findings.md section 9.
+        docs/04.reference/4.prototype-findings.md section 9.
         --source-channels names the tap channels that carry the app, default 1,2.
         --tap-buffer forces the index (from 0) of the first tap buffer in the aggregate's input list.
         Without it the tap stream is found by the stream ids, or the route is refused when that fails.

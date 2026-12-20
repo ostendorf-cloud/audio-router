@@ -79,7 +79,7 @@ public final class CoreAudioRoutingBackend: AudioRoutingBackend, @unchecked Send
         switch mode {
         case .stereoMixdown:
             // A stereo mixdown of the processes. Mono sources play on both channels. Measured on
-            // a 32 channel device: 24.1 dB too quiet, see docs/prototype-findings.md section 9.
+            // a 32 channel device: 24.1 dB too quiet, see docs/04.reference/4.prototype-findings.md section 9.
             description = CATapDescription(stereoMixdownOfProcesses: processes)
         case .deviceStream:
             // The tap has the format of output stream 0 of the target device (CATapDescription.h,
@@ -397,7 +397,7 @@ public final class CoreAudioRoutingBackend: AudioRoutingBackend, @unchecked Send
 
     /// Read only probes for the owner's first device stream run. They print, never decide and
     /// never throw: any error shows as "not available". They look for a property that names the
-    /// tap's stream, see docs/prototype-findings.md section 9.
+    /// tap's stream, see docs/04.reference/4.prototype-findings.md section 9.
     private static func probes(aggregate: ObjectID, tap: TapInfo) -> [String] {
         func ids(_ list: [AudioObjectID]) -> String {
             list.isEmpty ? "none" : list.map(String.init).joined(separator: ",")

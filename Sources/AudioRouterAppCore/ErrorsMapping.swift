@@ -8,7 +8,7 @@ import RouterCore
 ///
 /// A message says `likely` where the cause is inferred. The permission is always inferred: no public
 /// API to query the status is verified, and whether a denied tap fails or delivers silence is not
-/// measured (`docs/prototype-findings.md` section 1).
+/// measured (`docs/04.reference/4.prototype-findings.md` section 1).
 public enum RouteIssues {
     // MARK: - Kinds
 
