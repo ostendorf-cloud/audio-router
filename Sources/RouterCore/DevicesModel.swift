@@ -3,7 +3,7 @@
 
 import Foundation
 
-/// One output device as the engine and the UI see it. Input devices are not modelled.
+/// One output device as the engine and the UI see it. Input devices are not modeled.
 public struct DeviceInfo: Equatable, Sendable {
     public let uid: String
     public let name: String

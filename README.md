@@ -11,7 +11,8 @@
 
 [![Release](https://img.shields.io/github/v/release/ostendorf-cloud/audio-router?style=flat-square&labelColor=24292f&color=00656e)](https://github.com/ostendorf-cloud/audio-router/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f&color=00656e)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/audio-router/checks.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/audio-router/actions/workflows/checks.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/audio-router/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/audio-router/actions/workflows/check.yaml)
+[![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/audio-router?label=scorecard&style=flat-square&labelColor=24292f&color=00656e)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/audio-router)
 
 **[📚 Documentation](https://github.com/ostendorf-cloud/audio-router/tree/main/docs)** · [Releases](https://github.com/ostendorf-cloud/audio-router/releases)
 
@@ -24,12 +25,11 @@
 audio-router is a menu bar app for macOS. A route sends one app to one stereo channel pair of an output device, for
 example channels 3 and 4 of a mixer. While the route runs, the app is silent on its normal output.
 
-macOS has one system output, and many apps have no output device setting of their own. Loopback and BlackHole solve
-this with virtual devices and a driver. audio-router needs no driver: it taps the audio of the app and plays it on
-the channel pair.
+macOS has one system output, and many apps have no output device setting of their own. Loopback is closed source,
+paid and tied to a virtual driver. BlackHole offers virtual devices only, with no per app routing, and needs a driver
+install. audio-router needs no driver: it taps the audio of the app and plays it on the channel pair.
 
-audio-router has no cross device routing, no device input as a source and no gain per route. If you need one of
-those, use a virtual device tool such as Loopback or BlackHole.
+Where audio-router stops: it has no cross device routing, no device input as a source and no gain per route.
 
 ## 📦 Install
 

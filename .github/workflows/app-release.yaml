@@ -7,7 +7,7 @@ name: app-release
 # infrastructure repository: APPLE_CERT_P12_BASE64, APPLE_CERT_PASSWORD, APPLE_NOTARY_KEY_ID,
 # APPLE_NOTARY_ISSUER_ID, APPLE_NOTARY_KEY_P8_BASE64, and the variable APPLE_SIGNING_IDENTITY.
 # A release fails closed: an empty secret or variable stops the job, it never falls back to ad hoc.
-# A manual dry run references no signing secret and builds ad hoc, like the bundle job of checks.yaml.
+# A manual dry run references no signing secret and builds ad hoc, like the bundle job of check.yaml.
 # One manual exception: a run started on a release tag (refs/tags/v*) with notary-submission-id set signs
 # like a release, continues that notary submission instead of uploading again and uploads to the release
 # of that tag. It only helps when the rebuilt app has the same signed code as the submitted one, else
@@ -332,7 +332,7 @@ jobs:
   # A manual run (workflow_dispatch with cask-tag, default branch only) skips the bundle job, runs
   # the verify-asset job on the asset of that tag and verifies against the hash that job computed on
   # the zip it checked, and against the .sha256 file. The notary resume run on a tag does not start
-  # this job. A pre-release is skipped, an identical cask is left alone. Modelled on gitcd's homebrew job.
+  # this job. A pre-release is skipped, an identical cask is left alone. Modeled on gitcd's homebrew job.
   homebrew:
     needs: [bundle, verify-asset]
     # !cancelled() lets a manual run start while the bundle job is skipped. Both paths name the

@@ -2,7 +2,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- App icon. 1024 canvas, body 824 x 824 at 100, rounded square with continuous corners. -->
-<!-- The motif is the menu bar logo on its 16 grid, scaled by 40 around the centre. -->
+<!-- The motif is the menu bar logo on its 16 grid, scaled by 40 around the center. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="body" x1="100" y1="100" x2="924" y2="924" gradientUnits="userSpaceOnUse">

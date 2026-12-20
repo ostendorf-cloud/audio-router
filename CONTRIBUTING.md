@@ -17,6 +17,14 @@ Commit subjects and pull request titles follow
 [Conventional Commits](https://www.conventionalcommits.org). release-me parses them to decide the
 next version.
 
+- The subject is `<type>(<scope>): <what changed>`, at most 72 characters, without a full stop.
+  The scope is optional. The types are `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`,
+  `chore` and `revert`.
+- Every commit carries a `Signed-off-by` line (`git commit -s`) and a verified signature (`git commit -S`).
+- A commit message names no AI tool as author or co-author and has no generated-by line.
+- `task setup` installs the `commit-msg` hook that checks the subject, the sign-off and the last rule
+  before the commit is made. The hook needs `python3`. CI runs the same checks on the commits of a pull request.
+
 Branch names follow `<type>/<issue-number>-<slug>`, for example `fix/12-teardown-on-sighup`.
 
 ## Developer Certificate of Origin
@@ -71,13 +79,16 @@ the check when one lacks a valid sign-off.
 You need macOS 14.2 or later and a Swift 6.0 toolchain from Xcode or the Command Line Tools.
 
 ```sh
-task setup   # install the pinned lint tools through mise
+task setup   # install the pinned tools through mise and the git hooks
 swift build
 swift test
-task check   # every check, one after another
+task check   # every check, in parallel
 ```
 
-`task --list` shows one target per check. `task check` is the full gate CI runs.
+`task --list` shows one task per check, named `check:<name>`. `task check` is the gate CI runs, except
+`check:bundle` and `check:cask-audit`, which need Xcode and Homebrew and run in CI only. The commit checks read the
+commits of `origin/main..HEAD`, so fetch `origin/main` first. Text is American English. A line with
+`spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from the spelling or wording check.
 
 Tests use no audio hardware and no permission. New device or process code goes behind a protocol
 and gets a fake. Changes to the Core Audio implementation need a run on a real Mac, see
@@ -85,11 +96,13 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
 
 ## Building from source
 
+- The landing page is in `apps/landing`. `task dev:landing` runs it, `task build:landing` builds it and
+  `task image:landing` builds its container image.
 - Build and test with `swift build` and `swift test`. `task check` runs everything CI runs.
 - Building from source needs the Command Line Tools only, Xcode is not required.
   - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.
     Their compiler plugins ship with Xcode only, so the Command Line Tools cannot build them.
-  - `task lint:swiftui-macros` checks that, and CI runs it.
+  - `task check:swiftui-macros` checks that, and CI runs it.
   - Lines like `ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found`
     are harmless. SwiftPM passes search paths that this Command Line Tools install does not have.
   - Creating the directories may silence them. This is optional and not verified:
@@ -110,7 +123,7 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
   - `task bundle:zip` writes `dist/audio-router-<version>-arm64.zip` and verifies the signature of the unzipped copy.
   - `task bundle:notarize` submits the zip with `notarytool` and staples the app. It needs the `APPLE_NOTARY_*`
     variables of `scripts/notarize.sh`. Run `task bundle:zip` again afterwards.
-  - `task test:signing` tests the signing scripts offline with fake tools.
+  - `task check:signing-scripts` tests the signing scripts offline with fake tools.
 - A local ad hoc build is not notarized. Gatekeeper is assumed to block it when it carries the quarantine flag,
   for example after a download. The ways to open it are on the docs page
   [Open a local build](docs/02.guides/2.open-a-local-build.md). Each way is not verified.
@@ -123,7 +136,7 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
   - To push the cask of a published release again, run `app-release.yaml` by hand on `main` with `cask-tag` set.
     The `verify-asset` job checks the asset of that tag first.
     A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.
-  - `task test:cask` tests the cask scripts offline. `task lint:cask-audit` runs `brew audit` and `brew style`.
+  - `task check:cask-scripts` tests the cask scripts offline. `task check:cask-audit` runs `brew audit` and `brew style`.
     It taps a scratch tap, so only CI runs it.
 - Open questions and measurements: [prototype findings](docs/04.reference/4.prototype-findings.md).
 - What the owner checks by hand before a release: [hardware checklist](docs/05.operations/1.hardware-checklist.md).
@@ -135,12 +148,10 @@ The user documentation is Markdown in `docs/`, English in `docs/` and German in 
 `apps/docs` builds it as a static site with duxt. A change that a user sees changes both languages.
 
 ```sh
-task setup   # install the pinned tools, including Node and pnpm
-pnpm install
-pnpm --filter @audio-router/docs exec nuxt dev
-task check   # includes the docs checks
+task setup        # install the pinned tools, including Node and pnpm
+task dev:docs     # serve the site with reload on http://127.0.0.1:3100
+task build:docs   # write the static site to apps/docs/.output/public
+task check        # includes the docs checks, check:docs-*
 ```
 
-`nuxt dev` serves the site on `http://127.0.0.1:3100`. `task build:docs` writes the static site to
-`apps/docs/.output/public`.
 The site URL comes from `DOCS_SITE_URL` and defaults to `https://docs.example.com`.

@@ -2,7 +2,7 @@
 
 The command line diagnostic tool. It is not part of a release. Flags come from `--help`.
 
-## Route behaviour
+## Route behavior
 
 - Channels count from 1 and must be two adjacent channels.
 - `--tap-mode device-stream` (the default) taps output stream 0 of the device without the stereo mixdown.

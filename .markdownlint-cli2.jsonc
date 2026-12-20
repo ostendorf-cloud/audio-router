@@ -1,6 +1,9 @@
 {
   "ignores": [
     ".build/**",
+    "**/node_modules/**",
+    "**/.nuxt/**",
+    "**/.output/**",
     ".claude/worktrees/**",
     "**/node_modules/**",
     "apps/docs/.nuxt/**",

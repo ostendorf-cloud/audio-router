@@ -28,7 +28,7 @@ public enum ProcessEvent: Equatable, Sendable {
 ///   `helperStarted`, not as quit and start. The restart on `helperStarted` covers it.
 /// - Regrouping can show a quit of a pseudo app followed by `appStarted` of the parent. An id
 ///   such as `com.example.App.Extra` is its own app until `com.example.App` appears, then it
-///   becomes a member of that app. The behaviour is kept and a test pins the sequence.
+///   becomes a member of that app. The behavior is kept and a test pins the sequence.
 public protocol ProcessMonitoring: Sendable {
     /// Calls `handler` for every event, serialized and in order, on an arbitrary thread. Apps that
     /// run when the monitor starts arrive as `appStarted`. The handler is not called for the
@@ -141,7 +141,7 @@ private final class ProcessMonitorSession: Cancellable, @unchecked Sendable {
     private let handler: @Sendable (ProcessEvent) -> Void
     private let lock = NSRecursiveLock()
     private var known: [AppGroup] = []
-    private var cancelled = false
+    private var cancelled = false  // spelling-ok: name of an identifier
     var registration: (any Cancellable)?
 
     init(
@@ -167,13 +167,13 @@ private final class ProcessMonitorSession: Cancellable, @unchecked Sendable {
     func read() throws {
         lock.lock()
         defer { lock.unlock() }
-        guard !cancelled else { return }
+        guard !cancelled else { return }  // spelling-ok: name of an identifier
         let list = ProcessFilter.withoutSelf(try processes.processes(), bundleID: ownBundleID, pid: ownPID)
         let groups = BundleGrouping.groups(list)
         let events = ProcessDiff.events(from: known, to: groups)
         known = groups
         for event in events {
-            guard !cancelled else { return }
+            guard !cancelled else { return }  // spelling-ok: name of an identifier
             handler(event)
         }
     }
@@ -181,8 +181,8 @@ private final class ProcessMonitorSession: Cancellable, @unchecked Sendable {
     func cancel() {
         lock.lock()
         defer { lock.unlock() }
-        guard !cancelled else { return }
-        cancelled = true
+        guard !cancelled else { return }  // spelling-ok: name of an identifier
+        cancelled = true  // spelling-ok: name of an identifier
         registration?.cancel()
         registration = nil
     }

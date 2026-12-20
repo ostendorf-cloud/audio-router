@@ -15,3 +15,8 @@ builds static files into `.output/public`. Rules for the pages: the skills `docs
 - Checks: `task check:docs-i18n`, `check:docs-lint`, `check:docs-links` (builds first), `check:docs-test` and
   `check:docs-typecheck`. `task build:docs` is the static export.
 - Develop with `pnpm --filter @audio-router/docs exec nuxt dev`, it serves on `127.0.0.1:3100`.
+- `docs/04.reference/4.prototype-findings.md` is a template the owner fills from a real Mac. Never fill it with guesses.
+- `docs/05.operations/1.hardware-checklist.md` is what the owner runs on a real Mac before a release.
+- The concept paper and the list of what is set outside this repository left the repository. Read them at commit
+  `ad4c3f4`: `docs/concepts/audio-router.md` and `docs/infrastructure-dependencies.md`. The open items of the second
+  are tracked outside the repository.

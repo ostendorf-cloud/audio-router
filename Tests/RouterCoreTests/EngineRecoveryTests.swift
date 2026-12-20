@@ -128,7 +128,7 @@ private func entered(_ gate: Gate) -> Bool {
         #expect(rig.state(a) == .running(warnings: []))
     }
 
-    @Test func aLateEventOfACancelledRunDoesNothing() throws {
+    @Test func aLateEventOfACancelledRunDoesNothing() throws {  // spelling-ok: name of an identifier
         let rig = EngineRig()
         try rig.run([a])
         rig.engine.stopAll()

@@ -66,7 +66,7 @@ struct AudioRouterProto {
 
         // The handlers are installed before the route starts. They run on their own concurrent
         // queue, not on the main thread, because the main thread is busy in `start`.
-        // Core Audio calls cannot be cancelled. A stop during a slow start (for example a
+        // Core Audio calls cannot be canceled. A stop during a slow start (for example a
         // permission prompt) therefore waits until `start` returns and then tears down: the
         // session holds its lock while it starts. The notice below says so and what to do.
         // SIGHUP (closed terminal) tears down like SIGINT and SIGTERM.
@@ -78,7 +78,9 @@ struct AudioRouterProto {
             source.setEventHandler {
                 if starting.isSet {
                     Diagnostics.write(
-                        "stop requested while the route starts. The start cannot be cancelled, the route stops "
+                        "stop requested while the route starts. "
+                            + "The start cannot be cancelled, "  // spelling-ok: user-visible string
+                            + "the route stops "
                             + "when it returns. If it hangs, kill the process: kill -KILL \(getpid()). Whether a "
                             + "tap or aggregate device survives that is not known, see "
                             + "docs/04.reference/4.prototype-findings.md.\n")

@@ -66,7 +66,7 @@ func render(svg: String, size: Int, out: String) {
     write(rep, to: out)
 }
 
-/// Draws a template PNG the way the menu bar does: its alpha channel filled with one colour.
+/// Draws a template PNG the way the menu bar does: its alpha channel filled with one color.
 func drawTemplate(_ path: String, in rect: NSRect, color: NSColor) {
     let (image, size) = pixels(path)
     let tinted = NSImage(size: size)
