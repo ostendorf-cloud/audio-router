@@ -27,7 +27,8 @@ Usage:
     python scripts/release_image.py image-platform linux/amd64|linux/arm64
     python scripts/release_image.py image-manifest
 
-Environment: RELEASE_TAG, REPO_OWNER, GITHUB_REPOSITORY (image-manifest), GH_TOKEN (package lookup).
+Environment: RELEASE_TAG (`image`: v0.0.0-dev when empty), REPO_OWNER (`image`: ostendorf-cloud
+when empty), GITHUB_REPOSITORY (image-manifest), GH_TOKEN (package lookup).
 Exit codes: 0 on success, 1 on a refused or failed step, 2 on a wrong command line.
 """
 
@@ -53,6 +54,8 @@ DIGEST_DIR = Path(__file__).resolve().parent.parent / "dist" / "digests"
 WORKFLOW = "landing-release"
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 DEV_TAG = "v0.0.0-dev"
+# The owner of the local build when REPO_OWNER is empty. The build pushes nothing.
+DEV_OWNER = "ostendorf-cloud"
 # The scanner of the build writes one SBOM attestation per platform into the image index. The
 # signature of the index covers them. The scanner is pinned like every other image.
 SBOM_SCANNER = (
@@ -66,7 +69,6 @@ NOT_FOUND = re.compile(r"not found|manifest unknown|name unknown|no such manifes
 # ghcr answers like this for a package that does not exist yet, and for one it refuses.
 DENIED = re.compile(r"\bdenied\b|\bunauthorized\b|\b40[13]\b", re.I)
 NO_SIGNATURE = re.compile(r"no signatures found|no matching signatures", re.I)
-PUSH_FLAGS = ("--push", "--load", "--output", "-o")
 
 Runner = Callable[[Sequence[str], Mapping[str, str] | None, str | None], str]
 
@@ -115,7 +117,7 @@ def digest_file(platform: str, directory: Path = DIGEST_DIR) -> Path:
 
 def build_command(version: str, revision: str, owner: str, created: str) -> list[str]:
     """The local build of both platforms. It pushes nothing."""
-    command = [
+    return [
         "docker", "buildx", "build",
         "--platform", ",".join(PLATFORMS),
         "--file", CONTAINERFILE,
@@ -125,9 +127,6 @@ def build_command(version: str, revision: str, owner: str, created: str) -> list
         "--tag", f"{registry_path(owner, IMAGE)}:{version}",
         ".",
     ]  # fmt: skip
-    if any(flag.split("=")[0] in PUSH_FLAGS for flag in command):
-        raise ValueError("the local build must not push")
-    return command
 
 
 def platform_command(
@@ -358,7 +357,7 @@ def main(argv: list[str], run: Runner = subprocess_runner) -> int:
         if args.step == "verify":
             verify_tag(run, tag)
         elif args.step == "image":
-            release_image(run, tag, owner, git_revision(run), datetime.now(UTC))
+            release_image(run, tag, owner or DEV_OWNER, git_revision(run), datetime.now(UTC))
         elif args.step == "image-platform":
             release_image_platform(
                 run, args.platform, tag, owner, git_revision(run), datetime.now(UTC)

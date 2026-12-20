@@ -101,7 +101,7 @@ jobs:
           persist-credentials: false
 
       - name: Take the Containerfile from the run commit
-        run: cp run-commit/build/landing/Containerfile build/landing/Containerfile
+        run: cp run-commit/build/landing/Containerfile build/landing/Containerfile && rm -rf run-commit
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:

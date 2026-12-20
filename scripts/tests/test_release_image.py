@@ -341,6 +341,12 @@ class Main(unittest.TestCase):
         self.assertEqual(run.starting("cosign"), [])
         self.assertEqual(run.starting("gh"), [])
 
+    def test_image_defaults_the_owner(self) -> None:
+        run = FakeRunner({"git rev-parse": REVISION})
+        self.assertEqual(self.run_main(["image"], {}, run)[0], 0)
+        build = run.starting("docker", "buildx", "build")[0]
+        self.assertEqual(build[build.index("--tag") + 1], f"{REFERENCE}:0.0.0-dev")
+
     def test_image_uses_a_given_tag(self) -> None:
         run = FakeRunner({"git rev-parse": REVISION})
         env = {"REPO_OWNER": "ostendorf-cloud", "RELEASE_TAG": "v1.2.3"}
