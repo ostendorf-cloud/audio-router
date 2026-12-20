@@ -5,6 +5,8 @@
 - The workflows were copied from `ostendorf-cloud/burnlink/.github/workflows`. The pins now are
   `actions/checkout` v7.0.1, `jdx/mise-action` v5.5.0, `actions/upload-artifact` v7.0.2,
   `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.5.3.
+  `landing-release.yaml` adds `docker/setup-buildx-action` v4.4.1, `docker/login-action` v4.8.0,
+  `actions/download-artifact` v8.0.2 (copied from `ostendorf-cloud/skills`) and uses `actions/upload-artifact` again.
   `codeql.yaml`, `scorecard.yaml` and `dependency-review` come from `ostendorf-cloud/windkraft` and keep its pins of
   `github/codeql-action`, `ossf/scorecard-action` and `actions/dependency-review-action`. Renovate moves all pins.
 - No workflow calls a reusable workflow of `ostendorf-cloud/workflows`: that repository is empty. The jobs
@@ -62,3 +64,23 @@
 - The jobs `docs-build`, `docs-i18n`, `docs-lint`, `docs-links`, `docs-test`, `docs-typecheck` and `wordmark` each run
   the task `check:<name>` of the same name (`docs-build` runs `check:docs-build`). They build the docs site and deploy
   nothing.
+
+## landing-release.yaml
+
+- On `release: published` it publishes the landing image `ghcr.io/ostendorf-cloud/audio-router-landing:<version>`.
+  A manual run on `main` with the input `tag` repeats a failed or partial publish of an existing tag.
+- It is separate from `app-release.yaml`, so a failed image cannot block the cask. `app-release.yaml`
+  and `release.yaml` do not know it.
+- Three jobs. `preflight` checks that the tag is a release tag on `origin/main` (`task release:landing-verify`).
+  `image-platform` is a matrix of `amd64` on `ubuntu-latest` and `arm64` on `ubuntu-24.04-arm`, no QEMU. It builds
+  one platform and pushes it by digest without a tag, with SBOM and provenance, and uploads the digest.
+  `image-manifest` joins the digests into one index, tags it with the version and signs it with cosign (keyless).
+  Only `image-manifest` has `id-token: write`. The Containerfile comes from the run commit, the rest from the tag.
+- The image gets one tag, the version. No `latest`, no tag that moves. A version that is in the registry is never
+  built or overwritten again, and an index is signed only when this workflow has not signed it yet.
+- `cosign verify` accepts the identity of `landing-release.yaml` on `refs/tags/v…` (a release event) and on
+  `refs/heads/main` (a manual repeat), see `scripts/release_image.py`.
+- Deviation from the reference `release.yaml` of `ostendorf-cloud/skills`: no draft-then-publish. release-me
+  publishes the release at once and `app-release.yaml` depends on `release: published`.
+- The owner links the package to the repository and makes it public after the first push.
+- Not verified until the first release ran it.

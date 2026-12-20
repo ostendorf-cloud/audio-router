@@ -33,7 +33,7 @@ The global baseline already applies here and is not repeated below.
 - `hooks/git/` holds the `commit-msg` hook, `scripts/commit_msg.py` is its logic.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
-- `.github/workflows/`: pins, release flow and CodeQL scope are in `.github/workflows/AGENTS.md`.
+- `.github/workflows/`: pins, release flows (app and landing image) and CodeQL scope are in `.github/workflows/AGENTS.md`.
 - `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
   Settings, screenshots and the README rule: `apps/landing/AGENTS.md`. `privacy.yaml` lists what it processes.
 - `docs/` holds the user docs in English and in German (`docs/de/`), `apps/docs` builds them as a static site.
