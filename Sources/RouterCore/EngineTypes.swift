@@ -64,7 +64,7 @@ public enum RouteFailure: Equatable, Sendable {
 ///   and errors of other types.
 ///
 /// Known limit: whether a denied capture permission fails with an OSStatus or delivers silence is
-/// not measured (`docs/prototype-findings.md` section 1). As an OSStatus it falls in the transient
+/// not measured (`docs/04.reference/4.prototype-findings.md` section 1). As an OSStatus it falls in the transient
 /// class and ends in `retriesExhausted` after `EngineConfiguration.maxAttempts`. As silence it shows
 /// as the `noSignal` warning. Once the status is measured, `EngineConfiguration.classify` can map it
 /// to `permanent`.

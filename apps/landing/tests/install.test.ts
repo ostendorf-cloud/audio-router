@@ -7,6 +7,12 @@ import { homebrewCommand, installCommands, installMethods, isInstallMethod } fro
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
+/** The README and the English getting started pages of docs/: the text the page of the product follows. */
+function readmeText(): string {
+  const pages = ['1.what-is-audio-router.md', '2.install.md', '3.first-route.md']
+  return [read('../../../README.md'), ...pages.map((page) => read(`../../../docs/01.getting-started/${page}`))].join('\n')
+}
+
 /** The lines of every `sh` block of the README, without the indent of a list. */
 function shellLines(page: string): Set<string> {
   const lines = new Set<string>()
@@ -17,7 +23,7 @@ function shellLines(page: string): Set<string> {
 }
 
 describe('the ways to install on the page', () => {
-  const readme = read('../../../README.md')
+  const readme = readmeText()
   const documented = shellLines(readme)
 
   it('are exactly Homebrew and the download', () => {

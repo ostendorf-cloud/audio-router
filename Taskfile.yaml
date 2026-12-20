@@ -289,6 +289,70 @@ tasks:
     cmds:
       - pnpm --filter @audio-router/landing exec vue-tsc --noEmit
 
+  # The docs site (apps/docs). It builds only, there is no image. The checks are named check:docs-*.
+  prepare:docs:
+    desc: Generate the types and the ESLint config of the documentation site
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/docs exec nuxt prepare
+
+  build:docs:
+    desc: Build the documentation as static files in apps/docs/.output/public
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/docs exec nuxt generate
+
+  dev:docs:
+    desc: Start the documentation site with reload on 127.0.0.1
+    deps: [install:web]
+    vars:
+      DOCS_PORT: '{{.DOCS_PORT | default "3100"}}'
+    cmds:
+      - pnpm --filter @audio-router/docs exec nuxt dev --host 127.0.0.1 --port {{.DOCS_PORT}}
+
+  check:docs-build:
+    desc: The documentation builds as a static site
+    deps: [build:docs]
+    cmds:
+      - test -f apps/docs/.output/public/index.html
+
+  check:docs-i18n:
+    desc: Both languages of the docs have the same pages, the front matter is complete and a translation keeps the structure
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/docs exec node scripts/check-i18n.ts
+
+  check:docs-lint:
+    desc: ESLint of the documentation app
+    deps: [prepare:docs]
+    cmds:
+      - pnpm --filter @audio-router/docs exec eslint .
+
+  check:docs-links:
+    desc: No broken internal link or anchor, no page without title or description. Builds the site first
+    deps: [build:docs]
+    cmds:
+      - pnpm --filter @audio-router/docs exec node scripts/check-links.ts
+
+  check:docs-test:
+    desc: Tests of the checks of the documentation app
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @audio-router/docs exec node --test tests/*.test.ts
+
+  check:docs-typecheck:
+    desc: Type check of the scripts and the tests of the documentation app
+    deps: [prepare:docs]
+    cmds:
+      - pnpm --filter @audio-router/docs exec tsc -p .
+
+  check:wordmark:
+    desc: The wordmarks in .github/assets and apps/docs/public are what scripts/wordmark.py writes
+    cmds:
+      - python scripts/check_wordmark.py
+
   # Every check, in parallel. The Swift tasks share .build: SwiftPM serializes them with its own
   # lock, so check:swift-build and check:swift-test can run side by side. check:cask-audit,
   # check:bundle, check:landing-e2e and check:landing-image are CI only and not listed here.
@@ -302,6 +366,12 @@ tasks:
       - check:commit-signoff
       - check:commit-subjects
       - check:core-imports
+      - check:docs-build
+      - check:docs-i18n
+      - check:docs-lint
+      - check:docs-links
+      - check:docs-test
+      - check:docs-typecheck
       - check:gitignore
       - check:landing-build
       - check:landing-i18n
@@ -320,4 +390,5 @@ tasks:
       - check:swift-test
       - check:swiftui-macros
       - check:wording
+      - check:wordmark
       - check:yaml

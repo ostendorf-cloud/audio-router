@@ -124,7 +124,7 @@ public enum Formatting {
         var text =
             "warning: no audio arrived in 10 seconds. If \(bundleID) is playing, the system audio "
             + "capture permission may be missing or denied for this terminal app: a denied tap may "
-            + "deliver silence instead of an error. See docs/prototype-findings.md."
+            + "deliver silence instead of an error. See docs/04.reference/4.prototype-findings.md."
         if mode == .deviceStream {
             text +=
                 " In device-stream mode the tap only holds audio that \(bundleID) plays to \(deviceName). "

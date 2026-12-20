@@ -1,9 +1,10 @@
 # audio-router
 
 Routes the audio of single macOS apps to channel pairs of any output device.
-The concept is `docs/concepts/audio-router.md`. This repository holds the menu bar app (phase 2, release 0.1.0)
-and `audio-router-proto`, the command line diagnostic tool from phase 1.
-The README describes install and use. Keep it in step with the app sections below.
+The concept paper left the repository, see `apps/docs/AGENTS.md`.
+This repository holds the menu bar app (phase 2, release 0.1.0) and `audio-router-proto`, the diagnostic tool of phase 1.
+The user docs in `docs/` describe install and use, the README is the short entry page.
+Keep both in step with the app sections below.
 Stated limits of the release: macOS 14.2 floor, tested on macOS 27 only, arm64 only.
 Releases after 0.1.0 are signed with a Developer ID, notarized and stapled. Not verified until the first one ran.
 
@@ -35,9 +36,8 @@ The global baseline already applies here and is not repeated below.
 - `.github/workflows/`: pins, release flow and CodeQL scope are in `.github/workflows/AGENTS.md`.
 - `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
   Settings, screenshots and the README rule: `apps/landing/AGENTS.md`. `privacy.yaml` lists what it processes.
-- `docs/infrastructure-dependencies.md` lists what is set outside this repository and still missing.
-- `docs/prototype-findings.md` is a template the owner fills from a real Mac. Never fill it with guesses.
-- `docs/hardware-checklist.md` is what the owner runs on a real Mac before a release.
+- `docs/` holds the user docs in English and in German (`docs/de/`), `apps/docs` builds them as a static site.
+  Rules, the owner's templates and the outside list: `apps/docs/AGENTS.md`.
 
 ## Commands
 
@@ -53,7 +53,7 @@ job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE
 `swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
 `check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
 `check:bundle`, `check:cask-audit`, `check:landing-e2e` and `check:landing-image` are CI only and not part of `check`.
-The other `check:landing-*` tasks need Node and pnpm from `mise.toml`.
+The other `check:landing-*` tasks and the `check:docs-*` tasks need Node and pnpm from `mise.toml`.
 `check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
 `task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
 
@@ -82,9 +82,10 @@ The other `check:landing-*` tasks need Node and pnpm from `mise.toml`.
   `CATapDescription.h` in `$(xcrun --show-sdk-path)/System/Library/Frameworks/CoreAudio.framework/Headers`.
 - Tests use no network, no audio hardware and no permission. New device or process code goes behind a protocol.
   Agents cannot verify on a real Mac: the sandbox has no audio permission and Core Audio lists no devices there.
-- A README claim marked "not verified" stays marked until the owner's hardware checklist confirms it.
-- Keep the landing page text in step with the README: it says nothing the README does not, and a "not verified"
-  mark leaves the page in the same pull request as the README.
+- A claim marked "not verified" in the README, the docs or `CONTRIBUTING.md` stays marked until the owner's hardware
+  checklist confirms it.
+- Keep the landing page text in step with the README and the getting started pages of `docs/`: it says nothing they
+  do not, and a "not verified" mark leaves the page in the same pull request as theirs.
 - Every Swift file starts with the license header:
 
   ```swift
@@ -93,8 +94,9 @@ The other `check:landing-*` tasks need Node and pnpm from `mise.toml`.
   ```
 
   `Package.swift` keeps the `// swift-tools-version:` line first and the header right after it.
-  A shebang stays first. `check:license-headers` and `check:license-spdx` cover Swift, shell and Python files and
-  the hooks (`scripts/license_files.py`), not YAML.
+  A shebang stays first. `check:license-headers` and `check:license-spdx` cover Swift, shell, Python, TypeScript and
+  JavaScript files and the hooks (`scripts/license_files.py`), not YAML, Vue or CSS. The Vue and CSS files of
+  `apps/docs` carry the header in their comment style anyway.
 - A line with `spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from that check. Use it for
   an identifier or a user-visible string, never to hide prose. Text is American English.
 

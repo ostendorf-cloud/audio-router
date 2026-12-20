@@ -59,3 +59,6 @@
 - `dependency-review` is the one job without a task.
 - `scorecard.yaml` runs on `main` and weekly and uploads the SARIF result to code scanning.
 - `bundle:verify` keeps its name, because `app-release.yaml` calls it.
+- The jobs `docs-build`, `docs-i18n`, `docs-lint`, `docs-links`, `docs-test`, `docs-typecheck` and `wordmark` each run
+  the task `check:<name>` of the same name (`docs-build` runs `check:docs-build`). They build the docs site and deploy
+  nothing.

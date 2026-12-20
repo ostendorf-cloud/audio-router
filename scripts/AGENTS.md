@@ -91,7 +91,15 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
 - `check_agents_md.py` limits the length of every `AGENTS.md`. It replaces the shared task that is gone.
 - `check_spelling.py` and `check_wording.py` are the copies of the other repositories, only the exempt paths differ.
   They read tracked and new files that are not ignored.
-  `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.
+  `docs/04.reference/4.prototype-findings.md` and its German twin are exempt, they are the owner's template.
+  Change a text, not the check, to fix a finding.
+- The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
+  They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
+
+- `wordmark.py` writes the README wordmark: `python scripts/wordmark.py audio-router --out .github/assets`.
+  It comes from `ostendorf-cloud/skills`. The same two files are in `apps/docs/public`.
+  `task check:wordmark` (`check_wordmark.py`) fails when a committed copy differs from what the script writes.
+  The tests are `test_wordmark.py` and `test_check_wordmark.py`.
 
 ## Landing page
 

@@ -43,7 +43,8 @@ from pathlib import Path
 EXEMPT_PATHS: tuple[str, ...] = (
     "CHANGELOG.md",  # history written by the releases, never edited
     "pnpm-lock.yaml",  # names of packages and their descriptions, written by pnpm
-    "docs/prototype-findings.md",  # the template the owner fills from a real Mac
+    "docs/04.reference/4.prototype-findings.md",  # the template the owner fills from a real Mac
+    "docs/de/04.reference/4.prototype-findings.md",  # its German translation
     "scripts/check_spelling.py",  # holds the table of British forms
     "scripts/tests/test_check_spelling.py",  # holds British forms as test data
 )

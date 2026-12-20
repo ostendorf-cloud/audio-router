@@ -24,7 +24,8 @@ pages of the owner, set at run time.
 
 ## Rules
 
-- The page says nothing the README does not. A "not verified" mark leaves the page in the same pull request
+- The page says nothing the README and the English getting started pages in `docs/` do not.
+  A "not verified" mark leaves the page in the same pull request
   as in the README. `tests/content.test.ts` checks the marks and the requirements.
 - The screenshots `public/screenshots/menu-light.png` and `menu-dark.png` are captured by the owner on macOS 27.
   Never a mock-up. The size is in `shared/screenshot.ts`. `tests/content.test.ts` fails while they are missing.

@@ -11,6 +11,12 @@ import { locales } from '../shared/settings'
 const here = (path: string) => new URL(path, import.meta.url)
 const read = (path: string) => readFileSync(here(path), 'utf8')
 
+/** The README and the English getting started pages of docs/: the text the page of the product follows. */
+function readmeText(): string {
+  const pages = ['1.what-is-audio-router.md', '2.install.md', '3.first-route.md']
+  return [read('../../../README.md'), ...pages.map((page) => read(`../../../docs/01.getting-started/${page}`))].join('\n')
+}
+
 type Messages = Record<string, unknown>
 const messages = (locale: string) => JSON.parse(read(`../i18n/locales/${locale}.json`)) as Messages
 const at = (data: Messages, path: string): string => {
@@ -27,8 +33,8 @@ function pngSize(path: string): { width: number; height: number } {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-// The text of the page is the text of the README. The marks "not verified" of the README stay on
-// the page. Remove a mark here in the same pull request as in the README.
+// The text of the page is the text of the README and the getting started pages of docs/. The marks
+// "not verified" of the README stay on the page. Remove a mark here in the same pull request as in the README.
 describe('the marks "not verified"', () => {
   const marked = ['install.homebrew.note', 'install.download.note', 'features.stored.text']
 
@@ -41,7 +47,7 @@ describe('the marks "not verified"', () => {
   }
 
   it('are in the README for the same claims', () => {
-    const readme = read('../../../README.md')
+    const readme = readmeText()
     expect(readme).toContain('Not verified: an install from the tap')
     expect(readme).toContain('Start again after a login is not verified')
     expect(readme).toMatch(/drag `audio-router.app` to `\/Applications`\.\s+Expected: the app appears in `\/Applications`\. Not verified/)
@@ -50,7 +56,7 @@ describe('the marks "not verified"', () => {
 
 describe('the requirements', () => {
   it('are the ones of the README', () => {
-    const readme = read('../../../README.md')
+    const readme = readmeText()
     expect(readme).toContain(`macOS ${requirements.macos} or later`)
     expect(readme).toContain(`tested on macOS ${requirements.testedOn} only`)
     expect(readme).toContain('arm64 only')

@@ -139,3 +139,5 @@ apps/landing/test-results/
 apps/landing/playwright-report/
 .nuxt/
 .output/
+apps/docs/dist
+apps/docs/.data/

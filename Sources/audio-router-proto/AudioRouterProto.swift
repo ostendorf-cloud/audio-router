@@ -82,7 +82,8 @@ struct AudioRouterProto {
                             + "The start cannot be cancelled, "  // spelling-ok: user-visible string
                             + "the route stops "
                             + "when it returns. If it hangs, kill the process: kill -KILL \(getpid()). Whether a "
-                            + "tap or aggregate device survives that is not known, see docs/prototype-findings.md.\n")
+                            + "tap or aggregate device survives that is not known, see "
+                            + "docs/04.reference/4.prototype-findings.md.\n")
                 }
                 finisher.finish(code: 0, message: "stopped")
             }

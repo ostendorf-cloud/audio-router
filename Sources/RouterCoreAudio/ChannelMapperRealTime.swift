@@ -27,7 +27,7 @@ extension ChannelMapper {
     /// - Index arithmetic uses the wrapping operators `&+` and `&*`, so no overflow trap exists.
     ///   Routes and buffer sizes are checked first, so nothing wraps in practice.
     /// `ChannelMapperTests` runs this very function on in memory buffer lists, and
-    /// docs/prototype-findings.md lists the disassembly check the owner can repeat.
+    /// docs/04.reference/4.prototype-findings.md lists the disassembly check the owner can repeat.
     public static func render(
         routes: UnsafePointer<ChannelRoute>,
         routeCount: Int,

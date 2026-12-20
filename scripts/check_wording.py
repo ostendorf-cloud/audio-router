@@ -48,7 +48,8 @@ from pathlib import Path
 
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
-    "docs/prototype-findings.md",  # the template the owner fills from a real Mac
+    "docs/04.reference/4.prototype-findings.md",  # the template the owner fills from a real Mac
+    "docs/de/04.reference/4.prototype-findings.md",  # its German translation
 )
 
 PROSE_SUFFIXES = frozenset({".md", ".mdx"})
