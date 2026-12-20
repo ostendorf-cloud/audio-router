@@ -42,6 +42,7 @@ from pathlib import Path
 # Paths that are not checked: a file, a directory prefix or a glob. One reason each.
 EXEMPT_PATHS: tuple[str, ...] = (
     "CHANGELOG.md",  # history written by the releases, never edited
+    "pnpm-lock.yaml",  # names of packages and their descriptions, written by pnpm
     "docs/prototype-findings.md",  # the template the owner fills from a real Mac
     "scripts/check_spelling.py",  # holds the table of British forms
     "scripts/tests/test_check_spelling.py",  # holds British forms as test data

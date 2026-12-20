@@ -9,12 +9,20 @@ This repository was created by hand. Until the infrastructure repository covers 
   Copy the exact names from a pull request run before writing the ruleset.
   - `fmt`, `build`, `test`, `swiftui-macros`, `cask`, `cask-audit`, `signing`, `markdownlint`, `yamllint`,
     `actionlint`
+  - `landing-build`, `landing-e2e`, `landing-i18n`, `landing-image`, `landing-lint`, `landing-test`,
+    `landing-typecheck`
   - `renovate-config / Renovate configuration is valid`
   - `license / License headers`
   - `signoff / Every commit carries a DCO sign-off`
   - the app check `DCO`
 - Allow auto-merge is off. Turn it on for the repository.
 - Private vulnerability reporting is off. `SECURITY.md` names it as the preferred channel.
+- The landing page host `audio-router.ostendorf.dev`: DNS, Cloudflare proxy and origin certificate.
+- The deployment of the image `build/landing`, with `STATIC_SERVER_PUBLIC_URL=https://audio-router.ostendorf.dev`,
+  `STATIC_SERVER_VAR_IMPRINT_URL=https://simon-ostendorf.de/imprint` and
+  `STATIC_SERVER_VAR_PRIVACY_URL=https://simon-ostendorf.de/privacy`.
+  The retention of the access logs in `privacy.yaml` (30 days) is confirmed there.
+- A registry and a release step that publish the landing image. Nothing publishes it yet.
 
 ## Already provided by the organization
 

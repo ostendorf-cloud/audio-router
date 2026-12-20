@@ -1,0 +1,145 @@
+{
+  "app": {
+    "name": "audio-router"
+  },
+  "a11y": {
+    "skip": "Skip to the content"
+  },
+  "preferences": {
+    "languageCurrent": "Language: {name}",
+    "theme": "Theme",
+    "themeCurrent": "Theme: {name}"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "meta": {
+    "title": "audio-router: one macOS app, one channel pair",
+    "description": "A macOS menu bar app that routes the audio of a single app to a stereo channel pair of any output device. Open source, Apache-2.0.",
+    "imageAlt": "The name audio-router and the headline of the page, next to the app icon"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "audio-router, to the top of the page",
+    "docs": "Documentation",
+    "repository": "Source repository on GitHub"
+  },
+  "hero": {
+    "eyebrow": "macOS menu bar app",
+    "title": "One app. One channel pair.",
+    "lead": "Routes the audio of a single macOS app to a stereo channel pair of any output device.",
+    "docs": "Documentation",
+    "repository": "Repository"
+  },
+  "install": {
+    "label": "Way to install",
+    "requirements": "Requires macOS 14.2 or later and an Apple silicon Mac. Tested on macOS 27 only. There is no Intel build.",
+    "homebrew": {
+      "tab": "Homebrew",
+      "title": "Homebrew",
+      "note": "The cask installs the release zip. Not verified: an install from the tap. The first cask reaches the tap with the first notarized release. Releases up to 0.1.0 are ad hoc signed and warn."
+    },
+    "download": {
+      "tab": "Download",
+      "title": "Download and verify",
+      "note": "Download the arm64 zip and its .sha256 file from the GitHub release into one folder. Run the command with the version of your download. Then unzip the file and drag audio-router.app to /Applications. Not verified."
+    }
+  },
+  "copy": {
+    "label": "Copy the command: {name}",
+    "done": "Copied"
+  },
+  "screenshot": {
+    "title": "audio-router menu",
+    "alt": "The open menu of audio-router in the menu bar, with one running route and its live levels"
+  },
+  "features": {
+    "eyebrow": "What it does",
+    "title": "One route per app",
+    "pair": {
+      "title": "One app, one channel pair",
+      "text": "A route sends one app to one stereo channel pair of an output device, for example channels 3 and 4 of a mixer."
+    },
+    "silent": {
+      "title": "Silent on its normal output",
+      "text": "While a route runs, the app is silent on its normal output."
+    },
+    "stored": {
+      "title": "Routes come back",
+      "text": "Routes are stored and start again after an app restart or a device return. Start again after a login is not verified."
+    },
+    "state": {
+      "title": "One state in the menu bar",
+      "text": "The menu bar icon shows one state for the whole app: off, running, warning or error."
+    },
+    "levels": {
+      "title": "Live levels",
+      "text": "While the menu is open, each route shows its state and live levels."
+    },
+    "dock": {
+      "title": "No Dock icon",
+      "text": "audio-router is a menu bar app. It has no Dock icon."
+    }
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From install to a running route",
+    "step1": {
+      "title": "Install the app",
+      "text": "Use Homebrew or the download above."
+    },
+    "step2": {
+      "title": "Add a route",
+      "text": "Open Settings from the menu and choose Add route under Routes. Pick the app, the destination device with a channel pair and the source pair of the app, then save."
+    },
+    "step3": {
+      "title": "Allow audio capture",
+      "text": "On the first route, macOS asks to allow audio capture."
+    },
+    "step4": {
+      "title": "Set the default output",
+      "text": "Set the destination device as the system default output."
+    },
+    "step5": {
+      "title": "Switch the route on",
+      "text": "Switch the route on in the menu. A save does not change that state."
+    },
+    "limits": {
+      "title": "Limits",
+      "default": "The destination device must be the system default output.",
+      "devices": "No routing across devices and no device inputs as a source.",
+      "gain": "No gain per route.",
+      "latency": "Added latency and drift are not measured yet."
+    }
+  },
+  "license": {
+    "eyebrow": "Open source",
+    "title": "Apache-2.0",
+    "text": "Use, change and share the source. The app runs only on your Mac and has no network code. It captures audio only from the app you route, through a Core Audio process tap, after macOS asks you for the audio capture permission.",
+    "sourceLink": "View the source",
+    "licenseLink": "Read the license"
+  },
+  "cta": {
+    "title": "Route your first app",
+    "text": "Install with Homebrew, then follow the steps above.",
+    "repository": "View the source"
+  },
+  "footer": {
+    "label": "Footer",
+    "copyright": "© 2026 Simon Ostendorf",
+    "docs": "Documentation",
+    "github": "GitHub",
+    "licenseLink": "License",
+    "legalLabel": "Legal",
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "newTab": "(opens in a new tab)"
+  },
+  "error": {
+    "title": "This page does not exist",
+    "text": "The address is wrong or the page has moved.",
+    "home": "Go to the start page"
+  }
+}

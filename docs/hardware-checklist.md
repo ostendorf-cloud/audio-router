@@ -643,6 +643,15 @@ expected result says `to be recorded, no reference yet`.
 - Notes:
 - [ ] Pass  [ ] Fail
 
+## Landing page screenshots
+
+- Capture the open menu with one running route on macOS 27, once in light and once in dark mode.
+- Save them as `apps/landing/public/screenshots/menu-light.png` and `menu-dark.png`, 720 x 900 pixels
+  (`apps/landing/shared/screenshot.ts`). No mock-up.
+- Expected: `task check:landing-test` passes.
+- Result:
+- [ ] Pass  [ ] Fail
+
 ## Not covered by this list
 
 - The MacBook speaker rows, a stereo input device and a device with several input streams
