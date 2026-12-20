@@ -12,3 +12,11 @@ xcuserdata/
 .claude/settings.local.json
 .claude/.cc-writes/
 .claude/worktrees/
+
+# Documentation site
+node_modules/
+apps/docs/.nuxt/
+apps/docs/.output/
+apps/docs/dist
+apps/docs/.data/
+__pycache__/

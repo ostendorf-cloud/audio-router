@@ -1,0 +1,18 @@
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+packages:
+  - apps/*
+# No release of the direct dependencies fixes these advisories yet. Remove each entry when the
+# dependency chain ships the fixed version.
+# tar comes from nitropack through @vercel/nft and @mapbox/node-pre-gyp (fixed in 8.0.2).
+# minimatch comes from archiver through readdir-glob (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249).
+# zod comes from @nuxt/content, which asks for ^3.25.76 (GHSA-mrhx-c7xc-m3w5, fixed in 4.6.6).
+overrides:
+  zod@<4: ^4.6.6
+  tar@<8: ^8.0.2
+  minimatch@>=10 <11: ^11.0.8
+allowBuilds:
+  esbuild: true
+  # The postinstall of vue-demi picks the Vue build. The duxt layer pulls it in through @vueuse/core,
+  # and pnpm refuses the install when a build script is not allowed.
+  vue-demi: true

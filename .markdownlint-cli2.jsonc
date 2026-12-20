@@ -2,12 +2,19 @@
   "ignores": [
     ".build/**",
     ".claude/worktrees/**",
+    "**/node_modules/**",
+    "apps/docs/.nuxt/**",
+    "apps/docs/.output/**",
+    "apps/docs/dist/**",
     "**/CHANGELOG.md",
     "**/CLAUDE.md"
   ],
   "config": {
     // The findings tables are filled by hand, so their pipes cannot stay aligned.
     "MD060": false,
+    // The README has a centered head in HTML, and a docs page gets its title from the front matter.
+    "MD033": { "allowed_elements": ["div", "h1", "picture", "source", "img"] },
+    "MD041": false,
     "MD013": {
       "line_length": 120,
       "tables": false,

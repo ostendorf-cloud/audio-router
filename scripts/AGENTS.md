@@ -50,3 +50,10 @@
   and code after a string that holds `//` on the same line.
 - `lint-swiftui-macros_test.sh` runs it on temporary trees, and the task runs that test first.
 - CI builds with Xcode, so the `build` job does not catch a macro. Only this lint does.
+
+## Python
+
+- `wordmark.py` writes the README wordmark: `python scripts/wordmark.py audio-router --out .github/assets`.
+  It comes from `ostendorf-cloud/skills`, with the license header added. The same two files are in
+  `apps/docs/public`. `task lint:wordmark` fails when a committed copy differs from what the script writes.
+- Its tests are in `tests/` at the repository root and run with `task test:scripts`.

@@ -2,8 +2,13 @@ extends: default
 
 ignore:
   - .build/
+  - pnpm-lock.yaml
   # Stale worktrees from other parallel sessions on this repository.
   - .claude/worktrees/
+  - node_modules/
+  - apps/docs/.nuxt/
+  - apps/docs/.output/
+  - apps/docs/dist/
 
 rules:
   line-length:
