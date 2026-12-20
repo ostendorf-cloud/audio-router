@@ -1,17 +1,14 @@
 name: dco
 
-# This repository's enforcement of the Developer Certificate of Origin,
-# delegating to the organisation's shared reusable workflow.
-#
-# "secrets: inherit" forwards GH_APP_SECURITY_PRIVATE_KEY, so the verdict is
-# published as the security app's own check run. Without it the check still
-# enforces through this job's own pass or fail status.
+# The Developer Certificate of Origin check. The job runs the same task as a person runs locally.
+# Its name is the required status check "signoff / Every commit carries a DCO sign-off" of the
+# ruleset on main. The commit-signoff job of check.yaml runs the same task. A later change moves
+# the ruleset to that job and removes this file.
 on:
   pull_request:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -19,5 +16,16 @@ concurrency:
 
 jobs:
   signoff:
-    uses: ostendorf-cloud/workflows/.github/workflows/reusable-dco.yaml@eef404c7c477dd49408558f53ebf453cb1357bee  # v0.10.0
-    secrets: inherit
+    name: signoff / Every commit carries a DCO sign-off
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task check:commit-signoff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}

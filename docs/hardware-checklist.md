@@ -20,7 +20,7 @@ Measurements so far: `docs/prototype-findings.md`. This list never edits that fi
   If a feature is missing in the build under test, write `not testable yet` in `Result:`,
   leave both boxes empty and say why in Notes. The release does not pass with such a step open.
 - Where the expected result says `to be recorded, no reference yet`, no measurement exists.
-  Record the observed value. Pass or Fail is then the owner's judgement.
+  Record the observed value. Pass or Fail is then the owner's judgment.
 - Each step opens with an `Ownership:` line. It says what stays with the owner and why, or which part a CI job
   could run. The evidence is the step table in [`docs/runner-automation.md`](runner-automation.md) (issue 60).
   The ownership line changes no check of the step.
@@ -29,7 +29,7 @@ Measurements so far: `docs/prototype-findings.md`. This list never edits that fi
 ## Header
 
 - macOS version and build (`sw_vers`):
-- App version, the full release version such as `0.1.0-rc.2` (`ARFullVersion`, shown in the About view;
+- App version, the full release version such as `0.1.0-rc.2` (`ARFullVersion`, shown in the About view.
   Finder shows only the numeric `CFBundleShortVersionString`):
 - Build, kind and identity (release asset name and SHA-256, or the commit of a local build):
 - `audio-router-proto` commit (`git rev-parse --short HEAD`):
@@ -112,7 +112,7 @@ The unity criterion of the findings is `tap peak` within 0.2 dB of the file leve
   ways in the README, Development, and record which way you used.
 - Expected: after that the app starts, the audio-router symbol appears in the menu bar and no Dock icon
   (`LSUIElement`). The menu has a Quit item.
-  Switch System Settings, Appearance between Light and Dark: the symbol follows the menu bar colour and stays
+  Switch System Settings, Appearance between Light and Dark: the symbol follows the menu bar color and stays
   readable. Switch Routing off: the symbol gets a slash.
   Record the exact Gatekeeper text, if any.
 - Result:
@@ -631,7 +631,7 @@ expected result says `to be recorded, no reference yet`.
 - Ownership: stays with the owner. It is window focus, visual
   ([`docs/runner-automation.md`](runner-automation.md), step table).
 
-- Precondition: another app has the focus and its window covers the screen centre.
+- Precondition: another app has the focus and its window covers the screen center.
 - Do: open the menu and choose `Settings…` (with an ellipsis). Do it again with the window already
   open behind another app. While the menu is open, change a route state from another place, for
   example quit its app (the route waits for the app), and watch the rows.

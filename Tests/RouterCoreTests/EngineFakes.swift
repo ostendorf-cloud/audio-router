@@ -180,7 +180,7 @@ final class FakeSessionMaker: EngineSessionMaking, @unchecked Sendable {
 }
 
 /// A process monitor that keeps every handler it was given, so a test can play an event through the
-/// handler of a cancelled run. `initial` is delivered inside `start`, like the real monitor does.
+/// handler of a canceled run. `initial` is delivered inside `start`, like the real monitor does.
 final class ScriptedProcessMonitor: ProcessMonitoring, @unchecked Sendable {
     struct StartFailure: Error {}
 
@@ -216,7 +216,7 @@ final class ScriptedProcessMonitor: ProcessMonitoring, @unchecked Sendable {
         }
     }
 
-    /// Plays `event` through the handler of the n-th `start`, cancelled or not.
+    /// Plays `event` through the handler of the n-th `start`, canceled or not.
     func emit(_ event: ProcessEvent, throughRun index: Int) {
         let handler = lock.withLock { handlers[index] }
         handler(event)

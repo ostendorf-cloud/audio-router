@@ -22,7 +22,7 @@ struct ShellMenuBarIcon: View {
     }
 
     /// `Bundle.image(forResource:)` loads `<name>.png` and `<name>@2x.png` as one image with two
-    /// representations. A template image takes the menu bar colour in light and dark mode.
+    /// representations. A template image takes the menu bar color in light and dark mode.
     static func templateImage(_ name: String) -> NSImage? {
         guard let image = Bundle.main.image(forResource: name) else { return nil }
         image.isTemplate = true

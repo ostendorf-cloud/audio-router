@@ -5,7 +5,7 @@ import Foundation
 
 /// Runs work once after a delay. Injected so the debounce is testable without waiting.
 public protocol DebounceClock: Sendable {
-    /// Runs `work` after `seconds` on an arbitrary queue unless the result is cancelled first.
+    /// Runs `work` after `seconds` on an arbitrary queue unless the result is canceled first.
     /// `work` must not run inside this call.
     func schedule(after seconds: TimeInterval, _ work: @escaping @Sendable () -> Void) -> any Cancellable
 }

@@ -1,16 +1,19 @@
 # Workflows
 
 - `codeql.yaml` scans the workflow files only (language `actions`).
-  The shared reusable workflow runs on Linux and has no Swift build mode, so Swift code is not scanned yet.
+  It runs on Linux without a build, so Swift code is not scanned yet.
 - The workflows were copied from `ostendorf-cloud/burnlink/.github/workflows`. The pins now are
-  `actions/checkout` v7.0.1, `jdx/mise-action` v5.3.0, `actions/upload-artifact` v7.0.2,
-  `actions/create-github-app-token` v3.4.0, `ostendorf-cloud/release-me/action` v0.5.3 and the shared
-  `ostendorf-cloud/workflows` calls at v0.8.0.
+  `actions/checkout` v7.0.1, `jdx/mise-action` v5.5.0, `actions/upload-artifact` v7.0.2,
+  `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.5.3.
+  `codeql.yaml`, `scorecard.yaml` and `dependency-review` come from `ostendorf-cloud/windkraft` and keep its pins of
+  `github/codeql-action`, `ossf/scorecard-action` and `actions/dependency-review-action`. Renovate moves all pins.
+- No workflow calls a reusable workflow of `ostendorf-cloud/workflows`: that repository is empty. The jobs
+  `renovate-config`, `license` and the `signoff` job of `dco.yaml` are local jobs with the names of the old checks.
 - `release-me.yaml` (repository root) has no `files` list, because a Swift package has no version file.
   The version lives in the git tag and `CHANGELOG.md`.
 - `release.yaml` builds and publishes no binary.
-- `renovate.json` extends `github>ostendorf-cloud/workflows#v0.8.0`.
-  The `renovate.yaml` caller has no `workflow_run` trigger, workflows#74 is not merged.
+- `renovate.json` holds the whole Renovate config. `renovate-config` validates it with a pinned `renovate`.
+  There is no `renovate.yaml`, the Renovate app runs it.
 - Local builds, the `bundle` CI job and a manual dry run of `app-release.yaml` are signed ad hoc,
   because only a release run gets the signing secrets. They are not notarized.
 - `app-release.yaml` signs with the Developer ID, notarizes, staples and attaches the arm64 zip to a published
@@ -41,4 +44,15 @@
   The alternative, the scripts of the tag, would trust old code.
 - The cask strips no quarantine attribute. A notarized release should open without a Gatekeeper warning.
   Not verified until the first notarized release ran.
-- `lint:license` in the Taskfile and `find-commands` in `checks.yaml` are kept in step by hand.
+- `check.yaml` has one job per check and each job runs one task, `task check:<name>`.
+  The jobs `fmt`, `build`, `test`, `bundle`, `markdownlint`, `yamllint` and `actionlint` keep their ids, because
+  the ruleset on `main` requires them by that name. Renaming one blocks every pull request until `infrastructure`
+  changes. So they only run the new task. The jobs `license`, `renovate-config` and the `signoff` job of
+  `dco.yaml` keep their full names for the same reason. `license` runs the task of `license-headers`, and `signoff`
+  the task of `commit-signoff`.
+  A later change switches the required list to the new job names and removes the duplicates.
+- `commit-subjects` and `commit-signoff` run on pull requests only and check the commits of the pull request,
+  never the old history. `commit-signatures` reads the commits from the GitHub API with the job token.
+- `dependency-review` is the one job without a task.
+- `scorecard.yaml` runs on `main` and weekly and uploads the SARIF result to code scanning.
+- `bundle:verify` keeps its name, because `app-release.yaml` calls it.

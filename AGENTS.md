@@ -13,7 +13,7 @@ The global baseline already applies here and is not repeated below.
 
 - `Sources/RouterCore` is the pure logic.
   It imports only `Foundation` and `Darwin`. Extend that allow list only with a reason.
-  `CoreImportTests` and `task lint:core-imports` enforce it.
+  `CoreImportTests` and `task check:core-imports` enforce it.
   Details, the route engine and its limits: `Sources/RouterCore/AGENTS.md`.
 - `Sources/RouterCoreAudio` is the real Core Audio implementation of the protocols.
   It holds `routerIOProc` and all code that runs on the audio thread.
@@ -26,9 +26,11 @@ The global baseline already applies here and is not repeated below.
 - `Sources/audio-router-proto` is the command line diagnostic tool, not part of a release.
   It wires signals and the real backend, nothing else.
   Flags, `Info.plist` and the real Mac run: `Sources/audio-router-proto/AGENTS.md`.
-- `scripts/` holds the bundle, branding, signing, cask and lint scripts. Most have a `_test.sh`, `bundle.sh` and
-  `render-branding.sh` do not.
-  Signing, notarization, cask and macro lint: `scripts/AGENTS.md`.
+- `scripts/` holds the bundle, branding, signing, cask and lint scripts in Bash and the check scripts in Python.
+  Most Bash scripts have a `_test.sh`, `bundle.sh` and `render-branding.sh` do not.
+  The Python tests are in `scripts/tests/`.
+  Signing, notarization, cask, macro lint and the Python checks: `scripts/AGENTS.md`.
+- `hooks/git/` holds the `commit-msg` hook, `scripts/commit_msg.py` is its logic.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
 - `.github/workflows/`: pins, release flow and CodeQL scope are in `.github/workflows/AGENTS.md`.
@@ -44,14 +46,14 @@ swift test
 task check
 ```
 
-`task check` runs format, license, RouterCore import, SwiftUI macro, AGENTS.md, markdown, YAML and workflow lint
-and the cask and signing script tests. Then it builds and tests.
-`task lint:agents-md` comes from a shared include and checks the line limits of every `AGENTS.md`.
-The include loads from github.com on a fresh cache, so the first run needs the network.
-`task bundle:verify` and `task lint:cask-audit` are CI only and not part of `check`.
-`task lint:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
-`swift build` builds all five targets.
-`task --list` shows the single targets.
+`task check` runs every check in parallel. Each check is a task `check:<name>`, and CI runs the same task in its own
+job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE` and `HEAD` override the range.
+`check:commit-signatures` asks GitHub and does nothing outside a pull request.
+`swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
+`check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
+`check:bundle` and `check:cask-audit` are CI only and not part of `check`.
+`check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
+`task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
 
 ## Constraints
 
@@ -73,7 +75,7 @@ The include loads from github.com on a fresh cache, so the first run needs the n
   View state goes into an `@Observable` model in `AudioRouterAppCore` with a test, for example
   `EditorViewModel.pendingDelete`. A model the view owns comes from a `@MainActor` context like
   `EditorContext` or `LoginItemContext`.
-  `task lint:swiftui-macros` enforces it, see `scripts/AGENTS.md`. CI builds with Xcode, so only that lint catches it.
+  `task check:swiftui-macros` enforces it, see `scripts/AGENTS.md`. CI builds with Xcode, so only that lint catches it.
 - API names come from the SDK headers, not from memory. Check `AudioHardware.h`, `AudioHardwareTapping.h` and
   `CATapDescription.h` in `$(xcrun --show-sdk-path)/System/Library/Frameworks/CoreAudio.framework/Headers`.
 - Tests use no network, no audio hardware and no permission. New device or process code goes behind a protocol.
@@ -87,7 +89,10 @@ The include loads from github.com on a fresh cache, so the first run needs the n
   ```
 
   `Package.swift` keeps the `// swift-tools-version:` line first and the header right after it.
-  `task lint:license` checks it.
+  A shebang stays first. `check:license-headers` and `check:license-spdx` cover Swift, shell and Python files and
+  the hooks (`scripts/license_files.py`), not YAML.
+- A line with `spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from that check. Use it for
+  an identifier or a user-visible string, never to hide prose. Text is American English.
 
 ## Deviations
 
@@ -98,9 +103,11 @@ The include loads from github.com on a fresh cache, so the first run needs the n
 - `swift format` is part of the toolchain and is the only formatter and linter.
   There is no SwiftLint, so no rule set beyond the defaults of `swift format lint`.
   `.swift-format` sets four space indentation and a line length of 120.
-- Swift jobs in `checks.yaml` run on `macos-latest`, because Core Audio only exists on macOS.
+- Swift jobs in `check.yaml` run on `macos-latest`, because Core Audio only exists on macOS.
   `swift-tools-version: 6.0` needs Swift 6.0 or later, which means Xcode 16 or later, so the runner image must
   provide that. Not verified: the Xcode version of `macos-latest` was not checked.
   Source files avoid syntax from Swift 6.1 and later, such as trailing commas in argument lists.
+- The Python tests are in `scripts/tests/`, not `tests/`. On the case-insensitive macOS file system `tests/` is the
+  same directory as the `Tests/` of SwiftPM.
 - Workflow and release deviations, such as the copied pins and the ad hoc signing of local builds:
   `.github/workflows/AGENTS.md`.

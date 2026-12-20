@@ -1,14 +1,122 @@
-# macOS
+# region gitignore-sync
+# stacks: core, agents, git, mise, swift, python, dotenv, vscode, intellij, vim, macos
+# ─────────────────────────────────────────
+
+# region core@v1
 .DS_Store
+# endregion
+
+# region agents@v4
+.claude/settings.local.json
+.claude/worktrees/
+.codex/config.toml
+# endregion
+
+# region git@v1
+*.orig
+*.rej
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+*.REMOTE.*
+*_BACKUP_*.txt
+*_BASE_*.txt
+*_LOCAL_*.txt
+*_REMOTE_*.txt
+# endregion
+
+# region mise@v1
+.mise.*.local.toml
+.mise.local.toml
+mise.*.local.toml
+mise.local.toml
+**/.mise/*.local.toml
+**/mise/*.local.toml
+**/mise/conf.d/*.local.toml
+mise.local.lock
+mise.*.local.lock
+# endregion
+
+# region swift@v1
+xcuserdata/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+timeline.xctimeline
+playground.xcworkspace
+.build/
+Carthage/Build/
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+# endregion
+
+# region python@v1
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# endregion
+
+# region dotenv@v1
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.testing
+# endregion
+
+# region vscode@v1
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/mcp.json
+# endregion
+
+# region intellij@v1
+.idea/*
+# endregion
+
+# region vim@v1
+*.swp
+*.swo
+*.swn
+Session.vim
+.netrwhist
+# endregion
+
+# region macos@v1
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.DocumentRevisions-V100
+.fseventsd
+.TemporaryItems
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+*.icloud
+# endregion
+
+# endregion
+
+# Own lines of this repository, not managed by gitignore-sync.
 
 # Swift
-.build/
 dist/
 .swiftpm/
 *.xcodeproj
-xcuserdata/
 
 # Agents
-.claude/settings.local.json
 .claude/.cc-writes/
-.claude/worktrees/

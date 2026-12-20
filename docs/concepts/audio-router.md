@@ -1,7 +1,7 @@
 # Audio router for macOS
 
 Status: draft for review. The phase 1 prototype exists. API names and signatures are checked against the
-macOS 27 SDK headers. Items marked (unverified) are runtime behaviour that only a run on a real Mac proves.
+macOS 27 SDK headers. Items marked (unverified) are runtime behavior that only a run on a real Mac proves.
 The scope of the first app release, 0.1.0, is fixed in the section Decisions for 0.1.0.
 
 ## Problem
@@ -38,7 +38,7 @@ The scope of the first app release, 0.1.0, is fixed in the section Decisions for
 
 ## Approach
 
-### Audio path (API names checked against the macOS 27 SDK headers, runtime behaviour unverified)
+### Audio path (API names checked against the macOS 27 SDK headers, runtime behavior unverified)
 
 - One process tap per route in 0.1.0. The processes of one bundle id, helpers included, share it.
   Groups of apps on one tap are a candidate after 0.1.0.
@@ -88,7 +88,7 @@ The scope of the first app release, 0.1.0, is fixed in the section Decisions for
   It is not an error of the router.
 - The intended signal is `kAudioProcessPropertyDevices` in output scope.
   `AudioHardware.h` describes it as the devices currently used by the process for output.
-  Its runtime behaviour is unverified.
+  Its runtime behavior is unverified.
 - Routing to another device needs the mixdown with gain compensation or a device to device
   aggregate. Both are candidates after 0.1.0.
 
@@ -151,7 +151,7 @@ The scope of the first app release, 0.1.0, is fixed in the section Decisions for
 
 ### Phases
 
-- Phase 1: command line prototype, one app to one channel pair. Proves latency, mute behaviour and the
+- Phase 1: command line prototype, one app to one channel pair. Proves latency, mute behavior and the
   permission flow.
 - Phase 2, release 0.1.0: the menu bar app. Routes with two pickers, the stored routes file, live meters,
   errors with actions, device loss and the default output rule (the route waits and the app plays on the new
@@ -182,7 +182,7 @@ Made by the owner on 2026-11-20. Each line names the reason.
 - D2 destination: the device the app already plays to, any channel pair.
   The device stream tap cannot reach another device. No cross device routing in 0.1.0.
 - D3 UI: SwiftUI `MenuBarExtra` and `Settings`. Both exist in the SDK.
-  Judgement, not measured: they need less code than AppKit.
+  Judgment, not measured: they need less code than AppKit.
 - D4 route editing: two pickers per route, source pair and destination pair.
   It maps one to one onto the route model. The matrix view is a candidate after 0.1.0.
 - D5 gain: none per route. The device stream tap was measured at unity on the 32 channel device.
@@ -196,7 +196,7 @@ Made by the owner on 2026-11-20. Each line names the reason.
 - D10 the release pull request for v0.1.0 stays open until the hardware checklist passes.
   Assumed: no usable audio device on the CI runner.
 - D11 a new permission prompt per release is accepted until a Developer ID exists.
-  TCC behaviour with ad hoc signatures is not verified, see Unverified for the app.
+  TCC behavior with ad hoc signatures is not verified, see Unverified for the app.
   Superseded by issue 67: the release is signed with a Developer ID and notarized.
 
 ## Alternatives
@@ -230,7 +230,7 @@ None of these is measured. The hardware checklist of 0.1.0 has to answer them.
 - `SMAppService.mainApp` as a login item with an ad hoc signed app.
 - Hardened runtime and entitlements for the audio capture permission without a Developer ID.
 - `kAudioProcessPropertyDevices` as the signal that the app plays to the target device.
-- The real behaviour of a running tap when the default output changes. Untested.
+- The real behavior of a running tap when the default output changes. Untested.
 
 ## Backlog after 0.1.0
 

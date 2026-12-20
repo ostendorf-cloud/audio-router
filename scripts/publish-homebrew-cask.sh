@@ -2,8 +2,8 @@
 # Copyright 2026 Simon Ostendorf
 # SPDX-License-Identifier: Apache-2.0
 #
-# Pushes the Homebrew cask for the release TAG to the organisation's tap.
-# Modelled on gitcd's scripts/publish-homebrew-formula.sh.
+# Pushes the Homebrew cask for the release TAG to the organization's tap.
+# Modeled on gitcd's scripts/publish-homebrew-formula.sh.
 #
 # Order, and why it is safe to run again:
 #   1. the release must be published, so the cask's URL resolves, and must not

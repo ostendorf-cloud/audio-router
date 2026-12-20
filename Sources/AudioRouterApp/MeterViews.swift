@@ -95,7 +95,7 @@ struct MeterSettingsSection: View {
     }
 }
 
-/// Reports whether the window that holds the view is on screen: shown, not minimised, not hidden
+/// Reports whether the window that holds the view is on screen: shown, not minimized, not hidden
 /// behind other windows or another space (occlusion state).
 struct WindowVisibility: NSViewRepresentable {
     let onChange: @MainActor (Bool) -> Void

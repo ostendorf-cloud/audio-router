@@ -2,20 +2,19 @@
 
 ## Supported versions
 
-This project is a command line prototype and has no release yet. It has no LTS branches.
-Once releases exist, only the latest release gets security fixes.
+audio-router has releases since v0.1.0. It has no LTS branches. Only the latest release gets security fixes.
 
 ## Scope
 
-audio-router taps the audio of other apps through Core Audio and plays it on another output device.
-These areas are in scope:
+The menu bar app taps the audio of other apps through Core Audio and plays it on another output device.
+`audio-router-proto`, the command line diagnostic tool, is not released. A finding in it counts when the same
+code is in the app. These areas are in scope:
 
 - The audio tap and the aggregate device it creates, including what they expose to other processes.
 - The system audio capture permission, including its usage string and any way around the permission prompt.
 - Teardown: any exit path that leaves a tap or an aggregate device behind, or leaves an app muted.
-- Input handling of the command line arguments, bundle identifiers and device identifiers.
-
-No binaries are published yet.
+- Input handling of bundle identifiers, device identifiers and the stored routes of the app.
+- The release path: the signature, the notarization and the cask that installs the app.
 
 ## Reporting a vulnerability
 
@@ -28,6 +27,6 @@ Do not open a public issue for a vulnerability that is not yet patched.
 
 ## What to expect
 
-- An acknowledgement of the report.
+- An acknowledgment of the report.
 - No public issue opened before a fix is available.
 - Credit in the fix's changelog entry once resolved, if you want to be credited.

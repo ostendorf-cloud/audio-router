@@ -55,7 +55,7 @@ The run log of run 45968366431 is the only source of the results below.
   The cask caveat says `You must reboot for the installation of blackhole-2ch to take effect.`
 - The step ran from 08:48:12 to 08:48:38. No password prompt, no reboot.
 - After the `coreaudiod` restart the tool lists `BlackHole2ch_UID     BlackHole 2ch               2`.
-- Unverified: the licence of BlackHole for use in CI. A later web research is recorded under "Open" of the second spike.
+- Unverified: the license of BlackHole for use in CI. A later web research is recorded under "Open" of the second spike.
 - Unverified: whether the device survives a runner restart. The log has no restart.
 
 ### Q4 Switch the default output
@@ -101,7 +101,7 @@ The run log of run 45968366431 is the only source of the results below.
   The route log was printed at 08:53:58, about 3 minutes after the start:
 
   ```text
-  stop requested while the route starts. The start cannot be cancelled, the route stops when it returns. If it hangs, kill the process: kill -KILL 7498. ...
+  stop requested while the route starts. The start cannot be cancelled, the route stops when it returns. If it hangs, kill the process: kill -KILL 7498. ... (spelling-ok: the output of the tool)
   stopped
   error: AudioDeviceStart (start IO) failed with OSStatus 268451843 (no four character code).
   ```
@@ -234,8 +234,9 @@ The other two change one thing each.
   That is the level of a half scale sine. The sample time advances by about 480000 every 10 s, which is 48 kHz in real time.
   The `baseline` excerpt is too short to hold such a line.
 - The route prints nothing before the `TERM`. Then the tool prints
-  `stop requested while the route starts. The start cannot be cancelled ...`. That line is printed only while the
-  tool is inside `RouteSession.start`. So the tool was in its start in all four jobs at the time of the `TERM`.
+  `stop requested while the route starts. The start cannot be cancelled ...`. <!-- spelling-ok: quoted output -->
+  That line is printed only while the tool is inside `RouteSession.start`.
+  So the tool was in its start in all four jobs at the time of the `TERM`.
   The start is a sequence of Core Audio calls. This log does not say which one blocks. Round 4 below does.
 - The `TERM` does not end the tool, as the notice says. Each job needs `KILL`: `Killed: 9`, after
   `SPIKE[route] still alive after TERM, sending KILL`.
@@ -294,16 +295,16 @@ The other two change one thing each.
 
 ### Open
 
-- BlackHole and `switchaudio-osx` licences, from a later web research of 2026-11-27 (not part of the run):
+- BlackHole and `switchaudio-osx` licenses, from a later web research of 2026-11-27 (not part of the run):
   - BlackHole source: GPL-3.0. The `LICENSE` file says so.
   - BlackHole README: "BlackHole can be integrated into your CI/CD." The README sentences on GPL-3.0 and on a
-    licence for non-GPLv3 projects sit in the FAQ on integrating BlackHole into an app.
+    license for non-GPLv3 projects sit in the FAQ on integrating BlackHole into an app.
   - BlackHole official binaries and installers: "All rights reserved" by Existential Audio Inc.
     No terms for the binary were found. No statement on use in CI was found for the binary.
   - `switchaudio-osx`: MIT, from the Homebrew formula and the `license.txt` of the upstream repository.
   - Sources read: the BlackHole `LICENSE` and `README.md`, the Homebrew cask `blackhole-2ch`, the BlackHole project
     page, the BlackHole releases page, the Homebrew formula `switchaudio-osx` and the upstream `license.txt`.
-    The web fetch returns summarised text, so the quotes are not checked byte for byte.
+    The web fetch returns summarized text, so the quotes are not checked byte for byte.
   - Not read: any terms or EULA page of Existential Audio (none was found) and the contents of the pkg.
     Not verified: that the pkg on the project page is the one built from the source.
     Not verified: how the README sentences apply to a CI test that integrates nothing into a distributed app.
@@ -386,8 +387,8 @@ Steps that returned before the hang, in both probes:
 
 - Whether the call blocks in `coreaudiod` or in the client library.
 - Whether the microphone request that `tccd` logged for the tap-steps process (`kTCCServiceMicrophone`, preflight)
-  is related. The log was not analysed further.
-- The `kTCCServiceAudioCapture` prompt lines listed above were read from the log, but not analysed further.
+  is related. The log was not analyzed further.
+- The `kTCCServiceAudioCapture` prompt lines listed above were read from the log, but not analyzed further.
   Whether answering the prompt would let the call return is not tested.
 - Why pass 2 shows no `kTCCServiceAudioCapture` request in its log window.
   Candidates are the window cap and the `tccd` restart. Neither is checked.

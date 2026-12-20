@@ -20,7 +20,7 @@ cd "${work}"
 fake_bin="${work}/fake-bin"
 mkdir -p "${fake_bin}"
 
-# The fake gh is steered by environment variables, one per behaviour:
+# The fake gh is steered by environment variables, one per behavior:
 #   FAKE_DRAFT          false (default) or true
 #   FAKE_PRERELEASE     the isPrerelease answer (default false)
 #   FAKE_VIEW_FAILS     set: "release view" fails

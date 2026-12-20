@@ -25,7 +25,7 @@ final class FakeMeterClock: MeterClock, @unchecked Sendable {
         }
     }
 
-    /// Fires every timer that is not cancelled.
+    /// Fires every timer that is not canceled.
     func fire() {
         let all = lock.withLock { Array(handlers.values) }
         for handler in all { handler() }

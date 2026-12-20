@@ -107,7 +107,7 @@ Route the audio of single macOS apps to channel pairs of any output device.
 - Building from source needs the Command Line Tools only, Xcode is not required.
   - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.
     Their compiler plugins ship with Xcode only, so the Command Line Tools cannot build them.
-  - `task lint:swiftui-macros` checks that, and CI runs it.
+  - `task check:swiftui-macros` checks that, and CI runs it.
   - Lines like `ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found`
     are harmless. SwiftPM passes search paths that this Command Line Tools install does not have.
   - Creating the directories may silence them. This is optional and not verified:
@@ -128,7 +128,7 @@ Route the audio of single macOS apps to channel pairs of any output device.
   - `task bundle:zip` writes `dist/audio-router-<version>-arm64.zip` and verifies the signature of the unzipped copy.
   - `task bundle:notarize` submits the zip with `notarytool` and staples the app. It needs the `APPLE_NOTARY_*`
     variables of `scripts/notarize.sh`. Run `task bundle:zip` again afterwards.
-  - `task test:signing` tests the signing scripts offline with fake tools.
+  - `task check:signing-scripts` tests the signing scripts offline with fake tools.
 - A local ad hoc build is not notarized. Gatekeeper is assumed to block it when it carries the quarantine flag,
   for example after a download. Open it in one of these ways. Each way is not verified.
   - Right click the app, choose Open, then confirm.
@@ -143,7 +143,7 @@ Route the audio of single macOS apps to channel pairs of any output device.
   - To push the cask of a published release again, run `app-release.yaml` by hand on `main` with `cask-tag` set.
     The `verify-asset` job checks the asset of that tag first.
     A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.
-  - `task test:cask` tests the cask scripts offline. `task lint:cask-audit` runs `brew audit` and `brew style`.
+  - `task check:cask-scripts` tests the cask scripts offline. `task check:cask-audit` runs `brew audit` and `brew style`.
     It taps a scratch tap, so only CI runs it.
 - Open questions and measurements: [docs/prototype-findings.md](docs/prototype-findings.md).
 - What the owner checks by hand before a release: [docs/hardware-checklist.md](docs/hardware-checklist.md).

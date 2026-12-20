@@ -170,7 +170,7 @@ private func otherDevice(rate: Double = 48000) -> DeviceInfo {
         #expect(rig.state(a) == .running(warnings: []))
     }
 
-    @Test func cancellingAHandlerThatOwnsAnotherHandleDoesNotDeadlock() throws {
+    @Test func cancellingAHandlerThatOwnsAnotherHandleDoesNotDeadlock() throws {  // spelling-ok: name of an identifier
         let rig = EngineRig()
         let inner = StateRecorder(a.id)
         // The outer handler is the last owner of the inner handle.
