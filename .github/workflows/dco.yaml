@@ -1,7 +1,7 @@
 name: dco
 
 # This repository's enforcement of the Developer Certificate of Origin,
-# delegating to the organisation's shared reusable workflow.
+# delegating to the organization's shared reusable workflow.
 #
 # "secrets: inherit" forwards GH_APP_SECURITY_PRIVATE_KEY, so the verdict is
 # published as the security app's own check run. Without it the check still

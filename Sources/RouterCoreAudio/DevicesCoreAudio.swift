@@ -52,7 +52,7 @@ private final class DeviceListeners: Cancellable, @unchecked Sendable {
     private let handler: @Sendable (DeviceSignal) -> Void
     private let queue = DispatchQueue(label: "audio-router.device-monitor")
     private let lock = NSLock()
-    private var cancelled = false
+    private var cancelled = false  // spelling-ok: name of an identifier
     private var system: [Registration] = []
     private var perDevice: [AudioObjectID: [Registration]] = [:]
 
@@ -78,8 +78,8 @@ private final class DeviceListeners: Cancellable, @unchecked Sendable {
 
     func cancel() {
         let all: [Registration] = lock.withLock {
-            guard !cancelled else { return [] }
-            cancelled = true
+            guard !cancelled else { return [] }  // spelling-ok: name of an identifier
+            cancelled = true  // spelling-ok: name of an identifier
             let all = system + perDevice.values.flatMap { $0 }
             system = []
             perDevice = [:]
@@ -112,7 +112,7 @@ private final class DeviceListeners: Cancellable, @unchecked Sendable {
     }
 
     private func deliver(_ signal: DeviceSignal) {
-        guard !lock.withLock({ cancelled }) else { return }
+        guard !lock.withLock({ cancelled }) else { return }  // spelling-ok: name of an identifier
         handler(signal)
     }
 
@@ -120,7 +120,7 @@ private final class DeviceListeners: Cancellable, @unchecked Sendable {
     /// and removes the returned blocks after it released the lock, so a HAL that waits for blocks in
     /// flight cannot deadlock against a block that waits for the lock.
     private func syncDevices() throws -> [Registration] {
-        guard !cancelled else { return [] }
+        guard !cancelled else { return [] }  // spelling-ok: name of an identifier
         let ids: [AudioObjectID] = try CoreAudioProperty.array(
             CoreAudioProperty.system, kAudioHardwarePropertyDevices, initial: 0)
         var stale: [Registration] = []

@@ -1,6 +1,6 @@
 name: codeql
 
-# Scanning delegated to the organisation's shared reusable workflow. It runs on Linux with build
+# Scanning delegated to the organization's shared reusable workflow. It runs on Linux with build
 # mode "none" for every language but Go, so it scans the workflow files only. Swift needs a macOS
 # runner and a build, which the shared workflow does not offer yet: see AGENTS.md, Deviations.
 on:

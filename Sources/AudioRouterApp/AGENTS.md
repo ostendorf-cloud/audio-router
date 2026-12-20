@@ -11,7 +11,7 @@ The app holds `MenuBarExtra`, the menu, the `Settings` scene and the app delegat
 - Settings reads the real status on each appear and each time the app becomes active,
   because the Settings window is kept on close and `onAppear` may not fire again.
 - It only registers the app. Restoring routes is the engine's job.
-- Not verified: the behaviour with the ad hoc build and with the notarized release, and from outside `/Applications`.
+- Not verified: the behavior with the ad hoc build and with the notarized release, and from outside `/Applications`.
 
 ## App shell
 

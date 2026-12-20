@@ -20,7 +20,7 @@ No stock art and no fonts: every shape is a path.
 
 ## Menu bar symbol
 
-- Template image: black on transparent. macOS uses the alpha only and paints it in the menu bar colour.
+- Template image: black on transparent. macOS uses the alpha only and paints it in the menu bar color.
 - Grid: 16 x 16 pt. Stroke 1.5 pt, round caps and joins.
   The channel pair lies on y 4.25 and 10.75, so its edges fall on whole pixels at 2x.
 - Running: the plain symbol.
@@ -35,7 +35,7 @@ No stock art and no fonts: every shape is a path.
 
 - 1024 x 1024 canvas, body 824 x 824 at 100, a rounded square with continuous corners.
 - Gradient from `#1b4db3` at the upper left to `#0a7f7c` at the lower right.
-- The motif in white, stroke 1.6 on the 16 grid, scaled by 40 around the centre.
+- The motif in white, stroke 1.6 on the 16 grid, scaled by 40 around the center.
 - No drop shadow.
 
 ## Rendering

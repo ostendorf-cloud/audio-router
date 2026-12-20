@@ -5,7 +5,7 @@ This repository was created by hand. Until the infrastructure repository covers 
 ## Still missing
 
 - A ruleset on `main`: required checks, merge method, no direct push.
-  The check names below come from the job ids in `checks.yaml` and the called workflows' job names.
+  The check names below come from the job ids in `check.yaml` and the called workflows' job names.
   Copy the exact names from a pull request run before writing the ruleset.
   - `fmt`, `build`, `test`, `swiftui-macros`, `cask`, `cask-audit`, `signing`, `markdownlint`, `yamllint`,
     `actionlint`
@@ -16,7 +16,7 @@ This repository was created by hand. Until the infrastructure repository covers 
 - Allow auto-merge is off. Turn it on for the repository.
 - Private vulnerability reporting is off. `SECURITY.md` names it as the preferred channel.
 
-## Already provided by the organisation
+## Already provided by the organization
 
 - The variables `GH_APP_RELEASE_CLIENT_ID` and `GH_APP_DEPENDENCIES_APP_ID`.
 - The secrets `GH_APP_RELEASE_PRIVATE_KEY`, `GH_APP_DEPENDENCIES_PRIVATE_KEY` and `GH_APP_SECURITY_PRIVATE_KEY`.

@@ -7,7 +7,7 @@ import RouterCore
 
 /// Calls a closure again and again. Injected, so tests move time by hand.
 public protocol MeterClock: Sendable {
-    /// Calls `tick` every `interval` seconds, on the main queue, until the result is cancelled.
+    /// Calls `tick` every `interval` seconds, on the main queue, until the result is canceled.
     /// `tick` must not run inside this call.
     func every(_ interval: TimeInterval, _ tick: @escaping @Sendable () -> Void) -> any Cancellable
 }

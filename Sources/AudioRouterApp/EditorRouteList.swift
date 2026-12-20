@@ -46,7 +46,7 @@ struct EditorRouteList: View {
             // The file may have been unreadable at the first open, and devices come and go.
             .onAppear { if !model.isEditing { model.reload() } }
             .task {
-                while !Task.isCancelled {
+                while !Task.isCancelled {  // spelling-ok: Swift API name Task.isCancelled
                     model.refresh()
                     try? await Task.sleep(for: .seconds(2))
                 }

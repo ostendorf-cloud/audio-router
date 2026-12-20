@@ -26,7 +26,7 @@ final class FakeDeviceMonitor: DeviceMonitoring, @unchecked Sendable {
 
     func failSnapshots(_ value: Bool) { lock.withLock { failing = value } }
 
-    /// Plays a signal like a Core Audio listener would. Nothing happens once the observer is cancelled.
+    /// Plays a signal like a Core Audio listener would. Nothing happens once the observer is canceled.
     func emit(_ signal: DeviceSignal) { lock.withLock { handler }?(signal) }
 
     /// Runs inside each `snapshot()` after the list was read, outside the lock. The probe for a
@@ -61,7 +61,7 @@ final class FakeDeviceMonitor: DeviceMonitoring, @unchecked Sendable {
     }
 }
 
-/// A monitor that keeps every handler it was given, so a test can play a signal of a cancelled
+/// A monitor that keeps every handler it was given, so a test can play a signal of a canceled
 /// observer, like one that was already in flight when `cancel` ran.
 final class KeepingDeviceMonitor: DeviceMonitoring, @unchecked Sendable {
     private let lock = NSLock()
@@ -72,7 +72,7 @@ final class KeepingDeviceMonitor: DeviceMonitoring, @unchecked Sendable {
 
     func set(_ devices: [DeviceInfo]) { lock.withLock { current = devices } }
 
-    /// Plays a signal through the handler of the n-th `observe` call, cancelled or not.
+    /// Plays a signal through the handler of the n-th `observe` call, canceled or not.
     func emit(_ signal: DeviceSignal, throughObserver index: Int) {
         let handler = lock.withLock { kept[index] }
         handler(signal)
@@ -645,7 +645,7 @@ struct DeviceModelTests {
         #expect(rig.recorder.batches.count == 1)
     }
 
-    @Test func aLateSignalOfACancelledRunDoesNotEatTheNewTimer() throws {
+    @Test func aLateSignalOfACancelledRunDoesNotEatTheNewTimer() throws {  // spelling-ok: name of an identifier
         let monitor = KeepingDeviceMonitor([device("uid-a")])
         let clock = FakeDebounceClock()
         let recorder = BatchRecorder()
@@ -655,7 +655,7 @@ struct DeviceModelTests {
         monitor.set([])
         monitor.emit(.deviceList, throughObserver: 1)
         clock.advance(by: 1.0)
-        // The old observer was cancelled, but a signal of it was still in flight.
+        // The old observer was canceled, but a signal of it was still in flight.
         monitor.emit(.deviceList, throughObserver: 0)
         #expect(clock.pendingCount == 1)
         clock.advance(by: 0.6)
