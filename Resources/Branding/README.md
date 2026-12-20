@@ -41,10 +41,10 @@ No stock art and no fonts: every shape is a path.
 ## Rendering
 
 ```sh
-scripts/render-branding.sh
+python scripts/render_branding.py
 ```
 
 - It compiles `scripts/render-branding.swift` with `swiftc` and renders every SVG with AppKit.
   `NSImage` reads SVG through CoreSVG, so it needs only macOS and the Command Line Tools.
 - It writes the menu bar PNGs, the iconset and `preview.png`. Two runs give identical files.
-- Run it after every SVG change and commit the PNGs. `scripts/bundle.sh` uses the committed files.
+- Run it after every SVG change and commit the PNGs. `scripts/bundle.py` uses the committed files.

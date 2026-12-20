@@ -2,16 +2,18 @@
 
 ## Signing (issue 67)
 
-- `sign-app.sh` signs nested code first, then the app, always with the hardened runtime
+- `sign_app.py` signs nested code first, then the app, always with the hardened runtime
   and `Resources/AudioRouter.entitlements`. Ad hoc without `SIGNING_IDENTITY`, Developer ID with a timestamp with it.
   `SIGNING_REQUIRED=true` forbids the ad hoc fallback.
-- `verify-signature.sh` is the signature part of `task bundle:verify` and `task bundle:zip`.
+- `verify_signature.py` is the signature part of `task bundle:verify` and `task bundle:zip`.
   `VERIFY_SIGNATURE` picks `any`, `developer-id` or `notarized`.
-- `signing-keychain.sh` creates and removes the temporary release keychain.
-- `notarize.sh` runs `notarytool` and `stapler` (`task bundle:notarize`).
-- Each script has a `_test.sh` with fake tools, run by `task check:signing-scripts` (CI job `signing`, macOS).
+- `signing_keychain.py` creates and removes the temporary release keychain.
+- `notarize.py` runs `notarytool` and `stapler`. `bundle_notarize.py` is `task bundle:notarize`: it reads the
+  version and calls it.
+- Each script has a `scripts/tests/test_*.py` module with fake tools from `scripts/tests/fake_tools.py`.
+  `task check:signing-scripts` runs them (CI job `signing`).
 - No script may print a secret value. The tests check that with sentinel values, keep them when a script changes.
-- `notarize.sh` polls for up to `NOTARY_TIMEOUT` (45m in the workflow). A timeout prints the submission id.
+- `notarize.py` polls for up to `NOTARY_TIMEOUT` (45m in the workflow). A timeout prints the submission id.
   `NOTARY_SUBMISSION_ID` continues that submission without an upload. The ticket only fits the same signed code.
 - `app-release.yaml` passes the id from the manual input `notary-submission-id`.
   Only a run on a `refs/tags/v*` ref with a non-empty id signs, a branch with an id fails.
@@ -23,24 +25,34 @@
 
 ## Bundle
 
-- `bundle.sh` and `Resources/` build `dist/audio-router.app` (`task bundle`, `task bundle:verify`,
-  `task bundle:zip`). Only the `AudioRouterApp` product goes in, never `audio-router-proto`.
+- `bundle.py` and `Resources/` build `dist/audio-router.app` (`task bundle`).
+  Only the `AudioRouterApp` product goes in, never `audio-router-proto`.
+- `bundle_verify.py` is `task bundle:verify`, `bundle_zip.py` is `task bundle:zip`. Both call `verify_signature.main`.
+  `app_bundle.py` holds what they share: `ARFullVersion`, the version pattern and the zip name.
+- `render_branding.py` compiles `render-branding.swift`, the one Swift file here, and renders the branding PNGs.
+  It has no test.
 - `task check:bundle` runs `bundle`, `bundle:verify` and `bundle:zip`.
   It is not in `task check`, the `bundle` CI job runs it.
-- `bundle.sh` copies the menu bar PNGs into `Contents/Resources`, see `Resources/Branding/AGENTS.md`.
+- `bundle.py` copies the menu bar PNGs into `Contents/Resources`, see `Resources/Branding/AGENTS.md`.
 
 ## Homebrew cask
 
-- `render-cask.sh`, `publish-homebrew-cask.sh` and `audit-cask.sh` are the Homebrew cask.
+- `render_cask.py`, `publish_homebrew_cask.py` and `audit_cask.py` are the Homebrew cask.
 - The `homebrew` job of `app-release.yaml` renders `Casks/audio-router.rb` from the hash of the published zip
   and pushes it to `ostendorf-cloud/homebrew-tap`.
-- The cask is generated: never edit it in the tap, change the render script.
-- Each script has a `_test.sh` with a fake `gh` or `brew`, run by `task check:cask-scripts` (CI job `cask`).
+- The cask is generated: never edit it in the tap, change `render_cask.py`.
+- Each script has a test module with a fake `gh` or `brew`, run by `task check:cask-scripts` (CI job `cask`).
+
+## Core imports
+
+- `check_core_imports.py` (`task check:core-imports`) fails when `Sources/RouterCore` imports more than `Foundation`
+  and `Darwin`. It is a line check like the macro lint, `CoreImportTests` is the exact one.
+  `test_check_core_imports.py` covers it.
 
 ## Macro lint
 
-- `lint-swiftui-macros.sh` (`task check:swiftui-macros`, CI job `swiftui-macros`) fails with file, line and reason
-  when `Sources` holds a macro whose plugin ships with Xcode only. The list sits at the top of the script.
+- `lint_swiftui_macros.py` (`task check:swiftui-macros`, CI job `swiftui-macros`) fails with file, line and reason
+  when `Sources` holds a macro whose plugin ships with Xcode only. The list sits at the top of the file.
 - Extend the list when a new SDK adds a macro from a plugin the Command Line Tools lack.
   Find them with `grep -rn externalMacro` in the swiftinterface files of every framework under
   `/Library/Developer/CommandLineTools/SDKs/MacOSX*.sdk/System/Library/Frameworks`.
@@ -49,16 +61,26 @@
   A name matches only with its sigil and as a whole word, so `@StateObject` or the type `Predicate` pass.
 - Two contrived spellings escape it: a backticked name such as ``@`State` ``,
   and code after a string that holds `//` on the same line.
-- `lint-swiftui-macros_test.sh` runs it on temporary trees, and the task runs that test first.
+- `test_lint_swiftui_macros.py` runs it on temporary trees, and the task runs that test first.
 - CI builds with Xcode, so the `build` job does not catch a macro. Only this lint does.
 
-## Python checks
+## Python scripts
 
-The Bash scripts above stay as they are. Porting them to Python is a separate change.
-The check scripts are Python 3.15, standard library only, with type hints and an exit code from `main`.
+Every script is Python 3.15, standard library only, with type hints. It starts with the license header and a
+docstring with usage, environment and exit codes. `main(argv) -> int` returns the exit code, a shell never runs.
 `check_commit_signatures.py` is the exception, it has `run(environment)`.
 `ruff.toml` sets the rules, `task check:scripts-lint` runs `ruff check` and `ruff format --check`.
 
+- External tools run through `app_bundle.run_tool` (`subprocess.run`) with an argument list.
+  The tests compare those lists, keep them. A tool that is not installed gives code 127 like in a shell.
+- `signing_keychain.py` and `notarize.py` turn SIGTERM and SIGHUP into an exit, so the decoded key files are removed.
+- Plists are read with `plistlib`, also the entitlements and `Info.plist`. Only `plutil -lint` stays a tool call.
+  So the tests run on Linux and the compare of the entitlements is semantic. `notarytool` prints JSON, read with `json`.
+- The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
+  They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
+- A script with a tool is tested as a subprocess. `fake_tools.install` writes a fake tool into a temporary directory,
+  `fake_tools.run_script` puts it first on `PATH` and returns the code, the output and the call log.
+  A subprocess shows what the child tools print, which the sentinel checks need.
 - `commit_msg.py` checks one message. The hook `hooks/git/commit-msg` is a thin wrapper around it.
   `check_commits.py` runs it over a range, `check_commit_signatures.py` asks GitHub for the verified state.
   A commit check reads the commits of the range only, never the old history.
@@ -70,8 +92,6 @@ The check scripts are Python 3.15, standard library only, with type hints and an
 - `check_spelling.py` and `check_wording.py` are the copies of the other repositories, only the exempt paths differ.
   They read tracked and new files that are not ignored.
   `docs/prototype-findings.md` is exempt, it is the owner's template. Change a text, not the check, to fix a finding.
-- The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
-  They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
 
 ## Landing page
 

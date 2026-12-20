@@ -26,10 +26,9 @@ The global baseline already applies here and is not repeated below.
 - `Sources/audio-router-proto` is the command line diagnostic tool, not part of a release.
   It wires signals and the real backend, nothing else.
   Flags, `Info.plist` and the real Mac run: `Sources/audio-router-proto/AGENTS.md`.
-- `scripts/` holds the bundle, branding, signing, cask and lint scripts in Bash and the check scripts in Python.
-  Most Bash scripts have a `_test.sh`, `bundle.sh` and `render-branding.sh` do not.
-  The Python tests are in `scripts/tests/`.
-  Signing, notarization, cask, macro lint and the Python checks: `scripts/AGENTS.md`.
+- `scripts/` holds the bundle, branding, signing, cask, lint and check scripts. They are Python, the tests are in
+  `scripts/tests/`. `render-branding.swift` is the Swift helper of `render_branding.py`.
+  Signing, notarization, cask, macro lint and the checks: `scripts/AGENTS.md`.
 - `hooks/git/` holds the `commit-msg` hook, `scripts/commit_msg.py` is its logic.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.

@@ -56,7 +56,7 @@ jobs:
       - run: task check:swift-test
 
   # Builds the arm64 release bundle with ad hoc signing and verifies it. Never sees a signing secret,
-  # so a pull request from a fork builds the same way. Needs only task, the
+  # so a pull request from a fork builds the same way. Needs only task, python, the
   # Swift toolchain and the macOS tools of the runner. Not part of task check: a release build
   # is slow.
   bundle:
@@ -68,11 +68,12 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
       - run: task check:bundle
 
-  # The tests of the signing scripts, with fake codesign, security, spctl and xcrun. No certificate,
-  # no network, no secrets. macOS, so base64 --decode and plutil are the ones the release job uses.
+  # The tests of the signing and bundle scripts, with fake codesign, security, spctl, xcrun, plutil,
+  # lipo and ditto. No certificate, no network, no secrets. They run on the macOS image of the
+  # release job, although the scripts read plists with plistlib and need no macOS tool to be tested.
   signing:
     runs-on: macos-latest
     timeout-minutes: 10
@@ -82,11 +83,11 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
       - run: task check:signing-scripts
 
   # The CI runners build with Xcode, which has the SwiftUI macro plugins. This check keeps the
-  # sources buildable with the Command Line Tools alone. It needs bash, awk and find only.
+  # sources buildable with the Command Line Tools alone. It needs the pinned python only.
   swiftui-macros:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -96,7 +97,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
       - run: task check:swiftui-macros
 
   # The tests of the cask scripts, with a fake gh and a fake brew. No network, no secrets.
@@ -109,7 +110,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
       - run: task check:cask-scripts
 
   # Runs brew audit --cask --strict and brew style on a rendered cask in a scratch tap, so a cask
@@ -124,7 +125,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
       - run: task check:cask-audit
 
   markdownlint:

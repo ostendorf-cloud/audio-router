@@ -31,7 +31,7 @@ class Styles(unittest.TestCase):
             "Sources/RouterCore/A.swift": "//",
             "Package.swift": "//",
             "scripts/render-branding.swift": "//",
-            "scripts/bundle.sh": "#",
+            "scripts/example.sh": "#",
             "scripts/check_spelling.py": "#",
             "scripts/tests/test_x.py": "#",
             "hooks/git/commit-msg": "#",

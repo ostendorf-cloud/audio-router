@@ -18,9 +18,9 @@ name: app-release
 # them on every outcome. The homebrew job mints a token for the tap from the release app.
 #
 # The build is `task bundle`, `task bundle:verify`, `task bundle:zip` and on a release
-# `task bundle:notarize` (scripts/bundle.sh, scripts/sign-app.sh, scripts/notarize.sh, Taskfile.yaml).
-# The keychain is scripts/signing-keychain.sh. A runner has no usable audio device, so the job builds
-# and verifies only.
+# `task bundle:notarize` (scripts/bundle.py, scripts/sign_app.py, scripts/notarize.py, Taskfile.yaml).
+# The keychain is scripts/signing_keychain.py. The scripts are Python from the pinned mise tools.
+# A runner has no usable audio device, so the job builds and verifies only.
 #
 # Uploading to an already published release fails when GitHub's immutable releases setting is on
 # for this repository. The owner confirms that setting, see the pull request that added this file.
@@ -29,7 +29,7 @@ name: app-release
 # It builds and uploads the two files as a workflow artifact and does not touch any release.
 #
 # After the upload, the homebrew job pushes Casks/audio-router.rb to ostendorf-cloud/homebrew-tap,
-# see scripts/publish-homebrew-cask.sh. A manual run from the default branch with cask-tag set
+# see scripts/publish_homebrew_cask.py. A manual run from the default branch with cask-tag set
 # checks the asset of that published release with the verify-asset job, skips the build and pushes the
 # cask again.
 
@@ -70,7 +70,7 @@ jobs:
     # A manual run with a cask-tag only pushes the cask, see the homebrew job.
     if: github.event_name == 'release' || inputs.cask-tag == ''
     runs-on: macos-latest
-    # The notary polling is capped at 45 minutes (NOTARY_TIMEOUT), see scripts/notarize.sh. The other
+    # The notary polling is capped at 45 minutes (NOTARY_TIMEOUT), see scripts/notarize.py. The other
     # steps (setup, build, verify, zip twice, upload) get 30 minutes on top.
     timeout-minutes: 75
     permissions:
@@ -116,11 +116,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # This job holds a write token. It installs only task, not all of mise.toml.
+      # This job holds a write token. It installs only task and python, not all of mise.toml.
       # The Swift toolchain and the macOS tools come from the runner image.
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
         with:
-          install_args: task
+          install_args: task python
 
       - name: Validate the release tag
         if: env.RELEASE_TAG != ''
@@ -141,10 +141,10 @@ jobs:
           SIGNING_KEYCHAIN="${RUNNER_TEMP}/audio-router-signing.keychain-db"
           export SIGNING_KEYCHAIN
           echo "SIGNING_KEYCHAIN=${SIGNING_KEYCHAIN}" >> "${GITHUB_ENV}"
-          scripts/signing-keychain.sh create
+          python scripts/signing_keychain.py create
 
       # VERSION is set on a release only. On a dry run the branch name would fail the version check.
-      # SIGNING_REQUIRED makes sign-app.sh refuse an ad hoc signature on a release.
+      # SIGNING_REQUIRED makes sign_app.py refuse an ad hoc signature on a release.
       - name: Build, verify and zip the app bundle
         env:
           SIGNING_IDENTITY: ${{ env.SIGNED_RELEASE == 'true' && vars.APPLE_SIGNING_IDENTITY || '' }}
@@ -190,7 +190,7 @@ jobs:
       # removes leftover key folders, of which there are none.
       - name: Remove the signing keychain and key files
         if: always()
-        run: scripts/signing-keychain.sh delete
+        run: python scripts/signing_keychain.py delete
 
       - name: Write the checksum
         id: asset
@@ -231,7 +231,7 @@ jobs:
 
   # Checks the asset a user downloads, not the app the bundle job built: it downloads the zip and the
   # .sha256 file from the published release, checks the checksum, compares the hash with the one the
-  # bundle job recorded and runs scripts/verify-signature.sh in notarized mode on the unzipped app
+  # bundle job recorded and runs scripts/verify_signature.py in notarized mode on the unzipped app
   # (codesign, runtime, entitlements, Developer ID chain, timestamp, spctl, stapler validate).
   # It runs in three cases:
   #   - a release event, after the bundle job uploaded the asset. It never skips: an empty tag output
@@ -272,6 +272,11 @@ jobs:
           ref: ${{ env.CASK_TAG_RUN == 'true' && github.sha || needs.bundle.outputs.release-tag }}
           persist-credentials: false
 
+      # Only python, for scripts/verify_signature.py. This job has no write token.
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: python
+
       - name: Download the published asset and verify it
         id: verify
         env:
@@ -301,7 +306,7 @@ jobs:
             fi
           fi
           ditto -x -k "${work}/${zip}" "${work}/unzipped"
-          scripts/verify-signature.sh "${work}/unzipped/audio-router.app"
+          python scripts/verify_signature.py "${work}/unzipped/audio-router.app"
           # Last, so a failed check leaves no output. The homebrew job pins the zip it publishes to it.
           echo "sha256=${actual}" >> "${GITHUB_OUTPUT}"
 
@@ -328,7 +333,7 @@ jobs:
   # run pushes a cask for an asset that failed the check. Its own job, so a failed push shows as a
   # red run and "Re-run failed jobs" repeats this job alone, with the bundle job's outputs kept. The
   # cask is rendered from the zip downloaded from the release and verified against the hash the
-  # bundle job recorded and against the release's .sha256 file (scripts/publish-homebrew-cask.sh).
+  # bundle job recorded and against the release's .sha256 file (scripts/publish_homebrew_cask.py).
   # A manual run (workflow_dispatch with cask-tag, default branch only) skips the bundle job, runs
   # the verify-asset job on the asset of that tag and verifies against the hash that job computed on
   # the zip it checked, and against the .sha256 file. The notary resume run on a tag does not start
@@ -352,6 +357,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+
+      # Only python, for scripts/publish_homebrew_cask.py.
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: python
 
       # Scoped to the tap alone and to contents: write, the one permission a file commit needs.
       # Minted here, in the one job that needs it, and revoked when the job ends.
@@ -380,4 +390,4 @@ jobs:
             needs.bundle.outputs.zip-sha256 }}
           VERIFY_MODE: hash
           ALLOW_DOWNGRADE: ${{ github.event_name == 'workflow_dispatch' && inputs.allow-downgrade || 'false' }}
-        run: ./scripts/publish-homebrew-cask.sh
+        run: python scripts/publish_homebrew_cask.py
