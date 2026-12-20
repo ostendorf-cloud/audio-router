@@ -21,8 +21,11 @@
   `task bundle:verify` and `task bundle:zip` again on the stapled app. A missing secret fails the release.
 - Its `verify-asset` job downloads the published zip and `.sha256`, checks the hash, compares it
   with the hash the `bundle` job recorded and runs
-  `VERIFY_SIGNATURE=notarized scripts/verify-signature.sh` on the unzipped app.
+  `VERIFY_SIGNATURE=notarized python scripts/verify_signature.py` on the unzipped app.
 - Its `homebrew` job pushes the cask to the tap with a token of the release app scoped to `homebrew-tap`.
+- The scripts are Python. The jobs `bundle`, `signing`, `swiftui-macros`, `cask` and `cask-audit` of `check.yaml`
+  and the `bundle` job of `app-release.yaml` install `task python`. `verify-asset` and `homebrew` install `python` only.
+  All of them get the version from `mise.toml`.
 - The job order is `bundle`, `verify-asset`, `homebrew`. The kinds of run:
   - A release event runs all three. `verify-asset` follows a successful `bundle`, `homebrew` follows a
     successful `verify-asset`.
@@ -39,7 +42,7 @@
   `homebrew` takes `ZIP_SHA256` from the `bundle` job on a release event and from `verify-asset` on a `cask-tag`
   run, with `VERIFY_MODE=hash` on both. So the zip pushed into the cask is the zip that was checked.
 - A `cask-tag` run checks out the commit it started on (`github.sha`, on the default branch), never the tag input.
-  The check uses the current `scripts/verify-signature.sh` and `Resources/AudioRouter.entitlements`.
+  The check uses the current `scripts/verify_signature.py` and `Resources/AudioRouter.entitlements`.
   An older release signed with other entitlements fails the check.
   The alternative, the scripts of the tag, would trust old code.
 - The cask strips no quarantine attribute. A notarized release should open without a Gatekeeper warning.
