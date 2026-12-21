@@ -180,8 +180,14 @@ test('asks no other origin for anything', async ({ page }) => {
 // The menu and the settings window are drawn in the page: one picture each, named by its alt text, with the
 // texts of the app inside, in both color modes and at both widths. The sideways scroll test below covers them.
 const illustrations = {
-  'en-US': { menu: /^Illustration of the audio-router menu, not a screenshot/, settings: /^Illustration of the audio-router settings window, not a screenshot/ },
-  'de-DE': { menu: /^Illustration des audio-router-Menüs, kein Screenshot/, settings: /^Illustration des audio-router-Einstellungsfensters, kein Screenshot/ },
+  'en-US': {
+    menu: /^Illustration of the audio-router menu, not a screenshot/,
+    settings: /^Illustration of the audio-router settings window, not a screenshot/,
+  },
+  'de-DE': {
+    menu: /^Illustration des audio-router-Menüs, kein Screenshot/,
+    settings: /^Illustration des audio-router-Einstellungsfensters, kein Screenshot/,
+  },
 }
 for (const locale of ['en-US', 'de-DE'] as const) {
   for (const mode of modes) {
