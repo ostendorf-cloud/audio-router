@@ -1,11 +1,11 @@
 // Copyright 2026 Simon Ostendorf
 // SPDX-License-Identifier: Apache-2.0
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { appText, deviceName, demoRoutes, floorDBFS, settingsWindowTitle } from '../shared/interface'
 import { requirements } from '../shared/install'
 import { ogHeight, ogName, ogWidth } from '../shared/og'
-import { screenshotHeight, screenshotModes, screenshotName, screenshotWidth } from '../shared/screenshot'
 import { locales } from '../shared/settings'
 
 const here = (path: string) => new URL(path, import.meta.url)
@@ -83,16 +83,79 @@ describe('the limits', () => {
   })
 })
 
-// The owner captures the screenshots on macOS 27: an agent has no display and no audio, and a
-// mock-up is not allowed. These tests fail until the two files are on the branch.
-describe('the screenshots of the menu', () => {
-  for (const mode of screenshotModes) {
-    it(`exist with the size of the markup: ${mode}`, () => {
-      const path = `../public/screenshots/${screenshotName(mode)}`
-      expect(existsSync(here(path)), `public/screenshots/${screenshotName(mode)} is missing`).toBe(true)
-      expect(pngSize(path)).toEqual({ width: screenshotWidth, height: screenshotHeight })
-    })
-  }
+/** The Swift files of the app and its testable part, with `\u{2026}` written as the character. */
+function swiftSource(): string {
+  const directories = ['../../../Sources/AudioRouterApp', '../../../Sources/AudioRouterAppCore']
+  return directories
+    .flatMap((directory) =>
+      readdirSync(here(`${directory}/`))
+        .filter((file) => file.endsWith('.swift'))
+        .map((file) => read(`${directory}/${file}`)),
+    )
+    .join('\n')
+    .replaceAll('\\u{2026}', '…')
+}
+
+// The menu and the settings window are drawn in the page, not shown as image files: an agent has no display
+// and no audio. The drawing says what the app says, so each fixed text must be in the Swift files.
+describe('the illustration of the interface', () => {
+  it('spells only texts that the Swift files of the app contain', () => {
+    const source = swiftSource()
+    // The shortcuts are the keyboardShortcut calls of ShellMenu.swift, and the window title is the CFBundleName.
+    const drawn = Object.entries(appText).filter(([key]) => !key.endsWith('Shortcut'))
+    for (const [key, text] of drawn) {
+      expect(source, `${key}: "${text}" is not in the Swift files`).toContain(JSON.stringify(text).slice(1, -1))
+    }
+    expect(source).toContain('.keyboardShortcut(",")')
+    expect(source).toContain('.keyboardShortcut("q")')
+    expect(read('../../../Resources/Info.plist.template')).toContain('<string>audio-router</string>')
+    expect(settingsWindowTitle).toBe('audio-router Settings')
+  })
+
+  it('shows three running routes on distinct channel pairs, with levels in range', () => {
+    expect(deviceName).toBe('Audio Interface')
+    expect(demoRoutes).toHaveLength(3)
+    expect(new Set(demoRoutes.map((route) => route.name)).size).toBe(3)
+    const channels = demoRoutes.flatMap((route) => [route.firstChannel, route.firstChannel + 1])
+    expect(new Set(channels).size).toBe(channels.length)
+    for (const route of demoRoutes) {
+      expect(route.peakDBFS, route.name).toBeGreaterThan(floorDBFS)
+      expect(route.peakDBFS, route.name).toBeLessThan(0)
+      expect(route.rmsDBFS, route.name).toBeGreaterThan(floorDBFS)
+      expect(route.rmsDBFS, route.name).toBeLessThan(route.peakDBFS)
+    }
+  })
+
+  it('holds no device ID, serial number or error text', () => {
+    const strings = [deviceName, ...demoRoutes.flatMap((route) => [route.name, route.bundleID])]
+    for (const text of strings) {
+      expect(text).not.toMatch(/[0-9a-f]{8,}/i)
+      expect(text).not.toMatch(/^\d+$/)
+      expect(text).not.toMatch(/AppleUSB|_UID|serial/i)
+    }
+  })
+
+  it('has an alt text in both languages that calls it an illustration', () => {
+    for (const locale of locales) {
+      const mark = locale === 'en-US' ? 'not a screenshot' : 'kein Screenshot'
+      for (const picture of ['menu', 'settings']) {
+        const alt = at(messages(locale), `illustration.${picture}.alt`)
+        expect(alt, `${locale} ${picture}`).toContain('Illustration')
+        expect(alt, `${locale} ${picture}`).toContain(mark)
+      }
+    }
+  })
+
+  it('has no image file of the interface', () => {
+    expect(existsSync(here('../public/screenshots'))).toBe(false)
+    const walk = (directory: string): string[] =>
+      readdirSync(here(`${directory}/`), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(`${directory}/${entry.name}`) : [`${directory}/${entry.name}`],
+      )
+    for (const file of walk('../app').filter((name) => /\.(vue|ts|css)$/.test(name))) {
+      expect(read(file), file).not.toMatch(/\.png/)
+    }
+  })
 })
 
 describe('the pictures for link previews', () => {

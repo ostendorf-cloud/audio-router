@@ -7,7 +7,7 @@ pages of the owner, set at run time.
 ## Layout
 
 - `shared/` holds the pure parts: `settings.ts` (addresses), `install.ts` (install methods as data),
-  `seo.ts`, `og.ts`, `root-page.ts`, `screenshot.ts`.
+  `seo.ts`, `og.ts`, `root-page.ts`, `interface.ts` (the demo state and the app texts of the illustration).
 - `app/` holds the page. Library components of `@ostendorf-cloud/ui`, Tailwind for layout only, no `<style>` block.
   Colors live in `app/assets/css/landing.css` and nowhere else. The contrast of each pair is noted there.
 - `i18n/locales/` has `en-US` (source) and `de-DE` ("du"). Every visible text and `aria-label` is a key.
@@ -27,8 +27,12 @@ pages of the owner, set at run time.
 - The page says nothing the README and the English getting started pages in `docs/` do not.
   A "not verified" mark leaves the page in the same pull request
   as in the README. `tests/content.test.ts` checks the marks and the requirements.
-- The screenshots `public/screenshots/menu-light.png` and `menu-dark.png` are captured by the owner on macOS 27.
-  Never a mock-up. The size is in `shared/screenshot.ts`. `tests/content.test.ts` fails while they are missing.
+- The menu and the settings window are an illustration in HTML and CSS (`MenuIllustration.vue`,
+  `SettingsIllustration.vue`), drawn from the SwiftUI source. The texts and the demo state are in
+  `shared/interface.ts`. `tests/content.test.ts` checks the texts against the Swift files. The alt text calls it
+  an illustration. No image file of the interface.
+- Deviation from the `i18n` skill: the app texts in the drawing are data of `shared/interface.ts`, not i18n keys,
+  because the app is English only. Only the alt texts are keys.
 - Check scripts for the build and the image are in `scripts/` of the repository root.
 
 ## Commands

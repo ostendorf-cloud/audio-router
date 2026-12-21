@@ -5,7 +5,7 @@
 // previews, one for each language.
 //
 // A link preview wants a picture of 1200 by 630 pixels from the own origin. The picture shows the mark,
-// the name and the headline of the page, drawn as SVG and saved as PNG. It shows no screenshot. The
+// the name and the headline of the page, drawn as SVG and saved as PNG. It shows no picture of the interface. The
 // headline comes from the message files, so the picture says what the page says. The files are
 // committed: a build needs no font. Run it again after the headline changed.
 import { mkdir, readFile } from 'node:fs/promises'

@@ -51,9 +51,13 @@
     "label": "Befehl kopieren: {name}",
     "done": "Kopiert"
   },
-  "screenshot": {
-    "title": "audio-router-Menü",
-    "alt": "Das geöffnete Menü von audio-router in der Menüleiste, mit einer laufenden Route und ihren Live-Pegeln"
+  "illustration": {
+    "menu": {
+      "alt": "Illustration des audio-router-Menüs, kein Screenshot: Routing ist an, dazu drei laufende Routen, Spotify, Chrome und Discord, jede mit ihrem Live-Pegel"
+    },
+    "settings": {
+      "alt": "Illustration des audio-router-Einstellungsfensters, kein Screenshot: drei Routen zu einem Audio-Interface auf den Kanälen 3,4, 5,6 und 7,8, ihre Pegel, Start bei der Anmeldung und die Version"
+    }
   },
   "features": {
     "eyebrow": "Was es tut",

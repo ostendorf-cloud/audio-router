@@ -51,9 +51,13 @@
     "label": "Copy the command: {name}",
     "done": "Copied"
   },
-  "screenshot": {
-    "title": "audio-router menu",
-    "alt": "The open menu of audio-router in the menu bar, with one running route and its live levels"
+  "illustration": {
+    "menu": {
+      "alt": "Illustration of the audio-router menu, not a screenshot: routing on and three running routes, Spotify, Chrome and Discord, each with its live level"
+    },
+    "settings": {
+      "alt": "Illustration of the audio-router settings window, not a screenshot: three routes to an audio interface on channels 3,4, 5,6 and 7,8, their levels, start at login and the version"
+    }
   },
   "features": {
     "eyebrow": "What it does",

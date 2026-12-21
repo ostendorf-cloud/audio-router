@@ -24,6 +24,9 @@ const limits = ['default', 'devices', 'gain', 'latency'] as const
         <p class="text-muted-foreground">{{ t(`how.${step}.text`) }}</p>
       </li>
     </ol>
+    <div class="mx-auto mt-14 max-w-md">
+      <SettingsIllustration />
+    </div>
     <div class="mx-auto mt-16 max-w-3xl">
       <h3 class="text-lg font-semibold">{{ t('how.limits.title') }}</h3>
       <ul class="mt-4 list-disc space-y-2 pl-6 text-muted-foreground">
