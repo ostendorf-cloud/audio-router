@@ -244,6 +244,28 @@ tasks:
         --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}}
         --tag localhost/audio-router-landing:dev .
 
+  release:landing-verify:
+    desc: Check that the release tag is a release tag on main (workflow landing-release only)
+    cmds:
+      - python scripts/release_image.py verify
+
+  release:landing-image:
+    desc: Build the landing image for both platforms locally and push nothing (needs QEMU)
+    cmds:
+      - python scripts/release_image.py image
+
+  release:landing-image-platform:
+    desc: Build one platform of the landing image and push it by digest (workflow landing-release only)
+    vars:
+      PLATFORM: '{{.PLATFORM | default "linux/amd64"}}'
+    cmds:
+      - python scripts/release_image.py image-platform {{.PLATFORM}}
+
+  release:landing-image-manifest:
+    desc: Create the landing image index, tag it with the version and sign it (workflow landing-release only)
+    cmds:
+      - python scripts/release_image.py image-manifest
+
   check:landing-build:
     desc: The landing page builds as a static site with the placeholders of its image and holds the files a host needs
     deps: [build:landing]

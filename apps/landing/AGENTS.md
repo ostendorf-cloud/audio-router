@@ -34,5 +34,7 @@ pages of the owner, set at run time.
 ## Commands
 
 - `task dev:landing`, `task build:landing`, `task image:landing`.
+- A published release pushes the image to `ghcr.io/ostendorf-cloud/audio-router-landing:<version>` through
+  `.github/workflows/landing-release.yaml`. Not verified until the first release ran it.
 - `task check:landing-build|i18n|lint|test|typecheck` run in `task check`. `check:landing-e2e` and
   `check:landing-image` are CI only. `LANDING_E2E_PORT` moves the ports of the browser tests.

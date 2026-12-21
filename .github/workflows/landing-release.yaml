@@ -1,0 +1,166 @@
+name: landing-release
+
+# Publishes the landing image (build/landing/Containerfile) on a published GitHub release:
+# ghcr.io/ostendorf-cloud/audio-router-landing:<version> for linux/amd64 and linux/arm64, one index
+# with SBOM and provenance, signed keylessly with cosign. It follows the skills container-images and
+# multi-arch-images and the release workflow of ostendorf-cloud/skills.
+#
+# It is separate from app-release.yaml on purpose: a failed image cannot block the signing,
+# the notarization or the cask. Unlike the reference there is no draft-then-publish flow, because
+# release-me publishes the release right away and app-release.yaml depends on `release: published`.
+#
+# A manual run (workflow_dispatch) on main with `tag` repeats a failed or partial publish of an
+# existing tag. It builds nothing that is already in the registry and signs nothing twice.
+# The steps are in scripts/release_image.py, called through the tasks release:landing-*.
+#
+# Owner steps outside the repository, after the first push of the image:
+# - Link the package audio-router-landing to this repository and make it public in the GitHub
+#   package settings.
+# - If a package of that name already exists without access for this repository, grant the
+#   Actions of this repository write access to it first, or the push is denied.
+#
+# Not verified until the first release ran it.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to publish again, like v0.2.0. Run on main.
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: landing-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  REPO_OWNER: ${{ github.repository_owner }}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: A manual run is on main
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "a manual run must be on refs/heads/main, not ${GITHUB_REF}" >&2
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: python task
+
+      - name: Check the tag
+        run: task release:landing-verify
+
+  image-platform:
+    needs: preflight
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      # The recipe of the run commit, so a fix of the Containerfile applies on a repeat.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: run-commit
+          sparse-checkout: build/landing/Containerfile
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Take the Containerfile from the run commit
+        run: cp run-commit/build/landing/Containerfile build/landing/Containerfile && rm -rf run-commit
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: python task
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.platform }} by digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: task release:landing-image-platform PLATFORM=${{ matrix.platform }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: digest-landing-${{ matrix.arch }}
+          path: dist/digests/landing-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 1
+
+  image-manifest:
+    needs: image-platform
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+        with:
+          install_args: python task cosign
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: digest-landing-*
+          merge-multiple: true
+          path: dist/digests
+
+      - name: Create the index, tag it and sign it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: task release:landing-image-manifest

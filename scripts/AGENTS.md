@@ -106,3 +106,5 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
 - `site_build.py` builds `apps/landing` with the placeholders of `build/landing/build.env` and checks the files.
 - `site_server.py` serves the build for the browser tests and fills the static-server placeholders.
 - `image_check.py` builds the landing image and runs it hardened. It needs a container engine, CI only.
+- `release_image.py` is the publish of the landing image for `landing-release.yaml` (`task release:landing-*`).
+  `test_release_image.py` runs it with an injected runner, offline.

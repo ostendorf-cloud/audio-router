@@ -98,6 +98,8 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
 
 - The landing page is in `apps/landing`. `task dev:landing` runs it, `task build:landing` builds it and
   `task image:landing` builds its container image.
+  `task release:landing-image` builds it for both platforms like a release and pushes nothing. It needs Docker
+  with QEMU.
 - Build and test with `swift build` and `swift test`. `task check` runs everything CI runs.
 - Building from source needs the Command Line Tools only, Xcode is not required.
   - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.
@@ -138,6 +140,9 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
     A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.
   - `task check:cask-scripts` tests the cask scripts offline. `task check:cask-audit` runs `brew audit` and `brew style`.
     It taps a scratch tap, so only CI runs it.
+- The release workflow `landing-release.yaml` publishes the signed landing image
+  `ghcr.io/ostendorf-cloud/audio-router-landing:<version>` for amd64 and arm64 on a published release.
+  To repeat it, run it by hand on `main` with `tag` set. Not verified until the first release ran it.
 - Open questions and measurements: [prototype findings](docs/04.reference/4.prototype-findings.md).
 - What the owner checks by hand before a release: [hardware checklist](docs/05.operations/1.hardware-checklist.md).
 - Rules for contributors and agents: [AGENTS.md](AGENTS.md).
