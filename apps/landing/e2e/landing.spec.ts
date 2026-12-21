@@ -177,6 +177,43 @@ test('asks no other origin for anything', async ({ page }) => {
   expect(foreign).toEqual([])
 })
 
+// The menu and the settings window are drawn in the page: one picture each, named by its alt text, with the
+// texts of the app inside, in both color modes and at both widths. The sideways scroll test below covers them.
+const illustrations = {
+  'en-US': {
+    menu: /^Illustration of the audio-router menu, not a screenshot/,
+    settings: /^Illustration of the audio-router settings window, not a screenshot/,
+  },
+  'de-DE': {
+    menu: /^Illustration des audio-router-Menüs, kein Screenshot/,
+    settings: /^Illustration des audio-router-Einstellungsfensters, kein Screenshot/,
+  },
+}
+for (const locale of ['en-US', 'de-DE'] as const) {
+  for (const mode of modes) {
+    for (const width of widths) {
+      test(`draws the menu and the settings window as illustrations: ${locale}, ${mode}, ${width} px`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: mode })
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`/${locale}`)
+        const menu = page.getByRole('img', { name: illustrations[locale].menu })
+        const settings = page.getByRole('img', { name: illustrations[locale].settings })
+        await menu.scrollIntoViewIfNeeded()
+        await expect(menu).toBeVisible()
+        await expect(menu.getByText('Spotify: Running')).toBeVisible()
+        await expect(menu.getByText('Quit audio-router')).toBeVisible()
+        await settings.scrollIntoViewIfNeeded()
+        await expect(settings).toBeVisible()
+        await expect(settings.getByText('Add route…')).toBeVisible()
+        await expect(menu.locator('button, input, a, [tabindex]')).toHaveCount(0)
+        await expect(settings.locator('button, input, a, [tabindex]')).toHaveCount(0)
+      })
+    }
+  }
+}
+
 // No text may be cut off: a code block wraps its long lines, and the page never scrolls sideways.
 for (const width of widths) {
   for (const locale of ['en-US', 'de-DE']) {

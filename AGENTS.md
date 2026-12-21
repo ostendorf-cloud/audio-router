@@ -35,7 +35,8 @@ The global baseline already applies here and is not repeated below.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
 - `.github/workflows/`: pins, release flows (app and landing image) and CodeQL scope are in `.github/workflows/AGENTS.md`.
 - `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
-  Settings, screenshots and the README rule: `apps/landing/AGENTS.md`. `privacy.yaml` lists what it processes.
+  Settings, the interface illustration and the README rule: `apps/landing/AGENTS.md`.
+  `privacy.yaml` lists what it processes.
 - `docs/` holds the user docs in English and in German (`docs/de/`), `apps/docs` builds them as a static site.
   Rules, the owner's templates and the outside list: `apps/docs/AGENTS.md`.
 

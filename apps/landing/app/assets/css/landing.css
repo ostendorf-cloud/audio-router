@@ -17,6 +17,14 @@
  *   dark   accent #7a9feb on muted      #222426   5.91 : 1
  *   dark   accent foreground #0b1220 on accent    7.12 : 1
  *   dark   focus ring #7a9feb on background       7.27 : 1
+ * The menu and the window of the interface illustration (MenuIllustration.vue, SettingsIllustration.vue):
+ *   light  menu text #1c1d1f on menu #f4f5f6   15.45 : 1
+ *   light  menu secondary #5c6168 on menu       5.72 : 1
+ *   light  menu secondary #5c6168 on menu bar #e8eaec   5.17 : 1
+ *   dark   menu text #f2f3f4 on menu #2b2d30   12.43 : 1
+ *   dark   menu secondary #a8adb3 on menu       6.11 : 1
+ *   dark   menu secondary #a8adb3 on menu bar #202225   7.06 : 1
+ *   dark   accent #7a9feb on menu               5.25 : 1
  * The dark accent is the same hue as the light one, lifted in lightness until the text on the dark
  * background reaches 4.5 : 1 with room to spare. The focus ring needs 3 : 1.
  */
@@ -47,6 +55,13 @@
   --border: oklch(0.92 0.003 250);
   --input: oklch(0.62 0.01 250);
   --ring: #1b4db3;
+
+  /* The material of a macOS menu and the strip above it, in the illustration of the interface. */
+  --menu: #f4f5f6;
+  --menu-foreground: #1c1d1f;
+  --menu-secondary: #5c6168;
+  --menu-separator: #d5d8db;
+  --menu-bar: #e8eaec;
 
   --sidebar: oklch(0.985 0.002 250);
   --sidebar-foreground: oklch(0.27 0.005 250);
@@ -79,6 +94,12 @@
   --border: oklch(0.3 0.005 250);
   --input: oklch(0.56 0.01 250);
   --ring: #7a9feb;
+
+  --menu: #2b2d30;
+  --menu-foreground: #f2f3f4;
+  --menu-secondary: #a8adb3;
+  --menu-separator: #494c50;
+  --menu-bar: #202225;
 
   --sidebar: oklch(0.2 0.005 250);
   --sidebar-foreground: oklch(0.96 0.003 250);
@@ -179,4 +200,63 @@ html {
   html {
     scroll-behavior: auto;
   }
+}
+
+/*
+ * The parts of the interface illustration (MenuIllustration.vue, SettingsIllustration.vue): a menu item
+ * with its checkmark column, a divider, the title of a form section, its card, a row and a push button.
+ * They draw a picture and are no controls.
+ */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0 0.5rem;
+  white-space: nowrap;
+}
+
+.menu-check {
+  display: inline-block;
+  width: 1rem;
+  flex: none;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.menu-divider {
+  height: 1px;
+  margin: 0.375rem 0.75rem;
+  background: var(--menu-separator);
+}
+
+.form-title {
+  margin: 0 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--menu-secondary);
+}
+
+.form-card {
+  border-radius: 0.5rem;
+  border: 1px solid var(--menu-separator);
+  background: var(--menu);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.form-row + .form-row {
+  border-top: 1px solid var(--menu-separator);
+}
+
+.push-button {
+  flex: none;
+  border-radius: 0.375rem;
+  border: 1px solid var(--menu-separator);
+  padding: 0 0.625rem;
+  background: var(--menu-bar);
 }

@@ -5,7 +5,7 @@ import { BookOpenText } from '@lucide/vue'
 import { installMethods } from '../../shared/install'
 
 // The headline, one sentence on what the app does, the ways to install it with the requirements
-// below, two buttons and the screenshot of the menu. The choice of the way is kept for the visit and
+// below, two buttons and the illustration of the menu. The choice of the way is kept for the visit and
 // for the next one.
 const { t } = useI18n()
 const links = useSiteLinks()
@@ -52,7 +52,7 @@ const { method, choose } = useInstallMethod()
     </div>
 
     <div class="mx-auto mt-14 max-w-sm">
-      <MenuScreenshot />
+      <MenuIllustration />
     </div>
   </section>
 </template>
