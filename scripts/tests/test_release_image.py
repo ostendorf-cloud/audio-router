@@ -25,6 +25,15 @@ INDEX = "sha256:" + "c" * 64
 REVISION = "0123456789abcdef0123456789abcdef01234567"
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=UTC)
 REFERENCE = "ghcr.io/ostendorf-cloud/audio-router-landing"
+# Lookups that succeed without exactly one digest.
+UNCLEAR = (
+    "",
+    "WARNING: no digest here\n",
+    f"{INDEX}\n{D1}\n",
+    f"{INDEX}\n{INDEX}\n",
+    INDEX[:-1] + "\n",
+    INDEX + "a\n",
+)
 WORKFLOW_ENV = {"GITHUB_ACTIONS": "true", "GITHUB_WORKFLOW": "landing-release"}
 
 
@@ -172,9 +181,37 @@ class Lookup(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.published(answers)
 
+    def test_only_the_real_not_found_answers_count_as_absent(self) -> None:
+        for output in (
+            f"ERROR: {REFERENCE}:1.2.3: not found",
+            f"ERROR: {REFERENCE}:1.2.3-rc.1: not found",
+            "MANIFEST_UNKNOWN: manifest unknown",
+            "name unknown",
+            "no such manifest",
+        ):
+            with self.subTest(output=output):
+                self.assertIsNone(self.published({"docker": failure(output)}))
+
     def test_other_error_stops(self) -> None:
+        for output in (
+            "connection reset",
+            "docker: command not found",
+            'exec: "docker-credential-x": executable file not found in $PATH',
+            f"ERROR: {REFERENCE}:1.2.404: connection reset by peer",
+            f"ERROR: {REFERENCE}@{INDEX}: not found",
+        ):
+            with self.subTest(output=output), self.assertRaises(subprocess.CalledProcessError):
+                self.published({"docker": failure(output)})
+
+    def test_denied_and_missing_gh_stops(self) -> None:
+        answers = {"docker": failure("denied"), "gh": failure("gh: command not found", 127)}
         with self.assertRaises(subprocess.CalledProcessError):
-            self.published({"docker": failure("connection reset")})
+            self.published(answers)
+
+    def test_a_lookup_without_exactly_one_digest_stops(self) -> None:
+        for output in UNCLEAR:
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                self.published({"docker": output})
 
 
 class Steps(unittest.TestCase):
@@ -218,6 +255,28 @@ class Steps(unittest.TestCase):
         self.platform(run, "linux/arm64")
         self.assertEqual(run.starting("docker", "buildx", "build"), [])
         self.assertEqual((self.dir / "landing-arm64").read_text(), "")
+
+    def test_an_unclear_lookup_stops_before_anything_is_published(self) -> None:
+        self.write_digests()
+        for output in UNCLEAR:
+            for step in (self.platform, self.manifest):
+                run = FakeRunner({"docker buildx imagetools inspect": output})
+                with self.subTest(output=output, step=step.__name__):
+                    with self.assertRaises(ValueError):
+                        step(run)
+                    self.assertEqual(len(run.calls), 1)
+        self.assertEqual((self.dir / "landing-amd64").read_text(), D1)
+
+    def test_an_unclear_lookup_after_the_create_signs_nothing(self) -> None:
+        self.write_digests()
+        for output in UNCLEAR:
+            run = FakeRunner(
+                {"docker buildx imagetools inspect": [failure("manifest unknown"), output]}
+            )
+            with self.subTest(output=output):
+                with self.assertRaises(ValueError):
+                    self.manifest(run)
+                self.assertEqual(run.starting("cosign"), [])
 
     def test_manifest_needs_both_digests(self) -> None:
         run = FakeRunner({"docker buildx imagetools inspect": failure("manifest unknown")})
