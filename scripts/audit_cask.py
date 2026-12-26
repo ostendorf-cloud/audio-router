@@ -91,6 +91,8 @@ def audit(cask: Path, tap: str, name: str) -> int:
             "user.name=ci",
             "-c",
             "user.email=ci@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
             "commit",
             "--quiet",
             "-m",

@@ -83,6 +83,19 @@ class Audit(unittest.TestCase):
     def test_audit_and_style_run_on_the_trusted_scratch_tap_and_everything_is_removed(self):
         self.run_case(0, FULL)
 
+    def test_the_scratch_commit_ignores_the_signing_settings_of_the_host(self):
+        # Every commit that git tries to sign fails here, so this passes only without signing.
+        settings = {
+            "commit.gpgsign": "true",
+            "gpg.format": "openpgp",
+            "gpg.program": "false",
+        }
+        env = {"GIT_CONFIG_COUNT": str(len(settings))}
+        for index, (key, value) in enumerate(settings.items()):
+            env[f"GIT_CONFIG_KEY_{index}"] = key
+            env[f"GIT_CONFIG_VALUE_{index}"] = value
+        self.run_case(0, FULL, env)
+
     def test_a_failing_audit_still_runs_style_and_fails_the_run(self):
         self.run_case(1, FULL, {"FAKE_FAIL": "audit"})
 
