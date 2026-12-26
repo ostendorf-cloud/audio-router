@@ -85,6 +85,8 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
   `check_commits.py` runs it over a range, `check_commit_signatures.py` asks GitHub for the verified state.
   A commit check reads the commits of the range only, never the old history.
 - `license_files.py` is the one file set of `check_license_headers.py` and `check_license_spdx.py`.
+  `check:license-headers` and `check:license-spdx` cover Swift, shell, Python, TypeScript and JavaScript files and
+  the hooks, not YAML, Vue or CSS. The Vue and CSS files of `apps/docs` carry the header in their comment style anyway.
   The header is the copyright line and the SPDX line of `AGENTS.md`. `--fix` writes a missing one.
   The copies in other repositories check the SPDX line only. Here the copyright line is part of the check,
   because `addlicense` enforced it before, and YAML files are not covered.
