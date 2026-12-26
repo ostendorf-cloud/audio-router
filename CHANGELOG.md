@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/audio-router/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+### Features
+
+- **release:** publish the landing image on release (#110)
+- **landing:** add the prerendered landing page (#107)
+
+### Bug Fixes
+
+- do not sign the scratch commit of the cask audit (#117)
+- stop the signature check and image publish on unclear lookups (#114)
+- **landing:** draw the menu and the settings window instead of screenshot files (#112)
+- **ci:** use the client id for the release app token ([#96](https://github.com/ostendorf-cloud/audio-router/pull/96))
+
 ## v0.1.0 (2026-11-26)
 
 ### Features
