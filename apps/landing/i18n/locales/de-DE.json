@@ -29,7 +29,7 @@
   "hero": {
     "eyebrow": "macOS-Menüleisten-App",
     "title": "Eine App. Ein Kanalpaar.",
-    "lead": "audio-router leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar, an jedem beliebigen Ausgabegerät.",
+    "lead": "audio-router leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
     "docs": "Dokumentation",
     "repository": "Repository"
   },
