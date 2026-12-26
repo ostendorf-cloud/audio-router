@@ -17,8 +17,8 @@
   },
   "meta": {
     "title": "audio-router: eine macOS-App, ein Kanalpaar",
-    "description": "Eine macOS-Menüleisten-App, die das Audio einer einzelnen App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts leitet. Open Source, Apache-2.0.",
-    "imageAlt": "Der Name audio-router und die Überschrift der Seite neben dem App-Symbol"
+    "description": "Mit der macOS-Menüleisten-App audio-router leitest du das Audio einer einzelnen App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts. Open Source, Apache-2.0.",
+    "imageAlt": "Das App-Symbol, daneben der Name audio-router und die Überschrift der Seite"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -29,22 +29,22 @@
   "hero": {
     "eyebrow": "macOS-Menüleisten-App",
     "title": "Eine App. Ein Kanalpaar.",
-    "lead": "Leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
+    "lead": "audio-router leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
     "docs": "Dokumentation",
     "repository": "Repository"
   },
   "install": {
-    "label": "Installationsweg",
-    "requirements": "Braucht macOS 14.2 oder neuer und einen Mac mit Apple Silicon. Nur auf macOS 27 getestet. Es gibt keinen Intel-Build.",
+    "label": "Installationsart",
+    "requirements": "Du brauchst macOS 14.2 oder neuer und einen Mac mit Apple Silicon. Getestet ist nur macOS 27, und einen Intel-Build gibt es nicht.",
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "Das Cask installiert das Release-Zip. Nicht verifiziert: eine Installation aus dem Tap. Das erste Cask erreicht den Tap mit dem ersten notarisierten Release. Releases bis 0.1.0 sind ad hoc signiert und lösen eine Warnung aus."
+      "note": "Das Cask installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert. Das erste Cask kommt mit dem ersten notarisierten Release in den Tap. Releases bis 0.1.0 sind ad hoc signiert, deshalb warnt macOS vor ihnen."
     },
     "download": {
       "tab": "Download",
-      "title": "Download und Prüfung",
-      "note": "Lade das arm64-Zip und die Datei .sha256 aus dem GitHub-Release in einen Ordner. Führe den Befehl mit der Version deines Downloads aus. Entpacke dann die Datei und ziehe audio-router.app nach /Applications. Nicht verifiziert."
+      "title": "Herunterladen und prüfen",
+      "note": "Lade das arm64-Zip und die zugehörige .sha256-Datei aus dem GitHub-Release in denselben Ordner und führe den Befehl mit deiner Version aus. Danach entpackst du das Zip und ziehst audio-router.app nach /Applications. Diese Schritte sind nicht verifiziert."
     }
   },
   "copy": {
@@ -53,38 +53,38 @@
   },
   "illustration": {
     "menu": {
-      "alt": "Illustration des audio-router-Menüs, kein Screenshot: Routing ist an, dazu drei laufende Routen, Spotify, Chrome und Discord, jede mit ihrem Live-Pegel"
+      "alt": "Illustration des audio-router-Menüs, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
     },
     "settings": {
-      "alt": "Illustration des audio-router-Einstellungsfensters, kein Screenshot: drei Routen zu einem Audio-Interface auf den Kanälen 3,4, 5,6 und 7,8, ihre Pegel, Start bei der Anmeldung und die Version"
+      "alt": "Illustration des audio-router-Einstellungsfensters, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
     }
   },
   "features": {
-    "eyebrow": "Was es tut",
+    "eyebrow": "Funktionen",
     "title": "Eine Route pro App",
     "pair": {
       "title": "Eine App, ein Kanalpaar",
-      "text": "Eine Route leitet eine App auf ein Stereo-Kanalpaar eines Ausgabegeräts, zum Beispiel die Kanäle 3 und 4 eines Mischpults."
+      "text": "Jede Route leitet eine App auf ein Stereo-Kanalpaar eines Ausgabegeräts, zum Beispiel auf die Kanäle 3 und 4 eines Mischpults."
     },
     "silent": {
-      "title": "Still auf dem normalen Ausgang",
-      "text": "Solange eine Route läuft, ist die App auf ihrem normalen Ausgang still."
+      "title": "Stumm auf dem normalen Ausgang",
+      "text": "Solange eine Route läuft, ist die App auf ihrem normalen Ausgang stumm."
     },
     "stored": {
-      "title": "Routen kommen zurück",
-      "text": "Routen werden gespeichert und starten nach einem Neustart der App oder der Rückkehr eines Geräts wieder. Der Neustart nach einer Anmeldung ist nicht verifiziert."
+      "title": "Gespeicherte Routen",
+      "text": "Deine Routen bleiben gespeichert und starten wieder, wenn du die App neu startest oder ein Gerät zurückkommt. Ob sie auch nach einer Anmeldung wieder starten, ist nicht verifiziert."
     },
     "state": {
-      "title": "Ein Zustand in der Menüleiste",
-      "text": "Das Symbol in der Menüleiste zeigt einen Zustand für die ganze App: aus, läuft, Warnung oder Fehler."
+      "title": "Zustand in der Menüleiste",
+      "text": "Am Symbol in der Menüleiste siehst du den Zustand der ganzen App: aus, läuft, Warnung oder Fehler."
     },
     "levels": {
       "title": "Live-Pegel",
-      "text": "Bei geöffnetem Menü zeigt jede Route ihren Zustand und ihre Live-Pegel."
+      "text": "Solange das Menü offen ist, siehst du zu jeder Route ihren Zustand und ihre Live-Pegel."
     },
     "dock": {
       "title": "Kein Dock-Symbol",
-      "text": "audio-router ist eine Menüleisten-App. Sie hat kein Dock-Symbol."
+      "text": "audio-router ist eine reine Menüleisten-App und erscheint nicht im Dock."
     }
   },
   "how": {
@@ -92,42 +92,42 @@
     "title": "Von der Installation zur laufenden Route",
     "step1": {
       "title": "App installieren",
-      "text": "Nimm Homebrew oder den Download oben."
+      "text": "Nutze Homebrew oder den Download weiter oben."
     },
     "step2": {
       "title": "Route anlegen",
-      "text": "Öffne die Einstellungen im Menü und wähle unter Routen die Aktion Route hinzufügen. Wähle die App, das Zielgerät mit einem Kanalpaar und das Quellpaar der App und speichere."
+      "text": "Wähle im Menü „Settings…“ und dann unter „Routes“ den Button „Add route…“. Lege die App, das Zielgerät mit einem Kanalpaar und das Quellpaar der App fest und speichere."
     },
     "step3": {
       "title": "Audioaufnahme erlauben",
       "text": "Bei der ersten Route fragt macOS, ob du die Audioaufnahme erlaubst."
     },
     "step4": {
-      "title": "Standardausgabe setzen",
-      "text": "Setze das Zielgerät als Standardausgabe des Systems."
+      "title": "Standardausgabe einstellen",
+      "text": "Stelle das Zielgerät als Standardausgabe des Systems ein."
     },
     "step5": {
       "title": "Route einschalten",
-      "text": "Schalte die Route im Menü ein. Speichern ändert diesen Zustand nicht."
+      "text": "Schalte die Route im Menü ein. Beim Speichern bleibt sie ein- oder ausgeschaltet, so wie sie war."
     },
     "limits": {
       "title": "Grenzen",
       "default": "Das Zielgerät muss die Standardausgabe des Systems sein.",
-      "devices": "Kein Routing über Geräte hinweg und keine Geräteeingänge als Quelle.",
-      "gain": "Kein Gain pro Route.",
-      "latency": "Zusätzliche Latenz und Drift sind noch nicht gemessen."
+      "devices": "Routing zwischen Geräten gibt es nicht, und Geräteeingänge kannst du nicht als Quelle wählen.",
+      "gain": "Den Gain kannst du nicht pro Route einstellen.",
+      "latency": "Die zusätzliche Latenz und die Drift sind noch nicht gemessen."
     }
   },
   "license": {
     "eyebrow": "Open Source",
     "title": "Apache-2.0",
-    "text": "Nutze, ändere und teile den Quellcode. Die App läuft nur auf deinem Mac und hat keinen Netzwerkcode. Sie nimmt Audio nur von der App auf, die du routest, über einen Core-Audio-Process-Tap, nachdem macOS dich nach der Erlaubnis für die Audioaufnahme gefragt hat.",
+    "text": "Du darfst den Quellcode nutzen, ändern und weitergeben. Die App läuft nur auf deinem Mac und hat keinen Netzwerkcode. Audio nimmt sie nur von der App auf, die du auf ein Kanalpaar leitest, und zwar über einen Core-Audio-Process-Tap. Vorher fragt macOS dich, ob du die Audioaufnahme erlaubst.",
     "sourceLink": "Quellcode ansehen",
     "licenseLink": "Lizenz lesen"
   },
   "cta": {
-    "title": "Route deine erste App",
-    "text": "Installiere mit Homebrew und folge dann den Schritten oben.",
+    "title": "Die erste Route anlegen",
+    "text": "Installiere audio-router mit Homebrew und folge dann den Schritten oben.",
     "repository": "Quellcode ansehen"
   },
   "footer": {
@@ -143,7 +143,7 @@
   },
   "error": {
     "title": "Diese Seite gibt es nicht",
-    "text": "Die Adresse ist falsch oder die Seite ist umgezogen.",
+    "text": "Die Adresse ist falsch, oder die Seite ist umgezogen.",
     "home": "Zur Startseite"
   }
 }

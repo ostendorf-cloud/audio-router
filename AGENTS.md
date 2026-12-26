@@ -69,14 +69,7 @@ The other `check:landing-*` tasks and the `check:docs-*` tasks need Node and pnp
   second `stop` returns only after the first teardown finished.
 - The whole package builds with the Command Line Tools alone, without Xcode (issue 58).
   No source file may use a macro whose compiler plugin ships with Xcode only.
-  With the macOS 27 SDK these are `@State`, `@Entry`, `@Animatable`, `@AnimatableIgnored` (plugin
-  `SwiftUIMacros`), `@Previewable` and `#Preview` (plugin `PreviewsMacros`), and `#Predicate`, `#Expression` and
-  `#bundle` (plugin `FoundationMacros`). The Foundation types `Predicate` and `Expression` without `#` are fine.
-  `@Observable` and `@ObservationIgnored` come from the `ObservationMacros` plugin of the Command Line Tools and are
-  fine. `@Bindable` is a property wrapper, not a macro.
-  View state goes into an `@Observable` model in `AudioRouterAppCore` with a test, for example
-  `EditorViewModel.pendingDelete`. A model the view owns comes from a `@MainActor` context like
-  `EditorContext` or `LoginItemContext`.
+  The list and what to use for view state: `Sources/AudioRouterApp/AGENTS.md`.
   `task check:swiftui-macros` enforces it, see `scripts/AGENTS.md`. CI builds with Xcode, so only that lint catches it.
 - API names come from the SDK headers, not from memory. Check `AudioHardware.h`, `AudioHardwareTapping.h` and
   `CATapDescription.h` in `$(xcrun --show-sdk-path)/System/Library/Frameworks/CoreAudio.framework/Headers`.
@@ -94,25 +87,32 @@ The other `check:landing-*` tasks and the `check:docs-*` tasks need Node and pnp
   ```
 
   `Package.swift` keeps the `// swift-tools-version:` line first and the header right after it.
-  A shebang stays first. `check:license-headers` and `check:license-spdx` cover Swift, shell, Python, TypeScript and
-  JavaScript files and the hooks (`scripts/license_files.py`), not YAML, Vue or CSS. The Vue and CSS files of
-  `apps/docs` carry the header in their comment style anyway.
+  A shebang stays first. Which files the header checks cover: `scripts/AGENTS.md`.
 - A line with `spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from that check. Use it for
   an identifier or a user-visible string, never to hide prose. Text is American English.
 
+## German terms
+
+- audio: das Audio, never "der Ton". For the listener: "du hörst nichts".
+- default output: die Standardausgabe. Normal output of an app: der normale Ausgang.
+- to route: "auf ein Kanalpaar leiten", never "routen". The noun is die Route.
+- destination device, source pair: das Zielgerät, das Quellpaar.
+- level, live level: der Pegel, der Live-Pegel. Gain: der Gain, never "Pegel". Unity: der Unity-Gain.
+- silent: "stumm" for an app, "die Stille" for a signal without audio.
+- audio capture permission: die Berechtigung für die Audioaufnahme. Its dialog: die Berechtigungsabfrage.
+- helper process, aggregate device, teardown: der Hilfsprozess, das Aggregatgerät, der Abbau.
+- cask, login item: das Cask, das Anmeldeobjekt.
+- tool, button, toggle: das Tool, der Button, der Schalter, never "Werkzeug" or "Schaltfläche".
+- not verified: "nicht verifiziert", a test reads it. Not measured: "nicht gemessen".
+- The app is English only: quote its names as it shows them, „Add route…“.
+
 ## Deviations
 
-- The Swift toolchain is not pinned in `mise.toml`.
-  The mise registry has `swift` as a core tool, but a macOS 27 SDK needs the Apple toolchain from Xcode or the
-  Command Line Tools, and the pinned version could not be checked offline.
-  CI uses the toolchain of the macOS runner image.
+- The Swift toolchain is not pinned in `mise.toml`. Reason and runner image: `.github/workflows/AGENTS.md`.
 - `swift format` is part of the toolchain and is the only formatter and linter.
   There is no SwiftLint, so no rule set beyond the defaults of `swift format lint`.
   `.swift-format` sets four space indentation and a line length of 120.
-- Swift jobs in `check.yaml` run on `macos-latest`, because Core Audio only exists on macOS.
-  `swift-tools-version: 6.0` needs Swift 6.0 or later, which means Xcode 16 or later, so the runner image must
-  provide that. Not verified: the Xcode version of `macos-latest` was not checked.
-  Source files avoid syntax from Swift 6.1 and later, such as trailing commas in argument lists.
+- Source files avoid syntax from Swift 6.1 and later, such as trailing commas in argument lists.
 - The Python tests are in `scripts/tests/`, not `tests/`. On the case-insensitive macOS file system `tests/` is the
   same directory as the `Tests/` of SwiftPM.
 - Workflow and release deviations, such as the copied pins and the ad hoc signing of local builds:

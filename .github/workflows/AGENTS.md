@@ -84,3 +84,13 @@
   publishes the release at once and `app-release.yaml` depends on `release: published`.
 - The owner links the package to the repository and makes it public after the first push.
 - Not verified until the first release ran it.
+
+## Swift toolchain
+
+- The Swift toolchain is not pinned in `mise.toml`.
+  The mise registry has `swift` as a core tool, but a macOS 27 SDK needs the Apple toolchain from Xcode or the
+  Command Line Tools, and the pinned version could not be checked offline.
+  CI uses the toolchain of the macOS runner image.
+- Swift jobs in `check.yaml` run on `macos-latest`, because Core Audio only exists on macOS.
+  `swift-tools-version: 6.0` needs Swift 6.0 or later, which means Xcode 16 or later, so the runner image must
+  provide that. Not verified: the Xcode version of `macos-latest` was not checked.
