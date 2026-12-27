@@ -44,6 +44,6 @@ jobs:
           fetch-depth: 0
 
       - name: Tag and release every merged release pull request
-        uses: ostendorf-cloud/release-me/action@31ce7e6832baa796d74fba552dac7b66f48915ad  # v0.5.3
+        uses: ostendorf-cloud/release-me/action@57ee03933d0564f6c094448ccff32ef97ff69f5d  # v0.7.0
         with:
           token: ${{ steps.app-token.outputs.token }}

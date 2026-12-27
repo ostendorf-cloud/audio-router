@@ -3,16 +3,16 @@
 - `codeql.yaml` scans the workflow files only (language `actions`).
   It runs on Linux without a build, so Swift code is not scanned yet.
 - The workflows were copied from `ostendorf-cloud/burnlink/.github/workflows`. The pins now are
-  `actions/checkout` v7.0.1, `jdx/mise-action` v5.5.0, `actions/upload-artifact` v7.0.2,
-  `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.5.3.
+  `actions/checkout` v7.0.1, `jdx/mise-action` v5.6.2, `actions/upload-artifact` v7.0.2,
+  `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.7.0.
   `landing-release.yaml` adds `docker/setup-buildx-action` v4.4.1, `docker/login-action` v4.8.0,
   `actions/download-artifact` v8.0.2 (copied from `ostendorf-cloud/skills`) and uses `actions/upload-artifact` again.
   `codeql.yaml`, `scorecard.yaml` and `dependency-review` come from `ostendorf-cloud/windkraft` and keep its pins of
   `github/codeql-action`, `ossf/scorecard-action` and `actions/dependency-review-action`. Renovate moves all pins.
 - No workflow calls a reusable workflow of `ostendorf-cloud/workflows`: that repository is empty. The jobs
   `renovate-config`, `license` and the `signoff` job of `dco.yaml` are local jobs with the names of the old checks.
-- `release-me.yaml` (repository root) has no `files` list, because a Swift package has no version file.
-  The version lives in the git tag and `CHANGELOG.md`.
+- `release-me.yaml` (repository root) lists in `files` the chart and `apps/landing/package.json`, which a release
+  raises. The Swift app takes its version from the git tag. `signoff` signs off the release commit.
 - `release.yaml` builds and publishes no binary.
 - `renovate.json` holds the whole Renovate config. `renovate-config` validates it with a pinned `renovate`.
   There is no `renovate.yaml`, the Renovate app runs it.
