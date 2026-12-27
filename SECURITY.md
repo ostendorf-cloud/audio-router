@@ -15,6 +15,7 @@ code is in the app. These areas are in scope:
 - Teardown: any exit path that leaves a tap or an aggregate device behind, or leaves an app muted.
 - Input handling of bundle identifiers, device identifiers and the stored routes of the app.
 - The release path: the signature, the notarization and the cask that installs the app.
+- The landing page and the documentation site, their container images and the Helm chart `charts/audio-router`.
 
 ## Reporting a vulnerability
 
