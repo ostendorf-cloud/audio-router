@@ -1,18 +1,21 @@
 # Copyright 2026 Simon Ostendorf
 # SPDX-License-Identifier: Apache-2.0
-"""Builds the landing image and runs it as hardened as a user can.
+"""Builds the docs and the landing image and runs them as hardened as a user can.
 
-The check fails when the image has a shell, runs as root, lacks a label, does not start
+The check fails when an image has a shell, runs as root, lacks a label, does not start
 with a read-only file system, all capabilities dropped and no network, does not answer
 its health check, or does not stop with exit code 0 on SIGTERM. A second run publishes
 the port on the loopback address and reads real answers: the start page, the values that the
-environment of the container sets, the security headers and `/healthz`.
+environment of the container sets, the security headers and `/healthz`. The landing image gets an
+operator, and its imprint page has to name it.
 
-The image starts from the base image that its Containerfile pins. The check builds from the
+Each image starts from the base image that its Containerfile pins. The check builds from the
 root of the repository.
 
 Usage:
-    python scripts/image_check.py [--engine podman]
+    python scripts/image_check.py [--engine podman] [docs] [landing]
+
+Without a name it checks both images.
 """
 
 from __future__ import annotations
@@ -29,13 +32,25 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_IMAGES = ("landing",)
+SITE_IMAGES = ("docs", "landing")
 # The page that the published run of each image is asked for, and the path the site lives below.
-PAGES = {"landing": "/en-US"}
-PREFIXES = {"landing": ""}
+PAGES = {"docs": "/getting-started/what-is-audio-router", "landing": "/en-US"}
+PREFIXES = {"docs": "", "landing": ""}
+OPERATOR = "Example Operator"
 EXAMPLE_ENV: Mapping[str, Mapping[str, str]] = {
+    "docs": {
+        "STATIC_SERVER_PUBLIC_URL": "https://docs.example.com",
+        "STATIC_SERVER_VAR_IMPRINT_URL": "https://example.com/imprint",
+        "STATIC_SERVER_VAR_PRIVACY_URL": "https://example.com/privacy",
+    },
     "landing": {
         "STATIC_SERVER_PUBLIC_URL": "https://example.com",
+        "STATIC_SERVER_VAR_DOCS_URL": "https://docs.example.com",
+        "STATIC_SERVER_VAR_OPERATOR_NAME": OPERATOR,
+        "STATIC_SERVER_VAR_OPERATOR_STREET": "Example Street 1",
+        "STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE": "12345",
+        "STATIC_SERVER_VAR_OPERATOR_CITY": "Example City",
+        "STATIC_SERVER_VAR_OPERATOR_EMAIL": "legal@example.com",
         "STATIC_SERVER_VAR_IMPRINT_URL": "https://example.com/imprint",
         "STATIC_SERVER_VAR_PRIVACY_URL": "https://example.com/privacy",
     },
@@ -51,7 +66,7 @@ HEALTH_WAIT_SECONDS = 20
 
 
 def build_site_command(engine: str, name: str, image: str) -> list[str]:
-    """The build of the landing image, from the root of the repository."""
+    """The build of the image of a site, from the root of the repository."""
     return [engine, "build", "--file", f"build/{name}/Containerfile", "--tag", image, "."]
 
 
@@ -207,6 +222,16 @@ def asset_findings(name: str, body: str, prefix: str, base: str) -> list[str]:
     return findings
 
 
+def landing_findings(start: str, imprint: str) -> list[str]:
+    """The link to the documentation is on the start page, and the imprint names the operator."""
+    findings = []
+    if EXAMPLE_ENV["landing"]["STATIC_SERVER_VAR_DOCS_URL"] not in start:
+        findings.append("landing: the link to the documentation is not in the page")
+    if OPERATOR not in imprint or "__ss_" in imprint:
+        findings.append("landing: the imprint does not show the operator")
+    return findings
+
+
 def check_published(engine: str, name: str, container: str) -> list[str]:
     """Reads real answers from an image that publishes its port."""
     base = f"http://{published_address(engine, container)}"
@@ -224,6 +249,8 @@ def check_published(engine: str, name: str, container: str) -> list[str]:
     for variable in ("STATIC_SERVER_VAR_IMPRINT_URL", "STATIC_SERVER_VAR_PRIVACY_URL"):
         if EXAMPLE_ENV[name][variable] not in body:
             findings.append(f"{name}: the value of {variable} is not in the page")
+    if name == "landing":
+        findings += landing_findings(body, fetch(base + "/en-US/imprint")[2])
     findings += asset_findings(name, body, PREFIXES[name], base)
     if fetch(prefix + "/healthz")[0] != 200:
         findings.append(f"{name}: /healthz does not answer 200")
@@ -268,9 +295,10 @@ def check_image(engine: str, name: str, image: str) -> list[str]:
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", default="podman")
+    parser.add_argument("names", nargs="*", choices=SITE_IMAGES, help="default: both")
     args = parser.parse_args(argv)
     findings: list[str] = []
-    for name in SITE_IMAGES:
+    for name in args.names or SITE_IMAGES:
         image = f"localhost/audio-router-{name}:check"
         run(build_site_command(args.engine, name, image))
         findings += check_image(args.engine, name, image)

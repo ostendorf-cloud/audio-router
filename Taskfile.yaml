@@ -244,6 +244,19 @@ tasks:
         --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}}
         --tag localhost/audio-router-landing:dev .
 
+  image:docs:
+    desc: Build the docs image as localhost/audio-router-docs:dev
+    vars:
+      ENGINE: '{{.ENGINE | default "podman"}}'
+      VERSION: '{{.VERSION | default "dev"}}'
+      REVISION:
+        sh: git rev-parse --short=12 HEAD 2>/dev/null || echo unknown
+    cmds:
+      - >-
+        {{.ENGINE}} build --file build/docs/Containerfile
+        --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}}
+        --tag localhost/audio-router-docs:dev .
+
   release:landing-verify:
     desc: Check that the release tag is a release tag on main (workflow landing-release only)
     cmds:
@@ -285,13 +298,20 @@ tasks:
     cmds:
       - pnpm --filter @audio-router/landing exec node scripts/check-i18n.ts
 
-  # CI only: not part of "check", because it needs a container engine.
+  # CI only: not part of "check", because they need a container engine.
   check:landing-image:
     desc: Builds the landing image, runs it read-only and checks that it answers. CI only, needs a container engine
     vars:
       ENGINE: '{{.ENGINE | default "podman"}}'
     cmds:
-      - python scripts/image_check.py --engine {{.ENGINE}}
+      - python scripts/image_check.py --engine {{.ENGINE}} landing
+
+  check:docs-image:
+    desc: Builds the docs image, runs it read-only and checks that it answers. CI only, needs a container engine
+    vars:
+      ENGINE: '{{.ENGINE | default "podman"}}'
+    cmds:
+      - python scripts/image_check.py --engine {{.ENGINE}} docs
 
   check:landing-lint:
     desc: ESLint of the landing page
@@ -311,7 +331,7 @@ tasks:
     cmds:
       - pnpm --filter @audio-router/landing exec vue-tsc --noEmit
 
-  # The docs site (apps/docs). It builds only, there is no image. The checks are named check:docs-*.
+  # The docs site (apps/docs), built into the image build/docs. The checks are named check:docs-*.
   prepare:docs:
     desc: Generate the types and the ESLint config of the documentation site
     run: once
@@ -320,11 +340,11 @@ tasks:
       - pnpm --filter @audio-router/docs exec nuxt prepare
 
   build:docs:
-    desc: Build the documentation as static files in apps/docs/.output/public
+    desc: Build the documentation as static files in apps/docs/.output/public, with the placeholders of its image
     run: once
     deps: [install:web]
     cmds:
-      - pnpm --filter @audio-router/docs exec nuxt generate
+      - python scripts/site_build.py build docs
 
   dev:docs:
     desc: Start the documentation site with reload on 127.0.0.1
@@ -338,7 +358,7 @@ tasks:
     desc: The documentation builds as a static site
     deps: [build:docs]
     cmds:
-      - test -f apps/docs/.output/public/index.html
+      - python scripts/site_build.py verify docs
 
   check:docs-i18n:
     desc: Both languages of the docs have the same pages, the front matter is complete and a translation keeps the structure
