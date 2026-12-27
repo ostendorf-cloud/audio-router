@@ -25,6 +25,15 @@ class Layouts(unittest.TestCase):
             self.assertEqual({e.component for e in expectations}, {"landing", "docs"})
 
 
+class Workflow(unittest.TestCase):
+    def test_the_ci_job_runs_the_cluster_on_docker(self) -> None:
+        # The default engine is podman, rootless on the runner: k3s stops right after its start.
+        text = (ROOT / ".github" / "workflows" / "check.yaml").read_text(encoding="utf-8")
+        job = re.search(r"^  chart-install:\n((?:    .*\n|\n)+)", text, re.MULTILINE)
+        assert job is not None
+        self.assertIn("      ENGINE: docker\n", job.group(1))
+
+
 class NegativeCase(unittest.TestCase):
     def test_the_patch_points_the_service_at_a_port_without_a_listener(self) -> None:
         command = chart_install.break_service_command(KUBECONFIG, "landing")

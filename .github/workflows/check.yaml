@@ -515,6 +515,9 @@ jobs:
   chart-install:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # k3s is a privileged container. The podman of the runner is rootless and cannot keep it running.
+      ENGINE: docker
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
