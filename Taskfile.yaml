@@ -257,27 +257,37 @@ tasks:
         --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}}
         --tag localhost/audio-router-docs:dev .
 
-  release:landing-verify:
-    desc: Check that the release tag is a release tag on main (workflow landing-release only)
+  release:sites-verify:
+    desc: Check that the release tag is on main and matches the chart (workflow sites-release only)
     cmds:
-      - python scripts/release_image.py verify
+      - python scripts/release_sites.py verify
 
-  release:landing-image:
-    desc: Build the landing image for both platforms locally and push nothing (needs QEMU)
-    cmds:
-      - python scripts/release_image.py image
-
-  release:landing-image-platform:
-    desc: Build one platform of the landing image and push it by digest (workflow landing-release only)
+  release:sites-image:
+    desc: Build the image of a site (NAME=landing|docs) for both platforms locally and push nothing (needs QEMU)
     vars:
+      NAME: '{{.NAME | default "landing"}}'
+    cmds:
+      - python scripts/release_sites.py image {{.NAME}}
+
+  release:sites-image-platform:
+    desc: Build one platform of a site image and push it by digest (workflow sites-release only)
+    vars:
+      NAME: '{{.NAME | default "landing"}}'
       PLATFORM: '{{.PLATFORM | default "linux/amd64"}}'
     cmds:
-      - python scripts/release_image.py image-platform {{.PLATFORM}}
+      - python scripts/release_sites.py image-platform {{.NAME}} {{.PLATFORM}}
 
-  release:landing-image-manifest:
-    desc: Create the landing image index, tag it with the version and sign it (workflow landing-release only)
+  release:sites-image-manifest:
+    desc: Create the index of a site image, tag it with the version and sign it (workflow sites-release only)
+    vars:
+      NAME: '{{.NAME | default "landing"}}'
     cmds:
-      - python scripts/release_image.py image-manifest
+      - python scripts/release_sites.py image-manifest {{.NAME}}
+
+  release:sites-chart:
+    desc: Package the chart. PUBLISH=true pushes and signs it (workflow sites-release only)
+    cmds:
+      - python scripts/release_sites.py {{if eq .PUBLISH "true"}}--publish{{end}} chart
 
   check:landing-build:
     desc: The landing page builds as a static site with the placeholders of its image and holds the files a host needs

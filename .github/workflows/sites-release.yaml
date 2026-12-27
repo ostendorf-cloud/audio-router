@@ -1,22 +1,25 @@
-name: landing-release
+name: sites-release
 
-# Publishes the landing image (build/landing/Containerfile) on a published GitHub release:
-# ghcr.io/ostendorf-cloud/audio-router-landing:<version> for linux/amd64 and linux/arm64, one index
-# with SBOM and provenance, signed keylessly with cosign. It follows the skills container-images and
-# multi-arch-images and the release workflow of ostendorf-cloud/skills.
+# Publishes the two sites on a published GitHub release:
+# ghcr.io/ostendorf-cloud/audio-router-landing:<version> and audio-router-docs:<version> for
+# linux/amd64 and linux/arm64, each one index with SBOM and provenance, and after both the chart
+# oci://ghcr.io/ostendorf-cloud/charts/audio-router. All are signed keylessly with cosign. It follows
+# the skills container-images, multi-arch-images and helm-chart and the release workflow of
+# ostendorf-cloud/static-server.
 #
 # It is separate from app-release.yaml on purpose: a failed image cannot block the signing,
 # the notarization or the cask. Unlike the reference there is no draft-then-publish flow, because
 # release-me publishes the release right away and app-release.yaml depends on `release: published`.
 #
 # A manual run (workflow_dispatch) on main with `tag` repeats a failed or partial publish of an
-# existing tag. It builds nothing that is already in the registry and signs nothing twice.
-# The steps are in scripts/release_image.py, called through the tasks release:landing-*.
+# existing tag. It builds and pushes nothing that is already in the registry and signs nothing twice.
+# The tag must be the version and the appVersion of the chart, so a tag from before the chart is refused.
+# The steps are in scripts/release_sites.py, called through the tasks release:sites-*.
 #
-# Owner steps outside the repository, after the first push of the image:
-# - Link the package audio-router-landing to this repository and make it public in the GitHub
-#   package settings.
-# - If a package of that name already exists without access for this repository, grant the
+# Owner steps outside the repository, after the first push:
+# - Link the packages audio-router-landing, audio-router-docs and charts/audio-router to this
+#   repository and make them public in the GitHub package settings.
+# - If a package of one of those names already exists without access for this repository, grant the
 #   Actions of this repository write access to it first, or the push is denied.
 #
 # Not verified until the first release ran it.
@@ -34,7 +37,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: landing-release-${{ github.event.release.tag_name || inputs.tag }}
+  group: sites-release-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: false
 
 env:
@@ -65,9 +68,10 @@ jobs:
           install_args: python task
 
       - name: Check the tag
-        run: task release:landing-verify
+        run: task release:sites-verify
 
   image-platform:
+    name: ${{ matrix.name }} (${{ matrix.arch }})
     needs: preflight
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -77,6 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        name: [landing, docs]
         arch: [amd64, arm64]
         include:
           - arch: amd64
@@ -96,12 +101,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: run-commit
-          sparse-checkout: build/landing/Containerfile
+          sparse-checkout: |
+            build/landing/Containerfile
+            build/docs/Containerfile
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Take the Containerfile from the run commit
-        run: cp run-commit/build/landing/Containerfile build/landing/Containerfile && rm -rf run-commit
+      - name: Take the Containerfiles from the run commit
+        run: |
+          cp run-commit/build/landing/Containerfile build/landing/Containerfile
+          cp run-commit/build/docs/Containerfile build/docs/Containerfile
+          rm -rf run-commit
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
         with:
@@ -118,19 +128,24 @@ jobs:
       - name: Build and push ${{ matrix.platform }} by digest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: task release:landing-image-platform PLATFORM=${{ matrix.platform }}
+        run: task release:sites-image-platform NAME=${{ matrix.name }} PLATFORM=${{ matrix.platform }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: digest-landing-${{ matrix.arch }}
-          path: dist/digests/landing-${{ matrix.arch }}
+          name: digest-${{ matrix.name }}-${{ matrix.arch }}
+          path: dist/digests/${{ matrix.name }}-${{ matrix.arch }}
           if-no-files-found: error
           retention-days: 1
 
   image-manifest:
+    name: ${{ matrix.name }}
     needs: image-platform
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [landing, docs]
     permissions:
       contents: read
       packages: write
@@ -155,7 +170,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          pattern: digest-landing-*
+          pattern: digest-${{ matrix.name }}-*
           merge-multiple: true
           path: dist/digests
 
@@ -163,4 +178,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: task release:landing-image-manifest
+        run: task release:sites-image-manifest NAME=${{ matrix.name }}
+
+  # The chart comes after the images it points at.
+  chart:
+    needs: image-manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        with:
+          install_args: python task helm cosign
+
+      # Helm and cosign read the login this step writes.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push the chart and sign it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: task release:sites-chart PUBLISH=true
