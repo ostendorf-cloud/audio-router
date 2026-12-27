@@ -5,8 +5,8 @@ name: audio-router
 description: The landing page and the documentation of audio-router, as two sites. It does not deploy the macOS app.
 type: application
 # The release sets version and appVersion to the release version.
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.2.0
+appVersion: "0.2.0"
 kubeVersion: ">=1.30.0-0"
 home: https://github.com/ostendorf-cloud/audio-router
 sources:
