@@ -3,8 +3,14 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const port = Number(process.env.LANDING_E2E_PORT ?? 4281)
+
+// release-me raises the version with each release, so the expected text is read from the same file as the page.
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+  version: string
+}
 
 const locales = [
   {
@@ -17,7 +23,7 @@ const locales = [
     imprint: /Imprint/,
     privacy: /Privacy/,
     download: 'Download',
-    version: 'Current version: 0.1.0',
+    versionText: `Current version: ${version}`,
   },
   {
     code: 'de-DE',
@@ -29,7 +35,7 @@ const locales = [
     imprint: /Impressum/,
     privacy: /Datenschutz/,
     download: 'Download',
-    version: 'Aktuelle Version: 0.1.0',
+    versionText: `Aktuelle Version: ${version}`,
   },
 ]
 
@@ -51,7 +57,7 @@ for (const locale of locales) {
           page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first(),
         ).toBeVisible()
         await expect(page.locator('html')).toHaveClass(mode === 'dark' ? /dark/ : /^(?!.*dark)/)
-        await expect(page.getByText(locale.version)).toBeVisible()
+        await expect(page.getByText(locale.versionText)).toBeVisible()
         const result = await new AxeBuilder({ page }).analyze()
         expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
       })

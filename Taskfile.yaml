@@ -455,7 +455,8 @@ tasks:
 
   # Every check, in parallel. The Swift tasks share .build: SwiftPM serializes them with its own
   # lock, so check:swift-build and check:swift-test can run side by side. check:cask-audit,
-  # check:bundle, check:landing-e2e and check:landing-image are CI only and not listed here.
+  # check:bundle, check:landing-e2e, check:landing-image, check:docs-image and check:chart-install are
+  # CI only and not listed here.
   check:
     desc: Every check, in parallel
     deps:

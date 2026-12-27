@@ -89,8 +89,8 @@ task check   # every check, in parallel
 `check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:landing-image`, `check:docs-image` and
 `check:chart-install`, which need Xcode, Homebrew, a browser or a container engine and run in CI only.
 The commit checks read the commits of `origin/main..HEAD`, so fetch `origin/main` first. Text is American English.
-A line with
-`spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from the spelling or wording check.
+A line with `spelling-ok: <reason>` or
+`wording-ok: <reason>` in a comment is exempt from the spelling or wording check.
 
 Tests use no audio hardware and no permission. New device or process code goes behind a protocol
 and gets a fake. Changes to the Core Audio implementation need a run on a real Mac, see
