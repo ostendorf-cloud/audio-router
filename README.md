@@ -14,6 +14,8 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/audio-router/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/audio-router/actions/workflows/check.yaml)
 [![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/audio-router?label=scorecard&style=flat-square&labelColor=24292f&color=1b4db3)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/audio-router)
 
+[🌐 audio-router.de](https://audio-router.de) · [docs.audio-router.de](https://docs.audio-router.de)
+
 **[📚 Documentation](https://github.com/ostendorf-cloud/audio-router/tree/main/docs)** · [Releases](https://github.com/ostendorf-cloud/audio-router/releases)
 
 </div>
@@ -33,18 +35,22 @@ Where audio-router stops: it has no cross device routing, no device input as a s
 
 ## 📦 Install
 
-- You need an Apple silicon Mac with macOS 14.2 or later. The app is tested on macOS 27 only.
+- audio-router runs on macOS only. You need an Apple silicon Mac with macOS 14.2 or later. The app is tested on
+  macOS 27 only.
 - With Homebrew:
 
   ```sh
   brew install --cask ostendorf-cloud/tap/audio-router
   ```
 
-  Not verified: an install from the tap. The first cask reaches the tap with the first release after this change.
+  The tap holds the cask of version 0.1.0. Not verified: an install from the tap.
 
 - Without Homebrew, download `audio-router-<version>-arm64.zip` from the
   [GitHub release](https://github.com/ostendorf-cloud/audio-router/releases), unzip it and drag `audio-router.app` to
   `/Applications`.
+
+- Version 0.1.0 is ad hoc signed and not notarized, so macOS warns. Later releases are notarized, not verified until
+  the first notarized release ran.
 
 ## 🚀 Quick start
 
@@ -79,4 +85,4 @@ Report a vulnerability as described in [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 
-Apache-2.0, see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE). The legal texts of the websites are not part of the license, see [NOTICE](NOTICE).

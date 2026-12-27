@@ -10,6 +10,9 @@
     "apps/docs/.output/**",
     "apps/docs/dist/**",
     "**/CHANGELOG.md",
+    // Downloads of task, and the README that helm-docs writes: check:chart-docs compares it.
+    ".task/**",
+    "charts/*/README.md",
     "**/CLAUDE.md"
   ],
   "config": {

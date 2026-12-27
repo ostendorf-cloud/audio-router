@@ -24,9 +24,9 @@ const links = useSiteLinks()
         >{{ homebrewCommand }}</pre>
       </WindowFrame>
     </div>
-    <div v-if="links.repository" :data-ss-any="links.repository" class="mt-8 flex justify-center">
+    <div v-for="href in links.repository" :key="href" :data-ss-any="href" class="mt-8 flex justify-center">
       <UiButton as-child size="lg" variant="outline">
-        <a :href="links.repository"><GithubMark />{{ t('cta.repository') }}</a>
+        <a :href="href"><GithubMark />{{ t('cta.repository') }}</a>
       </UiButton>
     </div>
   </section>

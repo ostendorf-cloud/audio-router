@@ -7,8 +7,7 @@
   },
   "preferences": {
     "languageCurrent": "Language: {name}",
-    "theme": "Theme",
-    "themeCurrent": "Theme: {name}"
+    "theme": "Theme"
   },
   "theme": {
     "system": "System",
@@ -39,13 +38,15 @@
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "The cask installs the release zip. Not verified: an install from the tap. The first cask reaches the tap with the first notarized release. Releases up to 0.1.0 are ad hoc signed and warn."
+      "note": "The tap ostendorf-cloud/tap holds the cask of version 0.1.0, which installs the release zip. Not verified: an install from the tap. Version 0.1.0 is ad hoc signed and not notarized, so macOS warns. Later releases are notarized, not verified until the first notarized release ran."
     },
     "download": {
       "tab": "Download",
       "title": "Download and verify",
       "note": "Download the arm64 zip and its .sha256 file from the GitHub release into one folder. Run the command with the version of your download. Then unzip the file and drag audio-router.app to /Applications. Not verified."
-    }
+    },
+    "version": "Current version: {version}",
+    "releases": "All releases on GitHub"
   },
   "copy": {
     "label": "Copy the command: {name}",
@@ -138,12 +139,22 @@
     "licenseLink": "License",
     "legalLabel": "Legal",
     "imprint": "Imprint",
-    "privacy": "Privacy",
-    "newTab": "(opens in a new tab)"
+    "privacy": "Privacy"
   },
   "error": {
     "title": "This page does not exist",
     "text": "The address is wrong or the page has moved.",
     "home": "Go to the start page"
+  },
+  "imprint": {
+    "title": "Imprint",
+    "description": "Imprint of the website of audio-router."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "What the website and the documentation of audio-router store and process."
+  },
+  "legal": {
+    "missing": "No operator data is set for this installation."
   }
 }

@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest'
-import { rootPage } from '../shared/root-page'
 import { buildHead, robotsTxt, sitemapXml, structuredData } from '../shared/seo'
 import { readSettings } from '../shared/settings'
 
-const settings = readSettings({})
+const settings = readSettings({ LANDING_SITE_URL: 'https://example.com' })
 const input = { settings, locale: 'de-DE', title: 'Titel', description: 'Beschreibung' }
 
 describe('buildHead', () => {
@@ -119,15 +118,18 @@ describe('robotsTxt and sitemapXml', () => {
     expect(robotsTxt(settings)).not.toContain('Disallow')
   })
 
-  it('writes the base path into the links of the root page', () => {
-    const page = rootPage(readSettings({ LANDING_BASE: '/site' }))
-    expect(page).toContain('href="/site/en-US"')
-    expect(page).toContain('src="/site/choose-language.js"')
+  it('names the sitemap of the documentation when it shares the host', () => {
+    const shared = { ...settings, docsSitemap: 'https://audio-router.de/docs/sitemap_index.xml' }
+    expect(robotsTxt(shared)).toContain('Sitemap: https://audio-router.de/docs/sitemap_index.xml')
+    expect(robotsTxt(settings).match(/^Sitemap:/gm)).toHaveLength(1)
   })
 
   it('lists each page once with the alternates', () => {
     const xml = sitemapXml(settings)
-    expect(xml.split('<url>')).toHaveLength(3)
+    expect(xml.split('<url>')).toHaveLength(7)
+    for (const path of ['', '/imprint', '/privacy']) {
+      expect(xml).toContain(`<loc>https://example.com/de-DE${path}</loc>`)
+    }
     expect(xml).toContain('<loc>https://example.com/de-DE</loc>')
     expect(xml).toContain('hreflang="x-default" href="https://example.com/en-US"')
   })
@@ -138,13 +140,15 @@ describe('robotsTxt and sitemapXml', () => {
   })
 })
 
-describe('rootPage', () => {
-  it('links both languages, loads its script from a file and is not indexed', () => {
-    const page = rootPage(settings)
-    expect(page).toContain('href="/en-US"')
-    expect(page).toContain('href="/de-DE"')
-    expect(page).toContain('<script src="/choose-language.js"></script>')
-    // The browser tests parse the built page and check that it has no inline code.
-    expect(page).toContain('noindex')
+describe('the legal pages', () => {
+  it('have their own canonical address and no structured data', () => {
+    const head = buildHead({ ...input, path: '/imprint' })
+    expect(head.link).toContainEqual({ rel: 'canonical', href: 'https://example.com/de-DE/imprint' })
+    expect(head.link).toContainEqual({
+      rel: 'alternate',
+      hreflang: 'x-default',
+      href: 'https://example.com/en-US/imprint',
+    })
+    expect(head.script).toEqual([])
   })
 })

@@ -2,11 +2,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { BookOpenText } from '@lucide/vue'
+import { version } from '../../package.json'
 import { installMethods } from '../../shared/install'
 
 // The headline, one sentence on what the app does, the ways to install it with the requirements
 // below, two buttons and the illustration of the menu. The choice of the way is kept for the visit and
-// for the next one.
+// for the next one. release-me raises the version in package.json with each release.
 const { t } = useI18n()
 const links = useSiteLinks()
 const { method, choose } = useInstallMethod()
@@ -40,14 +41,24 @@ const { method, choose } = useInstallMethod()
         </UiTabsContent>
       </UiTabs>
       <p class="mt-3 border-t px-1 pt-3 text-sm text-muted-foreground">{{ t('install.requirements') }}</p>
+      <p class="px-1 text-sm text-muted-foreground">
+        {{ t('install.version', { version }) }}
+        <a
+          v-for="href in links.releases"
+          :key="href"
+          :href="href"
+          class="ml-1 rounded-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >{{ t('install.releases') }}</a
+        >
+      </p>
     </div>
 
     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-      <UiButton v-if="links.docs" as-child size="lg">
-        <a :href="links.docs"><BookOpenText aria-hidden="true" />{{ t('hero.docs') }}</a>
+      <UiButton v-for="href in links.docs" :key="href" as-child size="lg">
+        <a :href="href"><BookOpenText aria-hidden="true" />{{ t('hero.docs') }}</a>
       </UiButton>
-      <UiButton v-if="links.repository" as-child size="lg" variant="outline">
-        <a :href="links.repository"><GithubMark />{{ t('hero.repository') }}</a>
+      <UiButton v-for="href in links.repository" :key="href" as-child size="lg" variant="outline">
+        <a :href="href"><GithubMark />{{ t('hero.repository') }}</a>
       </UiButton>
     </div>
 

@@ -34,6 +34,12 @@ EXPECTED = {
         "og/og-en-US.png",
         "og/og-de-DE.png",
         "favicon.svg",
+        "imprint/index.html",
+        "privacy/index.html",
+        "en-US/imprint/index.html",
+        "en-US/privacy/index.html",
+        "de-DE/imprint/index.html",
+        "de-DE/privacy/index.html",
     ),
 }
 

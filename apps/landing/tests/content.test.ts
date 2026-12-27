@@ -50,7 +50,48 @@ describe('the marks "not verified"', () => {
     const readme = readmeText()
     expect(readme).toContain('Not verified: an install from the tap')
     expect(readme).toContain('Start again after a login is not verified')
+    expect(readme).toMatch(/not verified until\s+the first notarized release ran/)
     expect(readme).toMatch(/drag `audio-router.app` to `\/Applications`\.\s+Expected: the app appears in `\/Applications`\. Not verified/)
+  })
+})
+
+describe('the facts of the release', () => {
+  const flat = (text: string) => text.replace(/\s+/g, ' ')
+
+  it('are the same in the README, the install pages and the page', () => {
+    for (const path of ['../../../README.md', '../../../docs/01.getting-started/2.install.md']) {
+      const text = flat(read(path))
+      expect(text, path).toContain('cask of version 0.1.0')
+      expect(text, path).toContain('Version 0.1.0 is ad hoc signed and not notarized, so macOS warns')
+      expect(text, path).not.toMatch(/first cask/i)
+    }
+    expect(flat(read('../../../docs/de/01.getting-started/2.install.md'))).toContain('das Cask der Version 0.1.0')
+    expect(at(messages('en-US'), 'install.homebrew.note')).toContain('cask of version 0.1.0')
+    expect(at(messages('de-DE'), 'install.homebrew.note')).toContain('das Cask der Version 0.1.0')
+  })
+
+  it('shows the version of the chart and of the package', () => {
+    const { version } = JSON.parse(read('../package.json')) as { version: string }
+    const chart = read('../../../charts/audio-router/Chart.yaml')
+    expect(chart).toMatch(new RegExp(`^appVersion: "${version}"$`, 'm'))
+    expect(chart).toMatch(new RegExp(`^version: ${version}$`, 'm'))
+  })
+})
+
+describe('the color tokens', () => {
+  /** The tokens of a block, without those of the illustration and the mark, which only the page has. */
+  function tokens(path: string, selector: string): Record<string, string> {
+    const block = new RegExp(`^${selector.replace('.', '\\.')} \\{\n([\\s\\S]*?)^\\}`, 'm').exec(read(path))?.[1] ?? ''
+    const found = [...block.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)]
+      .filter(([, name]) => !/^--(menu|brand)/.test(name!))
+      .map(([, name, value]) => [name!, value!])
+    return Object.fromEntries(found)
+  }
+
+  it.each([':root', '.dark'])('are the same on the landing page and in the docs: %s', (selector) => {
+    const landing = tokens('../app/assets/css/landing.css', selector)
+    expect(Object.keys(landing).length).toBeGreaterThan(20)
+    expect(tokens('../../docs/app/assets/css/main.css', selector)).toEqual(landing)
   })
 })
 
