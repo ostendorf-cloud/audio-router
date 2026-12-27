@@ -1,13 +1,13 @@
 # Copyright 2026 Simon Ostendorf
 # SPDX-License-Identifier: Apache-2.0
-"""Builds the landing page with the placeholders of its image.
+"""Builds the documentation and the landing page with the placeholders of their images.
 
-The environment of the build is in `build/landing/build.env`. The image build reads the same file,
+The environment of each build is in `build/<site>/build.env`. The image build reads the same file,
 so a check never tests a build that differs from the image: there is one place for the placeholders.
 
 Usage:
-    python scripts/site_build.py build landing
-    python scripts/site_build.py verify landing
+    python scripts/site_build.py build docs|landing
+    python scripts/site_build.py verify docs|landing
 """
 
 from __future__ import annotations
@@ -20,10 +20,21 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITES = ("landing",)
+SITES = ("docs", "landing")
 
 # What a built site must hold, below `.output/public`.
 EXPECTED = {
+    "docs": (
+        "index.html",
+        "robots.txt",
+        "sitemap_index.xml",
+        "404.html",
+        "de-DE/index.html",
+        "getting-started/what-is-audio-router/index.html",
+        "de-DE/getting-started/what-is-audio-router/index.html",
+        "favicon.svg",
+        "wordmark.svg",
+    ),
     "landing": (
         "index.html",
         "robots.txt",
@@ -34,6 +45,12 @@ EXPECTED = {
         "og/og-en-US.png",
         "og/og-de-DE.png",
         "favicon.svg",
+        "imprint/index.html",
+        "privacy/index.html",
+        "en-US/imprint/index.html",
+        "en-US/privacy/index.html",
+        "de-DE/imprint/index.html",
+        "de-DE/privacy/index.html",
     ),
 }
 
@@ -85,7 +102,7 @@ def verify(name: str) -> int:
 
 def main(argv: Sequence[str]) -> int:
     if len(argv) != 3 or argv[1] not in ("build", "verify") or argv[2] not in SITES:
-        print("usage: site_build.py build|verify landing", file=sys.stderr)
+        print("usage: site_build.py build|verify docs|landing", file=sys.stderr)
         return 2
     return build(argv[2]) if argv[1] == "build" else verify(argv[2])
 

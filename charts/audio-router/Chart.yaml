@@ -1,0 +1,16 @@
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: audio-router
+description: The landing page and the documentation of audio-router, as two sites. It does not deploy the macOS app.
+type: application
+# The release sets version and appVersion to the release version.
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
+home: https://github.com/ostendorf-cloud/audio-router
+sources:
+  - https://github.com/ostendorf-cloud/audio-router
+keywords:
+  - audio-router
+  - static-site

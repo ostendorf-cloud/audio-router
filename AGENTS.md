@@ -33,9 +33,10 @@ The global baseline already applies here and is not repeated below.
 - `hooks/git/` holds the `commit-msg` hook, `scripts/commit_msg.py` is its logic.
 - `Resources/` holds the entitlements and the app bundle inputs.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
-- `.github/workflows/`: pins, release flows (app and landing image) and CodeQL scope are in `.github/workflows/AGENTS.md`.
+- `.github/workflows/`: pins, release flows (app, sites) and CodeQL scope are in `.github/workflows/AGENTS.md`.
 - `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
   Settings, the interface illustration and the README rule: `apps/landing/AGENTS.md`.
+- `charts/audio-router` is the Helm chart of both sites. `build/landing` and `build/docs` hold their images.
 - `docs/` holds the user docs in English and in German (`docs/de/`), `apps/docs` builds them as a static site.
   Rules, the owner's templates and the outside list: `apps/docs/AGENTS.md`.
 
@@ -52,8 +53,8 @@ job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE
 `check:commit-signatures` asks GitHub and does nothing outside a pull request.
 `swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
 `check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
-`check:bundle`, `check:cask-audit`, `check:landing-e2e` and `check:landing-image` are CI only and not part of `check`.
-The other `check:landing-*` tasks and the `check:docs-*` tasks need Node and pnpm from `mise.toml`.
+`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:*-image` and `check:chart-install` are CI only.
+The other `check:landing-*` and `check:docs-*` tasks need Node and pnpm from `mise.toml`.
 `check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
 `task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
 

@@ -1,0 +1,26 @@
+{{- /* Copyright 2026 Simon Ostendorf */ -}}
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- /* The metrics port has a Service of its own, so an operator who publishes the HTTP Service never publishes the metrics. */}}
+{{- range $component := list "landing" "docs" }}
+{{- $values := index $.Values $component }}
+{{- if and $values.enabled $values.metricsEnabled }}
+{{- $ctx := dict "root" $ "component" $component }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "audio-router.componentName" (dict "root" $ "component" (printf "%s-metrics" $component)) }}
+  labels:
+    {{- include "audio-router.labels" $ctx | nindent 4 }}
+    audio-router-role: metrics
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "audio-router.selectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
+      protocol: TCP
+{{- end }}
+{{- end }}

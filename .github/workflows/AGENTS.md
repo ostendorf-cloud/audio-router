@@ -3,17 +3,19 @@
 - `codeql.yaml` scans the workflow files only (language `actions`).
   It runs on Linux without a build, so Swift code is not scanned yet.
 - The workflows were copied from `ostendorf-cloud/burnlink/.github/workflows`. The pins now are
-  `actions/checkout` v7.0.1, `jdx/mise-action` v5.5.0, `actions/upload-artifact` v7.0.2,
-  `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.5.3.
-  `landing-release.yaml` adds `docker/setup-buildx-action` v4.4.1, `docker/login-action` v4.8.0,
+  `actions/checkout` v7.0.1, `jdx/mise-action` v5.6.2, `actions/upload-artifact` v7.0.2,
+  `actions/create-github-app-token` v3.4.0 and `ostendorf-cloud/release-me/action` v0.7.0.
+  `sites-release.yaml` adds `docker/setup-buildx-action` v4.4.1, `docker/login-action` v4.8.0,
   `actions/download-artifact` v8.0.2 (copied from `ostendorf-cloud/skills`) and uses `actions/upload-artifact` again.
   `codeql.yaml`, `scorecard.yaml` and `dependency-review` come from `ostendorf-cloud/windkraft` and keep its pins of
   `github/codeql-action`, `ossf/scorecard-action` and `actions/dependency-review-action`. Renovate moves all pins.
 - No workflow calls a reusable workflow of `ostendorf-cloud/workflows`: that repository is empty. The jobs
   `renovate-config`, `license` and the `signoff` job of `dco.yaml` are local jobs with the names of the old checks.
-- `release-me.yaml` (repository root) has no `files` list, because a Swift package has no version file.
-  The version lives in the git tag and `CHANGELOG.md`.
+- `release-me.yaml` (repository root) lists in `files` the chart and `apps/landing/package.json`, which a release
+  raises. The Swift app takes its version from the git tag. `signoff` signs off the release commit.
 - `release.yaml` builds and publishes no binary.
+- The jobs `chart-lint`, `chart-unittest`, `chart-kubeconform`, `chart-docs`, `chart-install` and `docs-image` of
+  `check.yaml` are not required on `main` until `infrastructure` adds them to the ruleset.
 - `renovate.json` holds the whole Renovate config. `renovate-config` validates it with a pinned `renovate`.
   There is no `renovate.yaml`, the Renovate app runs it.
 - Local builds, the `bundle` CI job and a manual dry run of `app-release.yaml` are signed ad hoc,
@@ -65,24 +67,27 @@
   the task `check:<name>` of the same name (`docs-build` runs `check:docs-build`). They build the docs site and deploy
   nothing.
 
-## landing-release.yaml
+## sites-release.yaml
 
-- On `release: published` it publishes the landing image `ghcr.io/ostendorf-cloud/audio-router-landing:<version>`.
+- On `release: published` it publishes `ghcr.io/ostendorf-cloud/audio-router-landing:<version>`,
+  `audio-router-docs:<version>` and the chart `oci://ghcr.io/ostendorf-cloud/charts/audio-router`.
   A manual run on `main` with the input `tag` repeats a failed or partial publish of an existing tag.
 - It is separate from `app-release.yaml`, so a failed image cannot block the cask. `app-release.yaml`
   and `release.yaml` do not know it.
-- Three jobs. `preflight` checks that the tag is a release tag on `origin/main` (`task release:landing-verify`).
-  `image-platform` is a matrix of `amd64` on `ubuntu-latest` and `arm64` on `ubuntu-24.04-arm`, no QEMU. It builds
-  one platform and pushes it by digest without a tag, with SBOM and provenance, and uploads the digest.
-  `image-manifest` joins the digests into one index, tags it with the version and signs it with cosign (keyless).
-  Only `image-manifest` has `id-token: write`. The Containerfile comes from the run commit, the rest from the tag.
-- The image gets one tag, the version. No `latest`, no tag that moves. A version that is in the registry is never
-  built or overwritten again, and an index is signed only when this workflow has not signed it yet.
-- `cosign verify` accepts the identity of `landing-release.yaml` on `refs/tags/v…` (a release event) and on
-  `refs/heads/main` (a manual repeat), see `scripts/release_image.py`.
-- Deviation from the reference `release.yaml` of `ostendorf-cloud/skills`: no draft-then-publish. release-me
+- `preflight` checks that the tag is on `origin/main` and equals the `version` and `appVersion` of the chart
+  (`task release:sites-verify`). A tag from before the chart is refused.
+- `image-platform` is a matrix of both sites on `amd64` (`ubuntu-latest`) and `arm64` (`ubuntu-24.04-arm`), no
+  QEMU. It pushes by digest without a tag, with SBOM and provenance. `image-manifest` joins the digests of a site
+  into one index, tags it with the version and signs it with cosign (keyless). `chart` runs after both.
+- The Containerfiles come from the run commit, everything else from the tag.
+- Only `image-manifest` and `chart` have `id-token: write`.
+- An image and the chart get one tag, the version. No `latest`. A version that is in the registry is never built or
+  overwritten, and it is signed only when this workflow has not signed it yet.
+- `cosign verify` accepts the identity of `sites-release.yaml` on `refs/tags/v…` (a release event) and on
+  `refs/heads/main` (a manual repeat), see `scripts/release_sites.py`.
+- Deviation from the reference `release.yaml` of `ostendorf-cloud/static-server`: no draft-then-publish. release-me
   publishes the release at once and `app-release.yaml` depends on `release: published`.
-- The owner links the package to the repository and makes it public after the first push.
+- The owner links the three packages to the repository and makes them public after the first push.
 - Not verified until the first release ran it.
 
 ## Swift toolchain

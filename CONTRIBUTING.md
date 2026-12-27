@@ -86,9 +86,11 @@ task check   # every check, in parallel
 ```
 
 `task --list` shows one task per check, named `check:<name>`. `task check` is the gate CI runs, except
-`check:bundle` and `check:cask-audit`, which need Xcode and Homebrew and run in CI only. The commit checks read the
-commits of `origin/main..HEAD`, so fetch `origin/main` first. Text is American English. A line with
-`spelling-ok: <reason>` or `wording-ok: <reason>` in a comment is exempt from the spelling or wording check.
+`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:landing-image`, `check:docs-image` and
+`check:chart-install`, which need Xcode, Homebrew, a browser or a container engine and run in CI only.
+The commit checks read the commits of `origin/main..HEAD`, so fetch `origin/main` first. Text is American English.
+A line with `spelling-ok: <reason>` or
+`wording-ok: <reason>` in a comment is exempt from the spelling or wording check.
 
 Tests use no audio hardware and no permission. New device or process code goes behind a protocol
 and gets a fake. Changes to the Core Audio implementation need a run on a real Mac, see
@@ -97,9 +99,12 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
 ## Building from source
 
 - The landing page is in `apps/landing`. `task dev:landing` runs it, `task build:landing` builds it and
-  `task image:landing` builds its container image.
-  `task release:landing-image` builds it for both platforms like a release and pushes nothing. It needs Docker
-  with QEMU.
+  `task image:landing` builds its container image. `task image:docs` builds the image of the documentation.
+  `task release:sites-image NAME=landing` (or `NAME=docs`) builds an image for both platforms like a release and
+  pushes nothing. It needs Docker with QEMU.
+- The Helm chart of both sites is in `charts/audio-router`. `task check` lints it, runs its unit tests, validates
+  the rendered manifests and compares its README with what helm-docs writes. `task check:chart-install` installs
+  it into a throwaway k3s cluster and needs a container engine.
 - Build and test with `swift build` and `swift test`. `task check` runs everything CI runs.
 - Building from source needs the Command Line Tools only, Xcode is not required.
   - The sources use no SwiftUI macro such as `@State`, `@Entry` or `#Preview`.
@@ -140,8 +145,9 @@ and gets a fake. Changes to the Core Audio implementation need a run on a real M
     A tag without a notarized asset, such as v0.1.0, fails the check and gets no cask.
   - `task check:cask-scripts` tests the cask scripts offline. `task check:cask-audit` runs `brew audit` and `brew style`.
     It taps a scratch tap, so only CI runs it.
-- The release workflow `landing-release.yaml` publishes the signed landing image
-  `ghcr.io/ostendorf-cloud/audio-router-landing:<version>` for amd64 and arm64 on a published release.
+- The release workflow `sites-release.yaml` publishes the signed images
+  `ghcr.io/ostendorf-cloud/audio-router-landing:<version>` and `audio-router-docs:<version>` for amd64 and arm64
+  and the chart `oci://ghcr.io/ostendorf-cloud/charts/audio-router` on a published release.
   To repeat it, run it by hand on `main` with `tag` set. Not verified until the first release ran it.
 - Open questions and measurements: [prototype findings](docs/04.reference/4.prototype-findings.md).
 - What the owner checks by hand before a release: [hardware checklist](docs/05.operations/1.hardware-checklist.md).
@@ -159,4 +165,4 @@ task build:docs   # write the static site to apps/docs/.output/public
 task check        # includes the docs checks, check:docs-*
 ```
 
-The site URL comes from `DOCS_SITE_URL` and defaults to `https://docs.example.com`.
+The site URL comes from `DOCS_SITE_URL` and defaults to `https://docs.audio-router.de`.

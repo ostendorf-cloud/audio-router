@@ -141,3 +141,6 @@ apps/landing/playwright-report/
 .output/
 apps/docs/dist
 apps/docs/.data/
+
+# Downloads of task: the helm plugins and the schemas of kubeconform.
+.task/

@@ -32,7 +32,10 @@ import subprocess
 from pathlib import Path
 
 # Paths that stay without a header, a directory prefix or a file. One reason each.
-EXEMPT_PATHS: tuple[str, ...] = ()
+EXEMPT_PATHS: tuple[str, ...] = (
+    # The legal texts are content, all rights reserved, and not under the license. See NOTICE.
+    "apps/landing/app/legal",
+)
 
 HEAD_LINES = 5
 

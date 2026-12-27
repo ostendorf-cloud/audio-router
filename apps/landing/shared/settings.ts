@@ -15,35 +15,43 @@ export const defaultLocale: LocaleCode = 'en-US'
 export interface Settings {
   /** The public address of this site, with its path. Canonical links, alternate links and the sitemap carry it. */
   siteUrl: string
+  /** The documentation site. The header, the footer and the buttons link it. */
+  docsUrl: string
   /** The source repository. */
   repositoryUrl: string
-  /** The imprint and the privacy policy, hosted by the operator. Empty means no link. */
+  /** The addresses of the imprint and the privacy policy that the footer links. Empty means no link. */
   imprintUrl: string
   privacyUrl: string
-  /** The base path in the files the build writes by hand: the root page. Empty at the root of a host. */
+  /** The sitemap of the documentation when it shares the host of this site, for robots.txt. Empty means none. */
+  docsSitemap: string
+  /** The base path in the files the build writes by hand: the start pages. Empty at the root of a host. */
   basePath: string
 }
 
 const defaults: Settings = {
-  siteUrl: 'https://example.com',
+  siteUrl: 'https://audio-router.de',
+  docsUrl: 'https://docs.audio-router.de',
   repositoryUrl: 'https://github.com/ostendorf-cloud/audio-router',
   imprintUrl: '',
   privacyUrl: '',
+  docsSitemap: '',
   basePath: '',
 }
 
 // The environment variable of each setting.
 export const variables: Record<keyof Settings, string> = {
   siteUrl: 'LANDING_SITE_URL',
+  docsUrl: 'DOCS_SITE_URL',
   repositoryUrl: 'REPOSITORY_URL',
   imprintUrl: 'IMPRINT_URL',
   privacyUrl: 'PRIVACY_URL',
+  docsSitemap: 'DOCS_SITEMAP',
   basePath: 'LANDING_BASE',
 }
 
 // A setting that may be empty, and a setting that is a plain value and no address.
-const optional: (keyof Settings)[] = ['imprintUrl', 'privacyUrl', 'basePath']
-const plain: (keyof Settings)[] = ['basePath']
+const optional: (keyof Settings)[] = ['imprintUrl', 'privacyUrl', 'docsSitemap', 'basePath']
+const plain: (keyof Settings)[] = ['docsSitemap', 'basePath']
 
 /** Checks that a value is an http or https address and returns it without a trailing slash. */
 export function normalizeUrl(name: string, value: string): string {
@@ -79,15 +87,13 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
   return result
 }
 
-/**
- * The documentation of audio-router is the README of the repository. The link is built from the
- * repository address, so there is no setting of its own. It is null when the repository is not set.
- */
-export function docsLink(settings: Settings): string | null {
-  return settings.repositoryUrl === '' ? null : `${settings.repositoryUrl}#readme`
+/** The address of the documentation in one language, or null when the documentation is not set. */
+export function docsLink(settings: Settings, locale: string): string | null {
+  if (settings.docsUrl === '') return null
+  return locale === defaultLocale ? settings.docsUrl : `${settings.docsUrl}/${locale}`
 }
 
-/** The address of this site in one locale. */
-export function pageUrl(settings: Settings, locale: string): string {
-  return `${settings.siteUrl}/${locale}`
+/** The address of a page of this site in one locale. Without a path it is the start page. */
+export function pageUrl(settings: Settings, locale: string, path = ''): string {
+  return `${settings.siteUrl}/${locale}${path}`
 }

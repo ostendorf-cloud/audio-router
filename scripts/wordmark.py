@@ -22,8 +22,8 @@ FONT_SIZE = 34
 CHARACTER_WIDTH = 0.6
 PADDING = 8
 FONT = '-apple-system, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif'
-ACCENT = "#00656e"
-ACCENT_DARK = "#5ecbcb"
+ACCENT = "#1b4db3"
+ACCENT_DARK = "#7a9feb"
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 
 

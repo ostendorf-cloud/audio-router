@@ -1,0 +1,23 @@
+{{- /* Copyright 2026 Simon Ostendorf */ -}}
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- range $component := list "landing" "docs" }}
+{{- if (index $.Values $component).enabled }}
+{{- $ctx := dict "root" $ "component" $component }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "audio-router.componentName" $ctx }}
+  labels:
+    {{- include "audio-router.labels" $ctx | nindent 4 }}
+spec:
+  type: {{ $.Values.serviceType }}
+  selector:
+    {{- include "audio-router.selectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP
+{{- end }}
+{{- end }}

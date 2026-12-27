@@ -3,10 +3,14 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
-// The second server of playwright.config.ts: no legal address set.
 const port = Number(process.env.LANDING_E2E_PORT ?? 4281)
-const bare = `http://127.0.0.1:${port + 1}`
+
+// release-me raises the version with each release, so the expected text is read from the same file as the page.
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+  version: string
+}
 
 const locales = [
   {
@@ -15,11 +19,11 @@ const locales = [
     docs: 'Documentation',
     language: /^Language/,
     theme: /^Theme/,
-    flagMark: '#3c3b6e',
-    other: { name: 'Deutsch', path: '/de-DE', flagMark: '#dd0000' },
+    other: { name: 'Deutsch', path: '/de-DE' },
     imprint: /Imprint/,
     privacy: /Privacy/,
     download: 'Download',
+    versionText: `Current version: ${version}`,
   },
   {
     code: 'de-DE',
@@ -27,11 +31,11 @@ const locales = [
     docs: 'Dokumentation',
     language: /^Sprache/,
     theme: /^Darstellung/,
-    flagMark: '#dd0000',
-    other: { name: 'English', path: '/en-US', flagMark: '#3c3b6e' },
+    other: { name: 'English', path: '/en-US' },
     imprint: /Impressum/,
     privacy: /Datenschutz/,
     download: 'Download',
+    versionText: `Aktuelle Version: ${version}`,
   },
 ]
 
@@ -53,6 +57,7 @@ for (const locale of locales) {
           page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first(),
         ).toBeVisible()
         await expect(page.locator('html')).toHaveClass(mode === 'dark' ? /dark/ : /^(?!.*dark)/)
+        await expect(page.getByText(locale.versionText)).toBeVisible()
         const result = await new AxeBuilder({ page }).analyze()
         expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
       })
@@ -68,10 +73,9 @@ for (const locale of locales) {
       const buttons = header.getByRole('button')
       await expect(header.getByRole('link', { name: locale.docs })).toHaveAttribute(
         'href',
-        'https://github.com/example/audio-router#readme',
+        locale.code === 'en-US' ? 'https://docs.example.com' : 'https://docs.example.com/de-DE',
       )
       await expect(buttons.nth(0)).toHaveAccessibleName(locale.language)
-      await expect(buttons.nth(0).locator(`svg rect[fill="${locale.flagMark}"]`)).toHaveCount(1)
       await expect(buttons.nth(1)).toHaveAccessibleName(locale.theme)
       await expect(header.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
         'href',
@@ -120,15 +124,7 @@ for (const locale of locales) {
       )
     })
 
-    test('has no legal link when none is set', async ({ page }) => {
-      await page.goto(`${bare}/${locale.code}`)
-      const footer = page.getByRole('contentinfo')
-      await expect(footer.getByRole('link', { name: locale.imprint })).toHaveCount(0)
-      await expect(footer.getByRole('link', { name: locale.privacy })).toHaveCount(0)
-      await expect(footer.getByRole('navigation', { name: /Legal|Rechtliches/ })).toHaveCount(0)
-    })
-
-    test('switches the language, stays on the page and keeps the flag after a reload', async ({ page }) => {
+    test('switches the language, stays on the page and keeps the choice after a reload', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await expect(async () => {
         await page.getByRole('button', { name: locale.language }).click()
@@ -138,8 +134,8 @@ for (const locale of locales) {
       await expect(page).toHaveURL(new RegExp(`${locale.other.path}/?$`))
       await page.reload()
       await expect(page).toHaveURL(new RegExp(`${locale.other.path}/?$`))
-      const button = page.getByRole('banner').getByRole('button').nth(0)
-      await expect(button.locator(`svg rect[fill="${locale.other.flagMark}"]`)).toHaveCount(1)
+      await page.goto('/')
+      await page.waitForURL(new RegExp(`${locale.other.path}/?$`))
     })
   })
 }
@@ -156,6 +152,7 @@ test('the color mode control switches to dark and keeps the choice', async ({ pa
   await page.reload()
   await expect(page.locator('html.dark')).toHaveCount(1)
   await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark')
+  expect(await page.evaluate(() => localStorage.getItem('ui-color-mode'))).toBe('dark')
 })
 
 test('an unknown address answers 404 with the page of the site', async ({ page }) => {

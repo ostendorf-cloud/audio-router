@@ -7,8 +7,7 @@
   },
   "preferences": {
     "languageCurrent": "Sprache: {name}",
-    "theme": "Darstellung",
-    "themeCurrent": "Darstellung: {name}"
+    "theme": "Darstellung"
   },
   "theme": {
     "system": "System",
@@ -39,13 +38,15 @@
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "Das Cask installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert. Das erste Cask kommt mit dem ersten notarisierten Release in den Tap. Releases bis 0.1.0 sind ad hoc signiert, deshalb warnt macOS vor ihnen."
+      "note": "Der Tap ostendorf-cloud/tap enthält das Cask der Version 0.1.0. Es installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert. Version 0.1.0 ist ad hoc signiert und nicht notarisiert, deshalb warnt macOS. Spätere Releases sind notarisiert. Das ist nicht verifiziert, solange das erste notarisierte Release nicht gelaufen ist."
     },
     "download": {
       "tab": "Download",
       "title": "Herunterladen und prüfen",
       "note": "Lade das arm64-Zip und die zugehörige .sha256-Datei aus dem GitHub-Release in denselben Ordner und führe den Befehl mit deiner Version aus. Danach entpackst du das Zip und ziehst audio-router.app nach /Applications. Diese Schritte sind nicht verifiziert."
-    }
+    },
+    "version": "Aktuelle Version: {version}",
+    "releases": "Alle Releases auf GitHub"
   },
   "copy": {
     "label": "Befehl kopieren: {name}",
@@ -138,12 +139,22 @@
     "licenseLink": "Lizenz",
     "legalLabel": "Rechtliches",
     "imprint": "Impressum",
-    "privacy": "Datenschutz",
-    "newTab": "(öffnet in einem neuen Tab)"
+    "privacy": "Datenschutz"
   },
   "error": {
     "title": "Diese Seite gibt es nicht",
     "text": "Die Adresse ist falsch, oder die Seite ist umgezogen.",
     "home": "Zur Startseite"
+  },
+  "imprint": {
+    "title": "Impressum",
+    "description": "Impressum der Website von audio-router."
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "description": "Was die Website und die Dokumentation von audio-router speichern und verarbeiten."
+  },
+  "legal": {
+    "missing": "Für diese Installation sind keine Angaben zum Betrieb hinterlegt."
   }
 }

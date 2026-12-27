@@ -1,16 +1,22 @@
 /* Copyright 2026 Simon Ostendorf */
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * The brand of audio-router: calm neutral grays and one accent, the blue of the app icon
- * (Resources/Branding/app-icon.svg, gradient from #1b4db3 to #0a7f7c). The tokens override those of
- * the UI library. This is the only place of the landing page with color values, besides the flags
- * and the picture script for link previews.
+ * The brand of audio-router: white and pale blue surfaces and one accent, the blue of the app icon
+ * (Resources/Branding/app-icon.svg, gradient from #1b4db3 to #0a7f7c). Teal is only the second end of
+ * the gradient in the mark and the glows. The tokens override those of the UI library. This is the only
+ * place of the landing page with color values, besides the picture script for link previews.
+ * apps/docs/app/assets/css/main.css holds the same token values. A test keeps the two equal.
  *
  * Contrast of the pairs (WCAG, computed from the sRGB values):
- *   light  accent #1b4db3 on background #ffffff   7.61 : 1
- *   light  accent #1b4db3 on muted      #f3f5f6   6.94 : 1
- *   light  accent foreground #ffffff on accent    7.61 : 1
- *   light  focus ring #1b4db3 on background       7.61 : 1
+ *   light  accent #1b4db3 on background #ffffff            7.61 : 1
+ *   light  accent #1b4db3 on muted, secondary #f0f5ff      6.96 : 1
+ *   light  accent #1b4db3 on accent #e0ecff                6.38 : 1
+ *   light  muted text #505b6f on background #ffffff        6.85 : 1
+ *   light  muted text #505b6f on muted #f0f5ff             6.26 : 1
+ *   light  muted text #505b6f on accent #e0ecff            5.74 : 1
+ *   light  input border #70819f on background              3.94 : 1
+ *   light  accent foreground #ffffff on accent #1b4db3     7.61 : 1
+ *   light  focus ring #1b4db3 on background                7.61 : 1
  *   dark   accent #7a9feb on background #0e1012   7.27 : 1
  *   dark   accent #7a9feb on card       #141618   6.88 : 1
  *   dark   accent #7a9feb on popover    #191b1d   6.58 : 1
@@ -35,25 +41,25 @@
   --brand-blue: #1b4db3;
   --brand-teal: #0a7f7c;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.005 250);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.005 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.005 250);
+  --background: #ffffff;
+  --foreground: oklch(0.21 0.02 262);
+  --card: #ffffff;
+  --card-foreground: oklch(0.21 0.02 262);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.21 0.02 262);
 
   --primary: #1b4db3;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.968 0.003 250);
-  --secondary-foreground: oklch(0.27 0.005 250);
-  --muted: oklch(0.968 0.003 250);
-  --muted-foreground: oklch(0.49 0.01 250);
-  --accent: oklch(0.955 0.004 250);
-  --accent-foreground: oklch(0.21 0.005 250);
+  --secondary: oklch(0.97 0.014 262);
+  --secondary-foreground: oklch(0.21 0.02 262);
+  --muted: oklch(0.97 0.014 262);
+  --muted-foreground: oklch(0.47 0.035 262);
+  --accent: oklch(0.94 0.032 262);
+  --accent-foreground: oklch(0.21 0.02 262);
   --destructive: oklch(0.5 0.19 27);
 
-  --border: oklch(0.92 0.003 250);
-  --input: oklch(0.62 0.01 250);
+  --border: oklch(0.9 0.03 262);
+  --input: oklch(0.6 0.05 262);
   --ring: #1b4db3;
 
   /* The material of a macOS menu and the strip above it, in the illustration of the interface. */
@@ -63,13 +69,13 @@
   --menu-separator: #d5d8db;
   --menu-bar: #e8eaec;
 
-  --sidebar: oklch(0.985 0.002 250);
-  --sidebar-foreground: oklch(0.27 0.005 250);
+  --sidebar: #ffffff;
+  --sidebar-foreground: oklch(0.21 0.02 262);
   --sidebar-primary: #1b4db3;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: oklch(0.955 0.004 250);
-  --sidebar-accent-foreground: oklch(0.21 0.005 250);
-  --sidebar-border: oklch(0.92 0.003 250);
+  --sidebar-accent: oklch(0.94 0.032 262);
+  --sidebar-accent-foreground: oklch(0.21 0.02 262);
+  --sidebar-border: oklch(0.9 0.03 262);
   --sidebar-ring: #1b4db3;
 }
 
@@ -109,19 +115,6 @@
   --sidebar-accent-foreground: oklch(0.96 0.003 250);
   --sidebar-border: oklch(0.3 0.005 250);
   --sidebar-ring: #7a9feb;
-}
-
-/* The color mode control has an icon for each choice. The attribute on the html element, set before
-   the first paint from the stored choice, decides which one shows. Without it the choice is system. */
-.theme-icon {
-  display: none;
-}
-
-html:not([data-theme-preference]) .theme-icon-system,
-html[data-theme-preference='system'] .theme-icon-system,
-html[data-theme-preference='light'] .theme-icon-light,
-html[data-theme-preference='dark'] .theme-icon-dark {
-  display: block;
 }
 
 /* A jump to an anchor leaves room for the sticky header. */

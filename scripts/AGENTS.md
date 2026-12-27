@@ -103,10 +103,12 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
   `task check:wordmark` (`check_wordmark.py`) fails when a committed copy differs from what the script writes.
   The tests are `test_wordmark.py` and `test_check_wordmark.py`.
 
-## Landing page
+## Sites and chart
 
-- `site_build.py` builds `apps/landing` with the placeholders of `build/landing/build.env` and checks the files.
-- `site_server.py` serves the build for the browser tests and fills the static-server placeholders.
-- `image_check.py` builds the landing image and runs it hardened. It needs a container engine, CI only.
-- `release_image.py` is the publish of the landing image for `landing-release.yaml` (`task release:landing-*`).
-  `test_release_image.py` runs it with an injected runner, offline.
+- `site_build.py` builds `apps/landing` or `apps/docs` with the placeholders of `build/<site>/build.env`.
+- `site_server.py` serves a build for the browser tests and fills the static-server placeholders.
+- `image_check.py` builds the site images and runs them hardened. It needs a container engine, CI only.
+- `release_sites.py` publishes both images and the chart for `sites-release.yaml` (`task release:sites-*`).
+  `test_release_sites.py` runs it with an injected runner, offline.
+- `chart_kubeconform.py`, `chart_install.py` (throwaway k3s, CI only) and `install_helm_plugin.py` are the chart
+  checks of `ostendorf-cloud/static-server`.

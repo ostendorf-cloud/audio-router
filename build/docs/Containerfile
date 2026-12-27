@@ -1,0 +1,57 @@
+# Copyright 2026 Simon Ostendorf
+# SPDX-License-Identifier: Apache-2.0
+# The base image is static-server, pinned by tag and digest. The digest is the one of the
+# multi-platform index. A check or a release build can pass another base with --build-arg BASE.
+ARG BASE=ghcr.io/ostendorf-cloud/static-server:0.4.1@sha256:936dd87240189318f7c29f0b45ec35c164b61178d776c0fb40dfd3967b4677b1
+
+# The Node and pnpm versions match mise.toml.
+# The site does not depend on the architecture, so this stage runs on the build platform only.
+# Run per target platform, the arm64 build ran under QEMU and the prerender timed out. Only the
+# final stage is built per platform.
+# hadolint ignore=DL3029
+FROM --platform=$BUILDPLATFORM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS site
+
+RUN npm install --global pnpm@12.29.0
+
+WORKDIR /src
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/docs/package.json apps/docs/package.json
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile --filter @audio-router/docs...
+
+# The pages and the app of the site.
+COPY docs ./docs
+COPY apps/docs ./apps/docs
+# The site is built once. The origin, the base path and the legal links are placeholders, which
+# static-server writes into the files when the container starts (STATIC_SERVER_PUBLIC_URL and the
+# variables of build/docs/static-server.yaml). The file build/docs/build.env holds them, and the task
+# build:docs reads the same file.
+COPY build/docs/build.env /tmp/build.env
+# The layer finds the root of the repository by a .git entry, and reads the pages from there. The
+# build reads no history, so an empty folder is enough.
+# The result is in apps/docs/.output/public.
+# A module that logs an error line fails the build, as the exit code does not show it.
+RUN set -a; . /tmp/build.env; set +a; \
+    mkdir .git && pnpm --filter @audio-router/docs exec nuxt generate > /tmp/generate.log 2>&1; status=$?; \
+    cat /tmp/generate.log; \
+    test "$status" -eq 0 && ! grep -Eq '^(\[[^]]+\])?[[:space:]]*ERROR' /tmp/generate.log
+
+FROM ${BASE}
+
+ARG VERSION=dev
+ARG REVISION=unknown
+
+LABEL org.opencontainers.image.title="audio-router docs" \
+      org.opencontainers.image.description="The documentation of audio-router, served by static-server" \
+      org.opencontainers.image.source="https://github.com/ostendorf-cloud/audio-router" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
+
+COPY --from=site /src/apps/docs/.output/public /public
+COPY build/docs/static-server.yaml /static-server.yaml
+
+# Set STATIC_SERVER_PUBLIC_URL when you start the container. Without it the site answers on
+# http://localhost:3000. STATIC_SERVER_VAR_IMPRINT_URL and STATIC_SERVER_VAR_PRIVACY_URL add the
+# links of the footer.
+# Fail the build when the manifest or a file is wrong, or when the site ships a source map.
+RUN ["/static-server", "check", "--deny-source-maps"]

@@ -20,14 +20,14 @@ const links = useSiteLinks()
         :intro="t('license.text')"
       />
       <div class="mt-8 flex flex-wrap gap-3">
-        <div v-if="links.repository" :data-ss-any="links.repository">
+        <div v-for="href in links.repository" :key="href" :data-ss-any="href">
           <UiButton as-child variant="outline">
-            <a :href="links.repository"><GithubMark />{{ t('license.sourceLink') }}</a>
+            <a :href="href"><GithubMark />{{ t('license.sourceLink') }}</a>
           </UiButton>
         </div>
-        <div v-if="links.license" :data-ss-any="links.license">
+        <div v-for="href in links.license" :key="href" :data-ss-any="href">
           <UiButton as-child variant="outline">
-            <a :href="links.license">{{ t('license.licenseLink') }}</a>
+            <a :href="href">{{ t('license.licenseLink') }}</a>
           </UiButton>
         </div>
       </div>
