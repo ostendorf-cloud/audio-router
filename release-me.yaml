@@ -3,5 +3,16 @@ initial-version: 0.1.0
 bump-minor-pre-major: true
 # The release commit carries the sign-off that the commit check requires.
 signoff: Simon Ostendorf <github@simon-ostendorf.de>
-# No "files" list: Swift packages carry no version file. The version lives in the git tag and
-# in CHANGELOG.md, both written by release-me.
+# The files that hold the version and that a release rewrites: the chart and the landing page, which
+# shows the version. The images take the version from the tag.
+# No github-release-draft-until-assets-attach: a draft that github.token publishes starts no
+# workflow, so app-release.yaml would never run.
+files:
+  - path: charts/audio-router/Chart.yaml
+    updater: helm
+  - path: charts/audio-router/Chart.yaml
+    updater: yaml
+    key: appVersion
+  - path: apps/landing/package.json
+    updater: json
+    key: version

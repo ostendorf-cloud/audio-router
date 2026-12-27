@@ -9,10 +9,16 @@ ignore:
   - pnpm-lock.yaml
   # Stale worktrees from other parallel sessions on this repository.
   - .claude/worktrees/
+  # Helm templates are not YAML before they are rendered.
+  - charts/*/templates/
 
 rules:
   line-length:
     max: 140
+    # A comment of a value is its row in the chart README, and a test case names a whole line.
+    ignore: |
+      charts/*/values.yaml
+      charts/*/tests/
   document-start: disable
   truthy:
     allowed-values: ["true", "false", "on"]
