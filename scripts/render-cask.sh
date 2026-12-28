@@ -57,7 +57,7 @@ fi
   echo "  sha256 \"${sha256}\""
   echo ''
   echo '  url "https://github.com/ostendorf-cloud/audio-router/releases/download/v#{version}/audio-router-#{version}-arm64.zip"'
-  echo '  name "audio-router"'
+  echo '  name "Audio Router"'
   echo '  desc "Routes the audio of single apps to channel pairs of any output device"'
   echo '  homepage "https://github.com/ostendorf-cloud/audio-router"'
   echo ''

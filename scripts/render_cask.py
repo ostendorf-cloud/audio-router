@@ -49,7 +49,7 @@ cask "audio-router" do
   sha256 "@SHA256@"
 
   url "https://github.com/ostendorf-cloud/audio-router/releases/download/v#{version}/audio-router-#{version}-arm64.zip"
-  name "audio-router"
+  name "Audio Router"
   desc "Routes the audio of single apps to channel pairs of any output device"
   homepage "https://github.com/ostendorf-cloud/audio-router"
 
