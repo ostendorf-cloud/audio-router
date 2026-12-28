@@ -54,10 +54,10 @@
   },
   "illustration": {
     "menu": {
-      "alt": "Illustration des {product}-Menüs, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
+      "alt": "Illustration des Menüs von {product}, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
     },
     "settings": {
-      "alt": "Illustration des {product}-Einstellungsfensters, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
+      "alt": "Illustration des Einstellungsfensters von {product}, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
     }
   },
   "features": {

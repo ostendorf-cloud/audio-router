@@ -183,8 +183,8 @@ const illustrations = {
     settings: /^Illustration of the Audio Router settings window, not a screenshot/,
   },
   'de-DE': {
-    menu: /^Illustration des Audio Router-Menüs, kein Screenshot/,
-    settings: /^Illustration des Audio Router-Einstellungsfensters, kein Screenshot/,
+    menu: /^Illustration des Menüs von Audio Router, kein Screenshot/,
+    settings: /^Illustration des Einstellungsfensters von Audio Router, kein Screenshot/,
   },
 }
 for (const locale of ['en-US', 'de-DE'] as const) {
