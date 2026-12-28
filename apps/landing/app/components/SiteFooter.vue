@@ -1,6 +1,8 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
+
 // The shared footer of the library with the content of this site. A link shows when its address is
 // set: the legal pages have no default, so a fresh installation links none.
 const { t } = useI18n()
@@ -28,7 +30,7 @@ const projectLinks = computed(() =>
   >
     <span class="flex items-center gap-2 text-base font-semibold text-foreground">
       <BrandMark />
-      {{ t('app.name') }}
+      {{ t('app.name', { product }) }}
     </span>
   </CustomSiteFooter>
 </template>

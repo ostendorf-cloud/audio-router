@@ -4,11 +4,13 @@
 // Everything the theme shows is data. The pages come from the docs folder at the root of the
 // repository, German pages from docs/de. The files of the logo are set in nuxt.config.ts, because
 // their address carries the base path of the site.
+const product = 'Audio Router'
+
 export default defineAppConfig({
   duxt: {
-    title: 'audio-router',
-    organization: { name: 'audio-router' },
-    logo: { alt: 'audio-router' },
+    title: product,
+    organization: { name: product },
+    logo: { alt: product },
     locales: ['en-US', 'de-DE'],
     sourceOptions: { defaultLocale: 'en-US' },
     sources: [

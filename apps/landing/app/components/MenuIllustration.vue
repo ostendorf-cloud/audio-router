@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import { AudioLines } from '@lucide/vue'
 import { appText, demoRoutes, menuLevelLine, menuTitle } from '../../shared/interface'
 
@@ -11,7 +12,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div role="img" :aria-label="t('illustration.menu.alt')" class="select-none text-left">
+  <div role="img" :aria-label="t('illustration.menu.alt', { product })" class="select-none text-left">
     <div aria-hidden="true" class="overflow-hidden rounded-xl border bg-(--menu-bar) shadow-sm">
       <div class="flex h-7 items-center justify-end px-3 text-(--menu-secondary)">
         <AudioLines class="size-4" />

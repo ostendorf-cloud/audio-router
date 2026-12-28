@@ -31,7 +31,7 @@
 - `MeterPoller` calls it at about 15 Hz, off the main thread, and only while the menu or the settings window
   is visible. Each part reports itself as a `MeterClient`, and polling stops when none is left.
 - The menu shows text lines only and is polled while it tracks: `MeterMenuTracker` follows
-  `NSMenu.didBeginTrackingNotification` and `didEndTrackingNotification`, filtered to the menu with the quit item.
+  `NSMenu.didBeginTrackingNotification` and `didEndTrackingNotification`, filtered to the menu with both Routing and Settings….
   `onAppear` is not used for the menu. The bar is in Settings, driven by the window's own visibility.
 - Only one reader may poll, a second one takes intervals from the first.
 - Left and right are merged in one level, and `output` equals `tap` by construction, so the UI shows the tap.

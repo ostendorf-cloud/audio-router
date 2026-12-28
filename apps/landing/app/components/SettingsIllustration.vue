@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import {
   appText,
   aboutVersion,
@@ -18,7 +19,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div role="img" :aria-label="t('illustration.settings.alt')" class="select-none text-left">
+  <div role="img" :aria-label="t('illustration.settings.alt', { product })" class="select-none text-left">
     <WindowFrame :title="settingsWindowTitle" aria-hidden="true">
       <div class="flex flex-col gap-4 bg-(--menu-bar) p-4 text-[13px] leading-5 text-(--menu-foreground)">
         <section>

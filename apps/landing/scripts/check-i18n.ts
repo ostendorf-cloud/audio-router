@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `task check:landing-i18n`: both message files have the same keys and placeholders, every key is
-// used, every key the code names exists and no template holds fixed text. The rules are those of
-// the web app: this file reads the files of the landing page and runs them.
+// used, every key the code names exists and no template holds fixed text. Both locales must use
+// the display name in prose and omit developer tools and source build instructions.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +13,7 @@ import {
   findUndefinedKeys,
   findUnused,
   findUsage,
+  findVisitorCopy,
   flatten,
   type Finding,
   type FindingKind,
@@ -51,6 +52,7 @@ const codeFiles = (await walk(join(root, 'app'))).filter((file) => /\.(vue|ts)$/
 const sources = await Promise.all(codeFiles.map((file) => readFile(file, 'utf8')))
 
 const findings: Finding[] = [
+  ...locales.flatMap(findVisitorCopy),
   ...compareLocales(
     source,
     locales.filter((locale) => locale !== source),
@@ -66,6 +68,7 @@ codeFiles.forEach((file, index) => {
 })
 
 const titles: Record<FindingKind, string> = {
+  'visitor-copy': 'Invalid visitor copy',
   missing: 'Missing key',
   unknown: 'Key not in the source locale',
   empty: 'Empty text',

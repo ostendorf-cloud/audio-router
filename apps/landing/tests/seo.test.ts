@@ -26,6 +26,7 @@ describe('buildHead', () => {
   it('sets the language, the title and the Open Graph tags', () => {
     const head = buildHead(input)
     expect(head.htmlAttrs).toEqual({ lang: 'de-DE' })
+    expect(head.meta).toContainEqual({ property: 'og:site_name', content: 'Audio Router' })
     expect(head.title).toBe('Titel')
     expect(head.meta).toContainEqual({ name: 'description', content: 'Beschreibung' })
     expect(head.meta).toContainEqual({ property: 'og:locale', content: 'de_DE' })
@@ -63,7 +64,7 @@ describe('structured data', () => {
     })
     expect(software).toMatchObject({
       '@type': 'SoftwareApplication',
-      name: 'audio-router',
+      name: 'Audio Router',
       description: 'Beschreibung',
       url: 'https://example.com/de-DE',
       image: image.url,

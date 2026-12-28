@@ -10,9 +10,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>cloud.ostendorf.audio-router</string>
 	<key>CFBundleName</key>
-	<string>audio-router</string>
+	<string>Audio Router</string>
 	<key>CFBundleDisplayName</key>
-	<string>audio-router</string>
+	<string>Audio Router</string>
 	<key>CFBundleExecutable</key>
 	<string>audio-router</string>
 	<key>CFBundlePackageType</key>
@@ -30,6 +30,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>audio-router captures the audio of the app you choose and plays it on a channel pair of the output device you choose.</string>
+	<string>Audio Router captures the audio of the app you choose and plays it on a channel pair of the output device you choose.</string>
 </dict>
 </plist>

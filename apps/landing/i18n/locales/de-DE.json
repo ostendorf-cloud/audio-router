@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "audio-router"
+    "name": "{product}"
   },
   "a11y": {
     "skip": "Zum Inhalt springen"
@@ -15,20 +15,20 @@
     "dark": "Dunkel"
   },
   "meta": {
-    "title": "audio-router: eine macOS-App, ein Kanalpaar",
-    "description": "Mit der macOS-Menüleisten-App audio-router leitest du das Audio einer einzelnen App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts. Open Source, Apache-2.0.",
-    "imageAlt": "Das App-Symbol, daneben der Name audio-router und die Überschrift der Seite"
+    "title": "{product}: eine macOS-App, ein Kanalpaar",
+    "description": "Mit der macOS-Menüleisten-App {product} leitest du das Audio einer einzelnen App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts. Open Source, Apache-2.0.",
+    "imageAlt": "Das App-Symbol, daneben der Name {product} und die Überschrift der Seite"
   },
   "nav": {
     "label": "Hauptnavigation",
-    "home": "audio-router, zum Seitenanfang",
+    "home": "{product}, zum Seitenanfang",
     "docs": "Dokumentation",
     "repository": "Quellcode auf GitHub"
   },
   "hero": {
     "eyebrow": "macOS-Menüleisten-App",
     "title": "Eine App. Ein Kanalpaar.",
-    "lead": "audio-router leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
+    "lead": "{product} leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
     "docs": "Dokumentation",
     "repository": "Repository"
   },
@@ -54,10 +54,10 @@
   },
   "illustration": {
     "menu": {
-      "alt": "Illustration des audio-router-Menüs, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
+      "alt": "Illustration des Menüs von {product}, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
     },
     "settings": {
-      "alt": "Illustration des audio-router-Einstellungsfensters, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
+      "alt": "Illustration des Einstellungsfensters von {product}, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
     }
   },
   "features": {
@@ -85,7 +85,7 @@
     },
     "dock": {
       "title": "Kein Dock-Symbol",
-      "text": "audio-router ist eine reine Menüleisten-App und erscheint nicht im Dock."
+      "text": "{product} ist eine reine Menüleisten-App und erscheint nicht im Dock."
     }
   },
   "how": {
@@ -128,7 +128,7 @@
   },
   "cta": {
     "title": "Die erste Route anlegen",
-    "text": "Installiere audio-router mit Homebrew und folge dann den Schritten oben.",
+    "text": "Installiere {product} mit Homebrew und folge dann den Schritten oben.",
     "repository": "Quellcode ansehen"
   },
   "footer": {
@@ -148,11 +148,11 @@
   },
   "imprint": {
     "title": "Impressum",
-    "description": "Impressum der Website von audio-router."
+    "description": "Impressum der Website von {product}."
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "description": "Was die Website und die Dokumentation von audio-router speichern und verarbeiten."
+    "description": "Was die Website und die Dokumentation von {product} speichern und verarbeiten."
   },
   "legal": {
     "missing": "Für diese Installation sind keine Angaben zum Betrieb hinterlegt."

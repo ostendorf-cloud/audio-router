@@ -14,7 +14,7 @@ struct ShellSettings: View {
             MeterSettingsSection()
             LoginItemSection()
             Section("About") {
-                LabeledContent("audio-router", value: ShellAbout.version())
+                LabeledContent(appDisplayName, value: ShellAbout.version())
             }
         }
         .formStyle(.grouped)

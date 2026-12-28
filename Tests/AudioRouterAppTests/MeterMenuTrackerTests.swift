@@ -14,7 +14,7 @@ import Testing
     return (MeterMenuTracker(poller: poller), poller)
 }
 
-private let ours = ["Routing", "Settings\u{2026}", MeterMenuTracker.quitTitle]
+private let ours = ["Routing", "Settings\u{2026}"]
 private let other = ["Cut", "Copy", "Paste"]
 
 @MainActor @Suite struct MeterMenuTrackerTests {
@@ -23,11 +23,11 @@ private let other = ["Cut", "Copy", "Paste"]
         let clock = FakeMeterClock()
         let (tracker, poller) = makeTracker(source, clock)
         #expect(!poller.isPolling)
-        tracker.menuDidBeginTracking()
+        tracker.menuDidBeginTracking(itemTitles: ours)
         #expect(poller.isPolling)
         clock.fire()
         #expect(source.reads == 1)
-        tracker.menuDidEndTracking()
+        tracker.menuDidEndTracking(itemTitles: ours)
         #expect(!poller.isPolling)
         clock.fire()
         #expect(source.reads == 1)
@@ -37,9 +37,9 @@ private let other = ["Cut", "Copy", "Paste"]
         let source = MeterSource()
         let clock = FakeMeterClock()
         let (tracker, poller) = makeTracker(source, clock)
-        tracker.menuDidBeginTracking()
-        tracker.menuDidBeginTracking()
-        tracker.menuDidEndTracking()
+        tracker.menuDidBeginTracking(itemTitles: ours)
+        tracker.menuDidBeginTracking(itemTitles: ours)
+        tracker.menuDidEndTracking(itemTitles: ours)
         #expect(!poller.isPolling)
         #expect(clock.activeTimers == 0)
     }
@@ -63,8 +63,8 @@ private let other = ["Cut", "Copy", "Paste"]
         let clock = FakeMeterClock()
         let (tracker, poller) = makeTracker(source, clock)
         poller.start(.settings)
-        tracker.menuDidBeginTracking()
-        tracker.menuDidEndTracking()
+        tracker.menuDidBeginTracking(itemTitles: ours)
+        tracker.menuDidEndTracking(itemTitles: ours)
         #expect(poller.isPolling)
         poller.stop(.settings)
         #expect(!poller.isPolling)
@@ -83,7 +83,18 @@ private let other = ["Cut", "Copy", "Paste"]
         #expect(source.reads == 1)
     }
 
-    @Test func onlyTheMenuWithTheQuitItemIsOurs() {
+    @Test func bothMarkersAreRequired() {
+        let (tracker, poller) = makeTracker(MeterSource(), FakeMeterClock())
+        let incomplete: [[String]?] = [nil, [], ["Routing"], ["Settings…"], ["Quit Audio Router"]]
+        for titles in incomplete {
+            tracker.menuDidBeginTracking(itemTitles: titles)
+            #expect(!poller.isPolling)
+            tracker.menuDidBeginTracking(itemTitles: ours)
+            tracker.menuDidEndTracking(itemTitles: titles)
+            #expect(poller.isPolling)
+            tracker.menuDidEndTracking(itemTitles: ours)
+            #expect(!poller.isPolling)
+        }
         #expect(MeterMenuTracker.ownsMenu(itemTitles: ours))
         #expect(!MeterMenuTracker.ownsMenu(itemTitles: other))
         #expect(!MeterMenuTracker.ownsMenu(itemTitles: []))

@@ -4,6 +4,9 @@
 import Foundation
 import RouterCore
 
+/// SwiftPM runs without an app bundle.
+public let appDisplayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Audio Router"
+
 /// What the menu bar icon shows. One value for the whole app.
 public enum ShellStatus: Equatable, Sendable {
     /// Routing is switched off globally.
@@ -42,10 +45,10 @@ public enum ShellStatus: Equatable, Sendable {
     /// The accessibility label of the icon.
     public var label: String {
         switch self {
-        case .off: "audio-router, off"
-        case .running: "audio-router, running"
-        case .warning: "audio-router, warning"
-        case .error: "audio-router, error"
+        case .off: "\(appDisplayName), off"
+        case .running: "\(appDisplayName), running"
+        case .warning: "\(appDisplayName), warning"
+        case .error: "\(appDisplayName), error"
         }
     }
 

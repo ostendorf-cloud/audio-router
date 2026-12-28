@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import { BookOpenText } from '@lucide/vue'
 import { version } from '../../package.json'
 import { installMethods } from '../../shared/install'
@@ -24,7 +25,7 @@ const { method, choose } = useInstallMethod()
       </p>
       <h1 class="mt-6 text-4xl font-semibold tracking-tighter text-balance sm:text-6xl">{{ t('hero.title') }}</h1>
       <p class="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground text-pretty sm:text-xl">
-        {{ t('hero.lead') }}
+        {{ t('hero.lead', { product }) }}
       </p>
     </div>
 

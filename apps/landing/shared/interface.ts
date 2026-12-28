@@ -1,6 +1,8 @@
 // Copyright 2026 Simon Ostendorf
 // SPDX-License-Identifier: Apache-2.0
 
+import { product } from './product'
+
 // The interface of the app as the landing page draws it: the open menu and the settings window, in the
 // healthy state with three running routes. The page has no image of them, because an agent has no display
 // and no audio. The drawing is HTML and CSS (MenuIllustration.vue, SettingsIllustration.vue), and every
@@ -10,7 +12,7 @@
 // Sources, from the repository root:
 //   menu            Sources/AudioRouterApp/ShellMenu.swift, MeterViews.swift (MeterMenuLines),
 //                   Sources/AudioRouterAppCore/ShellState.swift (ShellRouteRow.title, ShellRowState.text),
-//                   MeterMenuTracker.swift (quitTitle)
+//                   MeterMenuTracker.swift (routingTitle, settingsTitle)
 //   settings        Sources/AudioRouterApp/ShellSettings.swift, EditorRouteList.swift, MeterViews.swift
 //                   (MeterRow, MeterBar), LoginItemSection.swift,
 //                   Sources/AudioRouterAppCore/EditorViewModel.swift (rows), EditorTypes.swift (pairLabel)
@@ -22,14 +24,14 @@ export const appText = {
   running: 'Running',
   settings: 'Settings…',
   settingsShortcut: '⌘,',
-  quit: 'Quit audio-router',
+  quit: `Quit ${product}`,
   quitShortcut: '⌘Q',
   routes: 'Routes',
   levels: 'Levels',
   startup: 'Startup',
   startAtLogin: 'Start at login',
   about: 'About',
-  appName: 'audio-router',
+  appName: product,
   edit: 'Edit',
   delete: 'Delete',
   addRoute: 'Add route…',
@@ -39,7 +41,7 @@ export const appText = {
 } as const
 
 /** The title of the settings window: the CFBundleName of Resources/Info.plist.template and "Settings". */
-export const settingsWindowTitle = 'audio-router Settings'
+export const settingsWindowTitle = `${product} Settings`
 
 export const aboutVersion = '0.1.0'
 export const deviceName = 'Audio Interface'

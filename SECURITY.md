@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-audio-router has releases since v0.1.0. It has no LTS branches. Only the latest release gets security fixes.
+The first release of Audio Router was v0.1.0. It has no LTS branches. Only the latest release gets security fixes.
 
 ## Scope
 

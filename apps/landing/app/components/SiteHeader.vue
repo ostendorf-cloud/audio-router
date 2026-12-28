@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import { BookOpenText } from '@lucide/vue'
 
 // The shared header of the library with the content of this site: the mark and the name, the
@@ -30,7 +31,7 @@ const languageLabel = computed(() =>
   <CustomSiteHeader
     v-model="choice"
     :home-to="localePath('/')"
-    :home-label="t('nav.home')"
+    :home-label="t('nav.home', { product })"
     :nav-label="t('nav.label')"
     :locales="languages"
     :language-label="languageLabel"
@@ -42,7 +43,7 @@ const languageLabel = computed(() =>
     <template #logo>
       <span class="flex items-center gap-2">
         <BrandMark />
-        {{ t('app.name') }}
+        {{ t('app.name', { product }) }}
       </span>
     </template>
     <div class="contents">

@@ -12,18 +12,17 @@ import Foundation
 ///
 /// Which menu is ours: the app cannot reach the `NSMenu` of the status item, so it passes the item
 /// titles of the menu that is tracked, and the tracker accepts it only when `ownsMenu` says so. That
-/// is a menu with the quit item of this app, `quitTitle`. A context menu or a menu of another part of
-/// the app has no such item and is ignored, for begin and for end alike.
+/// requires both the routing toggle and the settings button for begin and end alike.
 ///
 /// A begin twice and an end once leave the menu closed, because the poller keeps its clients as a set.
 @MainActor
 public final class MeterMenuTracker {
-    /// The title of the quit item. The menu and the filter share it, so they cannot drift apart.
-    public nonisolated static let quitTitle = "Quit audio-router"
+    public nonisolated static let routingTitle = "Routing"
+    public nonisolated static let settingsTitle = "Settings\u{2026}"
 
     /// True for the item titles of the menu bar menu of this app.
     public nonisolated static func ownsMenu(itemTitles: [String]) -> Bool {
-        itemTitles.contains(quitTitle)
+        itemTitles.contains(routingTitle) && itemTitles.contains(settingsTitle)
     }
 
     private let poller: MeterPoller
@@ -32,15 +31,15 @@ public final class MeterMenuTracker {
         self.poller = poller
     }
 
-    /// A menu started tracking. `itemTitles` nil means the caller already knows it is ours.
+    /// A menu started tracking. Missing titles cannot identify the menu.
     public func menuDidBeginTracking(itemTitles: [String]? = nil) {
-        guard itemTitles.map(Self.ownsMenu) ?? true else { return }
+        guard let itemTitles, Self.ownsMenu(itemTitles: itemTitles) else { return }
         poller.start(.menu)
     }
 
     /// A menu ended tracking.
     public func menuDidEndTracking(itemTitles: [String]? = nil) {
-        guard itemTitles.map(Self.ownsMenu) ?? true else { return }
+        guard let itemTitles, Self.ownsMenu(itemTitles: itemTitles) else { return }
         poller.stop(.menu)
     }
 }

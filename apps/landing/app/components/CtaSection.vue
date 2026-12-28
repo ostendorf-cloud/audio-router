@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import { Download } from '@lucide/vue'
 import { homebrewCommand } from '../../shared/install'
 
@@ -11,7 +12,7 @@ const links = useSiteLinks()
 
 <template>
   <section aria-labelledby="cta" class="band px-4 py-20 sm:px-6 sm:py-28">
-    <SectionHeading id="cta" :icon="Download" :title="t('cta.title')" :intro="t('cta.text')" />
+    <SectionHeading id="cta" :icon="Download" :title="t('cta.title')" :intro="t('cta.text', { product })" />
     <div class="mx-auto mt-10 max-w-2xl">
       <WindowFrame :title="t('install.homebrew.title')">
         <template #actions>

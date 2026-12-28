@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "audio-router"
+    "name": "{product}"
   },
   "a11y": {
     "skip": "Skip to the content"
@@ -15,20 +15,20 @@
     "dark": "Dark"
   },
   "meta": {
-    "title": "audio-router: one macOS app, one channel pair",
-    "description": "A macOS menu bar app that routes the audio of a single app to a stereo channel pair of any output device. Open source, Apache-2.0.",
-    "imageAlt": "The name audio-router and the headline of the page, next to the app icon"
+    "title": "{product}: one macOS app, one channel pair",
+    "description": "{product} is a macOS menu bar app that routes the audio of a single app to a stereo channel pair of any output device. Open source, Apache-2.0.",
+    "imageAlt": "The name {product} and the headline of the page, next to the app icon"
   },
   "nav": {
     "label": "Main",
-    "home": "audio-router, to the top of the page",
+    "home": "{product}, to the top of the page",
     "docs": "Documentation",
     "repository": "Source repository on GitHub"
   },
   "hero": {
     "eyebrow": "macOS menu bar app",
     "title": "One app. One channel pair.",
-    "lead": "Routes the audio of a single macOS app to a stereo channel pair of any output device.",
+    "lead": "{product} routes the audio of a single macOS app to a stereo channel pair of any output device.",
     "docs": "Documentation",
     "repository": "Repository"
   },
@@ -54,10 +54,10 @@
   },
   "illustration": {
     "menu": {
-      "alt": "Illustration of the audio-router menu, not a screenshot: routing on and three running routes, Spotify, Chrome and Discord, each with its live level"
+      "alt": "Illustration of the {product} menu, not a screenshot: routing on and three running routes, Spotify, Chrome and Discord, each with its live level"
     },
     "settings": {
-      "alt": "Illustration of the audio-router settings window, not a screenshot: three routes to an audio interface on channels 3,4, 5,6 and 7,8, their levels, start at login and the version"
+      "alt": "Illustration of the {product} settings window, not a screenshot: three routes to an audio interface on channels 3,4, 5,6 and 7,8, their levels, start at login and the version"
     }
   },
   "features": {
@@ -85,7 +85,7 @@
     },
     "dock": {
       "title": "No Dock icon",
-      "text": "audio-router is a menu bar app. It has no Dock icon."
+      "text": "{product} is a menu bar app. It has no Dock icon."
     }
   },
   "how": {
@@ -128,7 +128,7 @@
   },
   "cta": {
     "title": "Route your first app",
-    "text": "Install with Homebrew, then follow the steps above.",
+    "text": "Install {product} with Homebrew, then follow the steps above.",
     "repository": "View the source"
   },
   "footer": {
@@ -148,11 +148,11 @@
   },
   "imprint": {
     "title": "Imprint",
-    "description": "Imprint of the website of audio-router."
+    "description": "Imprint of the website of {product}."
   },
   "privacy": {
     "title": "Privacy policy",
-    "description": "What the website and the documentation of audio-router store and process."
+    "description": "What the website and the documentation of {product} store and process."
   },
   "legal": {
     "missing": "No operator data is set for this installation."

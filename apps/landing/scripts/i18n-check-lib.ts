@@ -17,6 +17,7 @@ export type FindingKind =
   | 'undefined-key'
   | 'family'
   | 'fixed-text'
+  | 'visitor-copy'
 
 export interface Finding {
   kind: FindingKind
@@ -255,5 +256,31 @@ export function findFixedText(file: string, source: string): Finding[] {
     for (const child of node.children ?? []) visit(child)
   }
   visit(root)
+  return findings
+}
+
+// Strip individual identifiers only. The rest of the same sentence still needs checking.
+const technicalSpans = [
+  /https?:\/\/[^\s<>"'„“”)]+/gu,
+  /\b(?:docs\.)?audio-router\.(?:de|app)\b/gu,
+  /\baudio-router-(?:<version>|\d+\.\d+\.\d+(?:-[\w.-]+)?)-arm64\.zip(?:\.sha256)?\b/gu,
+  /\bbrew (?:install|uninstall)(?: --zap)? --cask (?:ostendorf-cloud\/tap\/)?audio-router\b/gu,
+  /(?:~\/Library\/Application Support\/|cloud\.ostendorf\.)audio-router\b/gu,
+]
+const developerCopy = [
+  /\b(?:mise|task)\b/giu,
+  // Allow a short object or modifier between the verb and "from source", within one sentence.
+  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing)|install(?:ed|ing|s)?)(?:\s+(?:\{product\}|[\w-]+)){0,5}?\s+from\s+(?:the\s+)?source(?:\s+code)?\b/giu,
+  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing))\s+(?:the\s+)?source(?:\s+code)?\b/giu,
+  /\b(?:aus\s+den\s+quellen|(?:aus\s+(?:dem\s+)?|(?:bau|kompilier)(?:e|en|st|t)?\s+(?:den\s+)?)(?:quellcode|quelltext|source[ -]?code)|(?:quellcode|quelltext|source[ -]?code)\s+(?:selbst\s+)?(?:bauen|kompilieren))\b/giu,
+]
+
+export function findVisitorCopy({ name, messages }: Locale): Finding[] {
+  const findings: Finding[] = []
+  for (const [key, text] of Object.entries(messages)) {
+    const prose = technicalSpans.reduce((value, pattern) => value.replace(pattern, ' '), text)
+    const uses = [...prose.matchAll(/audio-router/giu), ...developerCopy.flatMap((pattern) => [...text.matchAll(pattern)])]
+    for (const [detail] of uses) findings.push({ kind: 'visitor-copy', where: `${name}: ${key}`, detail })
+  }
   return findings
 }

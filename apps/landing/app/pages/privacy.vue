@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import {
   cloudflarePlaceholder,
   hetznerHostingPlaceholder,
@@ -14,7 +15,7 @@ import { siteStorage } from '../legal/text'
 // Cloudflare and mail. The one text of this site is what the browser stores for it.
 const { t, locale } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
-useLegalHead('/privacy', () => t('privacy.title'), () => t('privacy.description'))
+useLegalHead('/privacy', () => t('privacy.title'), () => t('privacy.description', { product }))
 </script>
 
 <template>
