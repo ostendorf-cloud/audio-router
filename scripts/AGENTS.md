@@ -98,7 +98,7 @@ docstring with usage, environment and exit codes. `main(argv) -> int` returns th
 - The tests are `scripts/tests/test_*.py`, run by `task check:scripts-test` (`unittest`). They use no network.
   They are in `scripts/tests/` and not in `tests/`, see the deviations in `AGENTS.md`.
 
-- `wordmark.py` writes the README wordmark: `python scripts/wordmark.py audio-router --out .github/assets`.
+- `wordmark.py` writes the README wordmark: `python scripts/wordmark.py "Audio Router" --out .github/assets`.
   It comes from `ostendorf-cloud/skills`. The same two files are in `apps/docs/public`.
   `task check:wordmark` (`check_wordmark.py`) fails when a committed copy differs from what the script writes.
   The tests are `test_wordmark.py` and `test_check_wordmark.py`.

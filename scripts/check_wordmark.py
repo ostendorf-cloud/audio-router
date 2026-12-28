@@ -18,7 +18,7 @@ from pathlib import Path
 
 import wordmark
 
-NAME = "audio-router"
+NAME = "Audio Router"
 COPIES = (".github/assets", "apps/docs/public")
 
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for considering a contribution to audio-router.
+Thank you for considering a contribution to Audio Router.
 
 ## Proposing a change
 

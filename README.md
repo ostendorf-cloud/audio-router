@@ -3,7 +3,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg">
-    <img src=".github/assets/wordmark.svg" alt="audio-router" height="48">
+    <img src=".github/assets/wordmark.svg" alt="Audio Router" height="48">
   </picture>
 </h1>
 
@@ -24,18 +24,18 @@
 
 ## ✨ What it is
 
-audio-router is a menu bar app for macOS. A route sends one app to one stereo channel pair of an output device, for
+Audio Router is a menu bar app for macOS. A route sends one app to one stereo channel pair of an output device, for
 example channels 3 and 4 of a mixer. While the route runs, the app is silent on its normal output.
 
 macOS has one system output, and many apps have no output device setting of their own. Loopback is closed source,
 paid and tied to a virtual driver. BlackHole offers virtual devices only, with no per app routing, and needs a driver
-install. audio-router needs no driver: it taps the audio of the app and plays it on the channel pair.
+install. Audio Router needs no driver: it taps the audio of the app and plays it on the channel pair.
 
-Where audio-router stops: it has no cross device routing, no device input as a source and no gain per route.
+Where Audio Router stops: it has no cross device routing, no device input as a source and no gain per route.
 
 ## 📦 Install
 
-- audio-router runs on macOS only. You need an Apple silicon Mac with macOS 14.2 or later. The app is tested on
+- Audio Router runs on macOS only. You need an Apple silicon Mac with macOS 14.2 or later. The app is tested on
   macOS 27 only.
 - With Homebrew:
 
@@ -54,7 +54,7 @@ Where audio-router stops: it has no cross device routing, no device input as a s
 
 ## 🚀 Quick start
 
-1. Open audio-router. Its symbol appears in the menu bar.
+1. Open Audio Router. Its symbol appears in the menu bar.
 2. Choose Settings, then Add route.
 3. Choose the app, the destination device with a channel pair and the source pair of the app, then Save.
 4. Set the destination device as the system default output.
