@@ -85,7 +85,8 @@ private let other = ["Cut", "Copy", "Paste"]
 
     @Test func bothMarkersAreRequired() {
         let (tracker, poller) = makeTracker(MeterSource(), FakeMeterClock())
-        for titles in [["Routing"], ["Settings…"], ["Quit Audio Router"]] {
+        let incomplete: [[String]?] = [nil, [], ["Routing"], ["Settings…"], ["Quit Audio Router"]]
+        for titles in incomplete {
             tracker.menuDidBeginTracking(itemTitles: titles)
             #expect(!poller.isPolling)
             tracker.menuDidBeginTracking(itemTitles: ours)

@@ -31,15 +31,15 @@ public final class MeterMenuTracker {
         self.poller = poller
     }
 
-    /// A menu started tracking. `itemTitles` nil means the caller already knows it is ours.
+    /// A menu started tracking. Missing titles cannot identify the menu.
     public func menuDidBeginTracking(itemTitles: [String]? = nil) {
-        guard itemTitles.map(Self.ownsMenu) ?? true else { return }
+        guard let itemTitles, Self.ownsMenu(itemTitles: itemTitles) else { return }
         poller.start(.menu)
     }
 
     /// A menu ended tracking.
     public func menuDidEndTracking(itemTitles: [String]? = nil) {
-        guard itemTitles.map(Self.ownsMenu) ?? true else { return }
+        guard let itemTitles, Self.ownsMenu(itemTitles: itemTitles) else { return }
         poller.stop(.menu)
     }
 }
