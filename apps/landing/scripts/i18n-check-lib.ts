@@ -269,8 +269,10 @@ const technicalSpans = [
 ]
 const developerCopy = [
   /\b(?:mise|task)\b/giu,
-  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing))(?:\s+(?:\{product\}|audio router|the app))?\s+from\s+(?:the\s+)?source(?:\s+code)?\b/giu,
-  /\b(?:aus\s+(?:dem\s+)?(?:quellcode|quelltext|den quellen)|(?:quellcode|quelltext)\s+(?:selbst\s+)?(?:bauen|kompilieren))\b/giu,
+  // Allow a short object or modifier between the verb and "from source", within one sentence.
+  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing)|install(?:ed|ing|s)?)(?:\s+(?:\{product\}|[\w-]+)){0,5}?\s+from\s+(?:the\s+)?source(?:\s+code)?\b/giu,
+  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing))\s+(?:the\s+)?source(?:\s+code)?\b/giu,
+  /\b(?:aus\s+den\s+quellen|(?:aus\s+(?:dem\s+)?|(?:bau|kompilier)(?:e|en|st|t)?\s+(?:den\s+)?)(?:quellcode|quelltext|source[ -]?code)|(?:quellcode|quelltext|source[ -]?code)\s+(?:selbst\s+)?(?:bauen|kompilieren))\b/giu,
 ]
 
 export function findVisitorCopy({ name, messages }: Locale): Finding[] {

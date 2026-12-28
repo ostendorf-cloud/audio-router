@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `task check:landing-i18n`: both message files have the same keys and placeholders, every key is
-// used, every key the code names exists and no template holds fixed text. The rules are those of
-// the web app: this file reads the files of the landing page and runs them.
+// used, every key the code names exists and no template holds fixed text. Both locales must use
+// the display name in prose and omit developer tools and source build instructions.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -1,12 +1,12 @@
 # apps/landing
 
-The landing page of audio-router: Nuxt 4, prerendered with `nuxt generate`, served by static-server from the
+The landing page of Audio Router: Nuxt 4, prerendered with `nuxt generate`, served by static-server from the
 image `build/landing`. It follows `ostendorf-cloud/static-server` `apps/landing`.
 
 ## Layout
 
 - `shared/` holds the pure parts: `settings.ts` (addresses), `install.ts` (install methods as data),
-  `seo.ts`, `og.ts`, `interface.ts` (the demo state and the app texts of the illustration).
+  `product.ts` (display name), `seo.ts`, `og.ts`, `interface.ts` (the demo state and the app texts of the illustration).
 - `app/` holds the page. Library components of `@ostendorf-cloud/ui`, Tailwind for layout only, no `<style>` block.
   Colors live in `app/assets/css/landing.css`. The contrast of each pair is noted there. The token blocks equal
   those of `apps/docs/app/assets/css/main.css`, a test compares them.
@@ -41,6 +41,7 @@ image `build/landing`. It follows `ostendorf-cloud/static-server` `apps/landing`
 
 ## Rules
 
+- `check:landing-i18n` rejects the old product spelling in prose, mise, Task and source build instructions.
 - The page says nothing the README and the English getting started pages in `docs/` do not.
   A "not verified" mark leaves the page in the same pull request
   as in the README. `tests/content.test.ts` checks the marks, the release facts and the requirements.

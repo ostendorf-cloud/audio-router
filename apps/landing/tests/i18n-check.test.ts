@@ -194,6 +194,8 @@ describe.each(['en-US', 'de-DE'])('visitor text in %s', (name) => {
   it.each([
     '(https://audio-router.de)–audio-router', 'audio-router.appName', 'Open audio-router', 'Audio-Router-Menü', 'mise install', 'Use MiSe', 'TASK', 'task build',
     'Build {product} from source', 'Compile Audio Router from source', 'Build the app from source',
+    'Build it from source', 'Build the project from source', 'Compile it yourself from source',
+    'Install from source', 'Compile the source code', 'kompiliere den Quellcode', 'aus dem Source-Code bauen',
     'den Quellcode selbst kompilieren', 'aus dem Quellcode bauen', 'build from source', 'Building from the source code', 'aus dem Quellcode kompilieren',
     'aus dem Quelltext bauen', 'https://audio-router.de and audio-router', 'audio-router.app und audio-router',
   ])('reports the key and use in %s even if translations agree', (text) => {
@@ -206,6 +208,7 @@ describe.each(['en-US', 'de-DE'])('visitor text in %s', (name) => {
 
   it.each([
     'Audio Router is Open Source', 'promise, tasks, multitasking', '/Applications/audio-router.app',
+    'View the source', 'Du darfst den Quellcode nutzen', 'Install the app. View the source code.',
     'brew install --cask ostendorf-cloud/tap/audio-router', 'audio-router-<version>-arm64.zip.sha256',
     'audio-router-0.1.0-arm64.zip', 'audio-router.de and docs.audio-router.de',
     'https://github.com/ostendorf-cloud/audio-router',
