@@ -4,6 +4,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { findVisitorCopy } from '../scripts/i18n-check-lib'
 
 const port = Number(process.env.LANDING_E2E_PORT ?? 4281)
 
@@ -178,12 +179,12 @@ test('asks no other origin for anything', async ({ page }) => {
 // texts of the app inside, in both color modes and at both widths. The sideways scroll test below covers them.
 const illustrations = {
   'en-US': {
-    menu: /^Illustration of the audio-router menu, not a screenshot/,
-    settings: /^Illustration of the audio-router settings window, not a screenshot/,
+    menu: /^Illustration of the Audio Router menu, not a screenshot/,
+    settings: /^Illustration of the Audio Router settings window, not a screenshot/,
   },
   'de-DE': {
-    menu: /^Illustration des audio-router-Menüs, kein Screenshot/,
-    settings: /^Illustration des audio-router-Einstellungsfensters, kein Screenshot/,
+    menu: /^Illustration des Audio Router-Menüs, kein Screenshot/,
+    settings: /^Illustration des Audio Router-Einstellungsfensters, kein Screenshot/,
   },
 }
 for (const locale of ['en-US', 'de-DE'] as const) {
@@ -200,7 +201,7 @@ for (const locale of ['en-US', 'de-DE'] as const) {
         await menu.scrollIntoViewIfNeeded()
         await expect(menu).toBeVisible()
         await expect(menu.getByText('Spotify: Running')).toBeVisible()
-        await expect(menu.getByText('Quit audio-router')).toBeVisible()
+        await expect(menu.getByText('Quit Audio Router')).toBeVisible()
         await settings.scrollIntoViewIfNeeded()
         await expect(settings).toBeVisible()
         await expect(settings.getByText('Add route…')).toBeVisible()
@@ -232,3 +233,34 @@ for (const width of widths) {
     })
   }
 }
+
+// Read the prerendered selectors before language detection can redirect the browser.
+test.describe('visitor copy', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const prefix of ['', '/en-US', '/de-DE']) {
+    for (const suffix of ['', '/privacy', '/imprint']) {
+      const path = prefix + suffix || '/'
+      test(path, async ({ page }) => {
+        await page.goto(path)
+        const title = await page.title()
+        const text = await page.locator('body').innerText()
+        const attributes = await page.locator('[aria-label], [title], [alt], meta[content]').evaluateAll((nodes) =>
+          nodes.flatMap((node) => ['aria-label', 'title', 'alt', 'content'].map((key) => node.getAttribute(key) ?? '')),
+        )
+        const copy = [title, text, ...attributes].join('\n')
+        expect(copy).not.toContain('{product}')
+        expect(findVisitorCopy({ name: path, messages: { copy } })).toEqual([])
+        if (prefix || !suffix) {
+          expect(title).toContain('Audio Router')
+          expect(text).toContain('Audio Router')
+        } else {
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+        }
+        if (prefix) {
+          await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Audio Router/)
+          await expect(page.getByRole('link', { name: /^Audio Router, / })).toBeVisible()
+        }
+      })
+    }
+  }
+})

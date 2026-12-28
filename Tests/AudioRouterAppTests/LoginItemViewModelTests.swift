@@ -64,6 +64,7 @@ struct LoginItemViewModelTests {
         #expect(model.isOn)
         #expect(model.showsSettingsLink)
         #expect(model.message?.contains("likely") == true)
+        #expect(model.message?.contains("Allow Audio Router in Login Items") == true)
         model.openSystemSettings()
         #expect(service.calls.last == "openSystemSettings")
     }

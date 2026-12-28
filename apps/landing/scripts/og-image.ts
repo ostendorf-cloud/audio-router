@@ -1,6 +1,8 @@
 // Copyright 2026 Simon Ostendorf
 // SPDX-License-Identifier: Apache-2.0
 
+import { product } from '../shared/product.ts'
+
 // `pnpm --filter @audio-router/landing exec node scripts/og-image.ts`: makes the picture for link
 // previews, one for each language.
 //
@@ -61,7 +63,7 @@ function svg(title: string): string {
 <rect width="${ogWidth}" height="${ogHeight}" fill="url(#glow-blue)"/>
 <rect width="${ogWidth}" height="${ogHeight}" fill="url(#glow-teal)"/>
 <g transform="translate(60 44) scale(0.1)"><path fill="url(#body)" d="M360 100 H664 C864 100 924 160 924 360 V664 C924 864 864 924 664 924 H360 C160 924 100 864 100 664 V360 C100 160 160 100 360 100 Z"/><g transform="translate(512 512) scale(40) translate(-8 -7.5)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7.5 C1.75 7.5 2 5.5 2.75 5.5 C3.5 5.5 3.75 9.5 4.5 9.5 C5.25 9.5 5.5 7.5 6.25 7.5 H7.5"/><path d="M7.5 7.5 C9.5 7.5 9.75 4.25 11.75 4.25 H15"/><path d="M7.5 7.5 C9.5 7.5 9.75 10.75 11.75 10.75 H15"/></g></g>
-<text x="170" y="112" font-size="40" font-weight="700" fill="${blue}">audio-router</text>
+<text x="170" y="112" font-size="40" font-weight="700" fill="${blue}">${escape(product)}</text>
 ${titleLines}
 <text x="72" y="560" font-size="30" fill="${muted}">Apache-2.0</text>
 </svg>`

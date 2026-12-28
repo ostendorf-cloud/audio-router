@@ -134,3 +134,10 @@ private let video = ShellSamples.video
         #expect(ShellAbout.version(info: ["ARFullVersion": ""]) == ShellAbout.developmentVersion)
     }
 }
+
+@Test func statusLabelsIncludeTheDisplayName() {
+    #expect(ShellStatus.off.label == "Audio Router, off")
+    #expect(ShellStatus.running.label == "Audio Router, running")
+    #expect(ShellStatus.warning.label == "Audio Router, warning")
+    #expect(ShellStatus.error.label == "Audio Router, error")
+}

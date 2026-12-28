@@ -12,7 +12,7 @@ struct ShellMenu: View {
 
     var body: some View {
         Toggle(
-            "Routing",
+            MeterMenuTracker.routingTitle,
             isOn: Binding(
                 get: { model.isOn },
                 set: { on in Task { await model.setGlobalOn(on) } }))
@@ -32,12 +32,12 @@ struct ShellMenu: View {
         Divider()
         // An accessory app is not active, so the settings window would open behind other windows.
         // A gesture on a SettingsLink does not fire inside a menu, so a button activates the app first.
-        Button("Settings\u{2026}") {
+        Button(MeterMenuTracker.settingsTitle) {
             NSApp.activate()
             openSettings()
         }
         .keyboardShortcut(",")
-        Button(MeterMenuTracker.quitTitle) {
+        Button("Quit \(appDisplayName)") {
             NSApplication.shared.terminate(nil)
         }
         .keyboardShortcut("q")

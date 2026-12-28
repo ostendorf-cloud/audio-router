@@ -49,7 +49,7 @@ public final class LoginItemViewModel {
         // The approval hint wins over an error, because it comes with the button to Login Items.
         switch status {
         case .requiresApproval:
-            return "Approval is likely needed. Allow audio-router in Login Items in System Settings."
+            return "Approval is likely needed. Allow \(appDisplayName) in Login Items in System Settings."
         case .notFound:
             return errorMessage ?? "The login item was not found. It likely works only from the /Applications folder."
         case .notRegistered, .enabled:

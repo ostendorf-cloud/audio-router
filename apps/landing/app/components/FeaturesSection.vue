@@ -1,6 +1,7 @@
 <!-- Copyright 2026 Simon Ostendorf -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
+import { product } from '../../shared/product'
 import { Activity, AudioLines, History, PanelTop, Split, VolumeX } from '@lucide/vue'
 
 // What the app does, one card for each. The text is the text of the README.
@@ -26,7 +27,7 @@ const features = [
             <h3 class="mt-2 text-lg leading-snug font-semibold">{{ t(`features.${feature.key}.title`) }}</h3>
           </UiCardHeader>
           <UiCardContent>
-            <p class="text-muted-foreground">{{ t(`features.${feature.key}.text`) }}</p>
+            <p class="text-muted-foreground">{{ t(`features.${feature.key}.text`, { product }) }}</p>
           </UiCardContent>
         </UiCard>
       </li>

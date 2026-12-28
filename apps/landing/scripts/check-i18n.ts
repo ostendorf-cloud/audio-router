@@ -13,6 +13,7 @@ import {
   findUndefinedKeys,
   findUnused,
   findUsage,
+  findVisitorCopy,
   flatten,
   type Finding,
   type FindingKind,
@@ -51,6 +52,7 @@ const codeFiles = (await walk(join(root, 'app'))).filter((file) => /\.(vue|ts)$/
 const sources = await Promise.all(codeFiles.map((file) => readFile(file, 'utf8')))
 
 const findings: Finding[] = [
+  ...locales.flatMap(findVisitorCopy),
   ...compareLocales(
     source,
     locales.filter((locale) => locale !== source),
@@ -66,6 +68,7 @@ codeFiles.forEach((file, index) => {
 })
 
 const titles: Record<FindingKind, string> = {
+  'visitor-copy': 'Invalid visitor copy',
   missing: 'Missing key',
   unknown: 'Key not in the source locale',
   empty: 'Empty text',

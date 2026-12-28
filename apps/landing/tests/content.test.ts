@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { appText, deviceName, demoRoutes, floorDBFS, settingsWindowTitle } from '../shared/interface'
+import { product } from '../shared/product'
 import { requirements } from '../shared/install'
 import { ogHeight, ogName, ogWidth } from '../shared/og'
 import { locales } from '../shared/settings'
@@ -23,7 +24,7 @@ const at = (data: Messages, path: string): string => {
   let value: unknown = data
   for (const part of path.split('.')) value = (value as Messages | undefined)?.[part]
   if (typeof value !== 'string') throw new Error(`the key ${path} is missing`)
-  return value
+  return value.replaceAll('{product}', product)
 }
 
 /** The size of a PNG file, read from its header. */
@@ -134,12 +135,20 @@ function swiftSource(): string {
         .map((file) => read(`${directory}/${file}`)),
     )
     .join('\n')
+    .replaceAll('\\(appDisplayName)', product)
     .replaceAll('\\u{2026}', '…')
 }
 
 // The menu and the settings window are drawn in the page, not shown as image files: an agent has no display
 // and no audio. The drawing says what the app says, so each fixed text must be in the Swift files.
 describe('the illustration of the interface', () => {
+  it('uses the display name for the brand and page title', () => {
+    for (const locale of locales) {
+      expect(at(messages(locale), 'app.name')).toBe('Audio Router')
+      expect(at(messages(locale), 'meta.title')).toMatch(/^Audio Router:/)
+    }
+  })
+
   it('spells only texts that the Swift files of the app contain', () => {
     const source = swiftSource()
     // The shortcuts are the keyboardShortcut calls of ShellMenu.swift, and the window title is the CFBundleName.
@@ -149,8 +158,13 @@ describe('the illustration of the interface', () => {
     }
     expect(source).toContain('.keyboardShortcut(",")')
     expect(source).toContain('.keyboardShortcut("q")')
-    expect(read('../../../Resources/Info.plist.template')).toContain('<string>audio-router</string>')
-    expect(settingsWindowTitle).toBe('audio-router Settings')
+    const plist = read('../../../Resources/Info.plist.template')
+    expect(plist).toMatch(/<key>CFBundleName<\/key>\s*<string>Audio Router<\/string>/)
+    expect(plist).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>Audio Router<\/string>/)
+    expect(source).toContain('LabeledContent(appDisplayName,')
+    expect(appText.quit).toBe('Quit Audio Router')
+    expect(appText.appName).toBe('Audio Router')
+    expect(settingsWindowTitle).toBe('Audio Router Settings')
   })
 
   it('shows three running routes on distinct channel pairs, with levels in range', () => {
