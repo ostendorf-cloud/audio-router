@@ -261,7 +261,7 @@ export function findFixedText(file: string, source: string): Finding[] {
 
 // Strip individual identifiers only. The rest of the same sentence still needs checking.
 const technicalSpans = [
-  /https?:\/\/[^\s<>"'„“”]+/gu,
+  /https?:\/\/[^\s<>"'„“”)]+/gu,
   /\b(?:docs\.)?audio-router\.(?:de|app)\b/gu,
   /\baudio-router-(?:<version>|\d+\.\d+\.\d+(?:-[\w.-]+)?)-arm64\.zip(?:\.sha256)?\b/gu,
   /\bbrew (?:install|uninstall)(?: --zap)? --cask (?:ostendorf-cloud\/tap\/)?audio-router\b/gu,
@@ -269,8 +269,8 @@ const technicalSpans = [
 ]
 const developerCopy = [
   /\b(?:mise|task)\b/giu,
-  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing))\s+from\s+(?:the\s+)?source(?:\s+code)?\b/giu,
-  /\baus\s+(?:dem\s+)?(?:quellcode|quelltext|den quellen)\b/giu,
+  /\b(?:build(?:ing|s)?|built|compil(?:e[ds]?|ing))(?:\s+(?:\{product\}|audio router|the app))?\s+from\s+(?:the\s+)?source(?:\s+code)?\b/giu,
+  /\b(?:aus\s+(?:dem\s+)?(?:quellcode|quelltext|den quellen)|(?:quellcode|quelltext)\s+(?:selbst\s+)?(?:bauen|kompilieren))\b/giu,
 ]
 
 export function findVisitorCopy({ name, messages }: Locale): Finding[] {

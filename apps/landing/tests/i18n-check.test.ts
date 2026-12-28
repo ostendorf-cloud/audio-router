@@ -192,8 +192,9 @@ describe('findFixedText', () => {
 
 describe.each(['en-US', 'de-DE'])('visitor text in %s', (name) => {
   it.each([
-    'Open audio-router', 'Audio-Router-Menü', 'mise install', 'Use MiSe', 'TASK', 'task build',
-    'build from source', 'Building from the source code', 'aus dem Quellcode kompilieren',
+    '(https://audio-router.de)–audio-router', 'audio-router.appName', 'Open audio-router', 'Audio-Router-Menü', 'mise install', 'Use MiSe', 'TASK', 'task build',
+    'Build {product} from source', 'Compile Audio Router from source', 'Build the app from source',
+    'den Quellcode selbst kompilieren', 'aus dem Quellcode bauen', 'build from source', 'Building from the source code', 'aus dem Quellcode kompilieren',
     'aus dem Quelltext bauen', 'https://audio-router.de and audio-router', 'audio-router.app und audio-router',
   ])('reports the key and use in %s even if translations agree', (text) => {
     const messages = flatten({ hero: { lead: text } })
