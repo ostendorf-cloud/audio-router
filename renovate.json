@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>ostendorf-cloud/skills//renovate/default"],
+  "helm-values": {
+    "ignorePaths": ["charts/audio-router/values.yaml"]
+  },
   "customManagers": [
     {
       "description": "The image of helm test in values.yaml: repository, tag and digest on separate keys.",
