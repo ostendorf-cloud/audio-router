@@ -22,7 +22,6 @@ builds static files into `.output/public`. Rules for the pages: the skills `docs
   language. It also removes the default prefix `/en-US`. When duxt handles both, remove the plugin and run
   `task check:docs-e2e` to confirm that the navigation stays in one language and the prefix disappears.
 - `check:docs-e2e` runs in CI only. Set `DOCS_E2E_PORT` to move its two consecutive ports.
-  Never run it alongside `check:docs-test` or `task check`. The robots test writes its own build into `.output`.
 - Develop with `pnpm --filter @audio-router/docs exec nuxt dev`, it serves on `127.0.0.1:3100`.
 - `docs/04.reference/4.prototype-findings.md` is a template the owner fills from a real Mac. Never fill it with guesses.
 - `docs/05.operations/1.hardware-checklist.md` is what the owner runs on a real Mac before a release.
