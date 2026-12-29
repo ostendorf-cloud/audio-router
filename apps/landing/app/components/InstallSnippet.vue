@@ -3,7 +3,7 @@
 <script setup lang="ts">
 import { installCommands, type InstallMethod } from '../../shared/install'
 
-// The commands of one way to install, in a window with a copy button. The caller says the title.
+// The checksum template needs a release version before it can run.
 const props = defineProps<{ method: InstallMethod; title: string }>()
 const { t } = useI18n()
 const text = computed(() => installCommands[props.method].join('\n'))
@@ -12,7 +12,7 @@ const text = computed(() => installCommands[props.method].join('\n'))
 <template>
   <WindowFrame :title="title">
     <template #actions>
-      <CopyButton :text="text" :label="t('copy.label', { name: title })" />
+      <CopyButton v-if="method === 'homebrew'" :text="text" :label="t('copy.label', { name: title })" />
     </template>
     <pre
       class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:p-5"

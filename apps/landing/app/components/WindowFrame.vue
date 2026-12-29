@@ -9,7 +9,7 @@ defineProps<{ title?: string }>()
 
 <template>
   <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
-    <div class="flex items-center gap-3 border-b bg-muted/60 py-1.5 pr-2 pl-4">
+    <div class="flex flex-wrap items-center gap-3 border-b bg-muted/60 py-1.5 pr-2 pl-4">
       <span class="flex gap-1.5" aria-hidden="true">
         <span class="size-2.5 rounded-full bg-muted-foreground/30" />
         <span class="size-2.5 rounded-full bg-muted-foreground/30" />
