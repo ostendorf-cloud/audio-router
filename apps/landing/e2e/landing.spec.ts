@@ -96,6 +96,7 @@ for (const locale of locales) {
           timeout: 1000,
         })
       }).toPass({ timeout: 15_000 })
+      await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0)
       const command = page.getByText('shasum -a 256 -c audio-router-<version>-arm64.zip.sha256')
       await expect(command).toHaveCount(1)
       await expect(command).toBeVisible()
@@ -263,4 +264,29 @@ test.describe('visitor copy', () => {
       })
     }
   }
+})
+
+test('reports a blocked clipboard write after a successful copy', async ({ page }) => {
+  await page.addInitScript(() => {
+    let writes = 0
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: async () => {
+        if (++writes === 2) throw new DOMException('Clipboard blocked', 'NotAllowedError')
+      },
+    })
+  })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.goto('/en-US', { waitUntil: 'networkidle' })
+  const copy = page.getByRole('button', { name: 'Copy the command: Homebrew' }).first()
+  await copy.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Could not copy' })).toBeVisible()
+  await expect(copy).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Could not copy' })).toHaveCount(0)
 })

@@ -50,7 +50,8 @@
   },
   "copy": {
     "label": "Copy the command: {name}",
-    "done": "Copied"
+    "done": "Copied",
+    "failed": "Could not copy"
   },
   "illustration": {
     "menu": {
