@@ -34,7 +34,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     <CircleAlert v-else-if="status === 'failed'" aria-hidden="true" />
     <Copy v-else aria-hidden="true" />
   </UiButton>
-  <span :class="status === 'failed' ? 'text-xs text-muted-foreground' : 'sr-only'" role="status">
+  <span :class="status === 'failed' ? 'basis-full text-xs text-muted-foreground' : 'sr-only'" role="status">
     {{ status === 'done' ? t('copy.done') : status === 'failed' ? t('copy.failed') : '' }}
   </span>
 </template>

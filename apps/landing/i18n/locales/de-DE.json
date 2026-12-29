@@ -51,7 +51,7 @@
   "copy": {
     "label": "Befehl kopieren: {name}",
     "done": "Kopiert",
-    "failed": "Kopieren fehlgeschlagen"
+    "failed": "Der Befehl wurde nicht kopiert. Markiere ihn und kopiere ihn von Hand."
   },
   "illustration": {
     "menu": {

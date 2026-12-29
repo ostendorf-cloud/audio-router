@@ -266,27 +266,45 @@ test.describe('visitor copy', () => {
   }
 })
 
-test('reports a blocked clipboard write after a successful copy', async ({ page }) => {
-  await page.addInitScript(() => {
-    let writes = 0
-    Object.defineProperty(navigator.clipboard, 'writeText', {
-      value: async () => {
-        if (++writes === 2) throw new DOMException('Clipboard blocked', 'NotAllowedError')
-      },
+const clipboardCases = [
+  {
+    locale: 'en-US',
+    label: 'Copy the command: Homebrew',
+    copied: 'Copied',
+    recovery: 'Could not copy the command. Select it and copy it manually.',
+  },
+  {
+    locale: 'de-DE',
+    label: 'Befehl kopieren: Homebrew',
+    copied: 'Kopiert',
+    recovery: 'Der Befehl wurde nicht kopiert. Markiere ihn und kopiere ihn von Hand.',
+  },
+]
+
+for (const { locale, label, copied, recovery } of clipboardCases) {
+  test(`explains how to recover from a blocked clipboard write in ${locale}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      let writes = 0
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        value: async () => {
+          if (++writes === 2) throw new DOMException('Clipboard blocked', 'NotAllowedError')
+        },
+      })
     })
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.setViewportSize({ width: 320, height: 680 })
+    await page.goto(`/${locale}`, { waitUntil: 'networkidle' })
+    const copy = page.getByRole('button', { name: label }).first()
+    const status = copy.locator('..').getByRole('status')
+    await copy.focus()
+    await page.keyboard.press('Enter')
+    await expect(status).toHaveText(copied)
+    await page.keyboard.press('Enter')
+    await expect(status).toHaveText(recovery)
+    await expect(status).toBeVisible()
+    await expect(copy).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(status).toHaveText(copied)
+    await expect(copy).toBeFocused()
   })
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.setViewportSize({ width: 320, height: 680 })
-  await page.goto('/en-US', { waitUntil: 'networkidle' })
-  const copy = page.getByRole('button', { name: 'Copy the command: Homebrew' }).first()
-  await copy.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toBeVisible()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toHaveCount(0)
-  await expect(page.getByRole('status').filter({ hasText: 'Could not copy' })).toBeVisible()
-  await expect(copy).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('status').filter({ hasText: /^Copied$/ })).toBeVisible()
-  await expect(page.getByRole('status').filter({ hasText: 'Could not copy' })).toHaveCount(0)
-})
+}

@@ -51,7 +51,7 @@
   "copy": {
     "label": "Copy the command: {name}",
     "done": "Copied",
-    "failed": "Could not copy"
+    "failed": "Could not copy the command. Select it and copy it manually."
   },
   "illustration": {
     "menu": {
