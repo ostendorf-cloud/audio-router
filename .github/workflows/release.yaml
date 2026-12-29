@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: Mint a release app token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.GH_APP_RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_RELEASE_PRIVATE_KEY }}
@@ -44,6 +44,6 @@ jobs:
           fetch-depth: 0
 
       - name: Tag and release every merged release pull request
-        uses: ostendorf-cloud/release-me/action@57ee03933d0564f6c094448ccff32ef97ff69f5d  # v0.7.0
+        uses: ostendorf-cloud/release-me/action@2a683ddaad360e964727ca25edf0a9123dbeb007  # v0.8.0
         with:
           token: ${{ steps.app-token.outputs.token }}
