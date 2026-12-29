@@ -49,24 +49,47 @@ DOCS = "localhost/audio-router-docs:local"
 LANDING = "localhost/audio-router-landing:local"
 
 
-def test_image_of(values: str) -> str:
+def test_image_of(path: Path) -> str:
     """Reads the pinned image of `helm test` from the chart's top-level testImage block."""
-    block = re.search(r"^testImage:[ \t]*(?:#.*)?\n((?:[ \t#][^\n]*\n?|\n)*)", values, re.MULTILINE)
-    fields = {
-        key: value
-        for key, _, value in re.findall(
-            r"""^  (repository|tag|digest):[ \t]*(["']?)([^"'\s#]+)\2(?:[ \t]+#.*)?[ \t]*$""",
-            block.group(1) if block else "",
-            re.MULTILINE,
-        )
-    }
+    values = path.read_text(encoding="utf-8")
+    block = re.search(
+        r"^testImage:[ \t]*(?:#.*)?(?:\n|$)((?:[ \t#][^\n]*\n?|\n)*)", values, re.MULTILINE
+    )
+    block_line = values.count("\n", 0, block.start()) + 1 if block else 1
+    fields: dict[str, str] = {}
+    lines: dict[str, int] = {}
+    for line, text in enumerate(block.group(1).splitlines() if block else [], block_line + 1):
+        field = re.fullmatch(r"  (repository|tag|digest):(.*)", text)
+        if field:
+            key, raw = field.groups()
+            scalar = re.fullmatch(r"""[ \t]*(["']?)([^"'\s#]+)\1(?:[ \t]+#.*)?[ \t]*""", raw)
+            fields[key] = scalar[2] if scalar else ""
+            lines[key] = line
+
     repository, tag, digest = (fields.get(key, "") for key in ("repository", "tag", "digest"))
-    if not re.fullmatch(r"(?:[a-z0-9.-]+(?::[0-9]+)?/)?[a-z0-9]+(?:[._/-]+[a-z0-9]+)*", repository):
-        raise ValueError("testImage.repository needs an image repository")
-    if not re.fullmatch(r"[\w][\w.-]{0,127}", tag, re.ASCII):
-        raise ValueError("testImage.tag needs a valid image tag")
-    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
-        raise ValueError("testImage.digest needs sha256: followed by 64 lowercase hex digits")
+    components = repository.split("/")
+    registry_valid = True
+    if len(components) > 1 and ":" in components[0]:
+        host, _, port = components.pop(0).partition(":")
+        registry_valid = bool(re.fullmatch(r"[0-9]+", port)) and all(
+            re.fullmatch(r"[a-z0-9]+(?:-+[a-z0-9]+)*", label) for label in host.split(".")
+        )
+    repository_valid = registry_valid and all(
+        re.fullmatch(r"[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*", component)
+        for component in components
+    )
+    for field, valid, requirement in (
+        ("repository", repository_valid, "an image repository"),
+        ("tag", re.fullmatch(r"[\w][\w.-]{0,127}", tag, re.ASCII), "a valid image tag"),
+        (
+            "digest",
+            re.fullmatch(r"sha256:[0-9a-f]{64}", digest),
+            "sha256: followed by 64 lowercase hex digits",
+        ),
+    ):
+        if not valid:
+            line = lines.get(field, block_line)
+            raise ValueError(f"{path}:{line}: testImage.{field} needs {requirement}")
     return f"{repository}:{tag}@{digest}"
 
 
@@ -447,12 +470,11 @@ def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", default="podman")
     args = parser.parse_args(argv)
-    values = CHART / "values.yaml"
     try:
         # The policy probe uses the same image that helm test already pulled.
-        test_image = test_image_of(values.read_text(encoding="utf-8"))
+        test_image = test_image_of(CHART / "values.yaml")
     except (OSError, ValueError) as error:
-        print(f"chart install: {values}: {error}", file=sys.stderr)
+        print(f"chart install: {error}", file=sys.stderr)
         return 1
     for command in build_commands(args.engine):
         run(command)

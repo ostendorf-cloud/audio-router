@@ -142,7 +142,8 @@ class Policy(unittest.TestCase):
         digest = "a" * 64
         updated_digest = "b" * 64
         values = (
-            "testImage:\n  repository: curlimages/curl\n  # The Helm test tag.\n"
+            "testImage:\n  repository: registry.example:5000/curlimages/curl\n"
+            "  # The Helm test tag.\n"
             f'  tag: "8.24.0"\n  digest: "sha256:{digest}"\n'
         )
         with (
@@ -169,32 +170,37 @@ class Policy(unittest.TestCase):
                     ]
                     self.assertEqual(
                         command[command.index("--image") + 1],
-                        f"curlimages/curl:{tag}@sha256:{expected_digest}",
+                        f"registry.example:5000/curlimages/curl:{tag}@sha256:{expected_digest}",
                     )
                     self.assertIn(":3000/healthz", command[-1])
                     self.assertIn("-metrics.audio-router:9091/metrics", command[-1])
 
     def test_invalid_pins_fail_before_running_commands(self) -> None:
-        prefix = 'testImage:\n  repository: curlimages/curl\n  tag: "8.24.0"\n'
+        prefix = '# Helm image\ntestImage:\n  repository: curlimages/curl\n  tag: "8.24.0"\n'
         digest = "a" * 64
+        pinned = prefix + f'  digest: "sha256:{digest}"\n'
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(chart_install, "CHART", Path(tmp)),
             patch.object(chart_install, "run") as run,
         ):
-            for contents, field in (
-                (prefix.replace("curlimages/curl", "curlimages/curl:8"), "repository"),
-                (prefix.replace("8.24.0", "invalid:tag"), "tag"),
-                (prefix + f'otherImage:\n  digest: "sha256:{digest}"\n', "digest"),
-                (prefix + f'  digest: "sha256:sha256:{digest}"\n', "digest"),
+            for contents, field, line in (
+                (pinned.replace("curlimages/curl", "curlimages//curl"), "repository", 3),
+                (pinned.replace("curlimages/curl", "curlimages/curl:8"), "repository", 3),
+                (pinned.replace("8.24.0", "invalid:tag"), "tag", 4),
+                (pinned.replace("8.24.0", ""), "tag", 4),
+                (prefix + f'otherImage:\n  digest: "sha256:{digest}"\n', "digest", 2),
+                (pinned.replace("sha256:", "sha256:sha256:"), "digest", 5),
+                ("# Helm image\ntestImage:", "repository", 2),
             ):
                 with (
                     self.subTest(contents=contents),
                     contextlib.redirect_stderr(io.StringIO()) as err,
                 ):
-                    (Path(tmp) / "values.yaml").write_text(contents, encoding="utf-8")
+                    values = Path(tmp) / "values.yaml"
+                    values.write_text(contents, encoding="utf-8")
                     self.assertEqual(chart_install.main([]), 1)
-                    self.assertIn(f"values.yaml: testImage.{field}", err.getvalue())
+                    self.assertIn(f"{values}:{line}: testImage.{field}", err.getvalue())
                     run.assert_not_called()
 
     def test_an_open_site_and_blocked_metrics_are_no_finding(self) -> None:
