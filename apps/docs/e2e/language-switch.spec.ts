@@ -16,7 +16,7 @@ async function navigation(page: Page) {
     )
   return {
     sidebar: await read('nav[data-duxt-sidebar] a:not([target])'),
-    breadcrumb: await read('nav[data-slot="breadcrumb"] li'),
+    breadcrumb: await read('nav[data-slot="breadcrumb"] :is(a, [aria-current="page"])'),
     neighbors: await read('main nav[aria-label] > a'),
   }
 }
