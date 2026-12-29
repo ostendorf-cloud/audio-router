@@ -14,8 +14,8 @@
 - `release-me.yaml` (repository root) lists in `files` the chart and `apps/landing/package.json`, which a release
   raises. The Swift app takes its version from the git tag. `signoff` signs off the release commit.
 - `release.yaml` builds and publishes no binary.
-- The jobs `chart-lint`, `chart-unittest`, `chart-kubeconform`, `chart-docs`, `chart-install` and `docs-image` of
-  `check.yaml` are not required on `main` until `infrastructure` adds them to the ruleset.
+- The jobs `chart-lint`, `chart-unittest`, `chart-kubeconform`, `chart-docs`, `chart-install`, `docs-e2e` and
+  `docs-image` of `check.yaml` are not required on `main` until `infrastructure` adds them to the ruleset.
 - `renovate.json` holds the whole Renovate config. `renovate-config` validates it with a pinned `renovate`.
   There is no `renovate.yaml`, the Renovate app runs it.
 - Local builds, the `bundle` CI job and a manual dry run of `app-release.yaml` are signed ad hoc,
@@ -63,9 +63,8 @@
 - `dependency-review` is the one job without a task.
 - `scorecard.yaml` runs on `main` and weekly and uploads the SARIF result to code scanning.
 - `bundle:verify` keeps its name, because `app-release.yaml` calls it.
-- The jobs `docs-build`, `docs-i18n`, `docs-lint`, `docs-links`, `docs-test`, `docs-typecheck` and `wordmark` each run
-  the task `check:<name>` of the same name (`docs-build` runs `check:docs-build`). They build the docs site and deploy
-  nothing.
+- `docs-build`, `docs-e2e`, `docs-i18n`, `docs-lint`, `docs-links`, `docs-test`, `docs-typecheck` and `wordmark`
+  each run `check:<name>` of the same name. They build the docs site and deploy nothing.
 
 ## sites-release.yaml
 

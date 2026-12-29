@@ -53,8 +53,8 @@ job. `task --list` shows them. The commit checks read `origin/main..HEAD`, `BASE
 `check:commit-signatures` asks GitHub and does nothing outside a pull request.
 `swift build` and `swift test` share `.build`. SwiftPM serializes them with its own lock, so parallel runs are safe.
 `check:agents-md` fails when an `AGENTS.md` has more than 120 lines (`scripts/check_agents_md.py`).
-`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:*-image` and `check:chart-install` are CI only.
-The other `check:landing-*` and `check:docs-*` tasks need Node and pnpm from `mise.toml`.
+`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:docs-e2e`, `check:*-image` and `check:chart-install`
+run in CI only. The other `check:landing-*` and `check:docs-*` tasks need Node and pnpm from `mise.toml`.
 `check:cask-audit` (job `cask-audit`) needs Homebrew and taps a scratch tap `audio-router-ci/audit`.
 `task setup` installs the tools and sets `core.hooksPath` to `hooks/git`. The hook needs `python3`.
 
