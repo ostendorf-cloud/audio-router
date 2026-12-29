@@ -2,10 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the pure parts of the chart install check."""
 
+import contextlib
+import io
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -115,7 +119,7 @@ class Kubeconfig(unittest.TestCase):
             chart_install.install_command(KUBECONFIG, "hosts-values.yaml"),
             *chart_install.diagnostic_commands(KUBECONFIG, "ns"),
             chart_install.break_service_command(KUBECONFIG, "landing"),
-            chart_install.policy_probe_command(KUBECONFIG, chart_install.PROBE_IMAGE),
+            chart_install.policy_probe_command(KUBECONFIG, "img"),
         ]
         for command in commands:
             index = command.index("--kubeconfig")
@@ -134,18 +138,70 @@ class Policy(unittest.TestCase):
         self.assertIn(":3000/healthz", command[-1])
         self.assertIn("-metrics.audio-router:9091/metrics", command[-1])
 
-    def test_the_probe_image_is_the_test_image_of_the_chart(self) -> None:
-        values = (chart_install.CHART / "values.yaml").read_text(encoding="utf-8")
-        block = values[values.index("\ntestImage:") :]
-        repository, tag, digest = (
-            re.search(rf'^  {key}: "?([^"\s]+)"?', block, re.MULTILINE)
-            for key in ("repository", "tag", "digest")
+    def test_changing_only_the_digest_or_tag_updates_the_probe_command(self) -> None:
+        digest = "a" * 64
+        updated_digest = "b" * 64
+        values = (
+            "testImage:\n  repository: registry.example:5000/curlimages/curl\n"
+            "  # The Helm test tag.\n"
+            f'  tag: "8.24.0"\n  digest: "sha256:{digest}"\n'
         )
-        assert repository and tag and digest
-        self.assertEqual(
-            chart_install.PROBE_IMAGE,
-            f"{repository.group(1)}:{tag.group(1)}@{digest.group(1)}",
-        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(chart_install, "CHART", Path(tmp)),
+            patch.object(chart_install, "LAYOUTS", {"one-host": ("one-host-values.yaml", [])}),
+            patch.object(chart_install, "start_cluster", return_value=KUBECONFIG),
+            patch.object(chart_install, "port_forward", return_value=contextlib.nullcontext(0)),
+            patch.object(chart_install, "check_negative", return_value=[]),
+            patch.object(chart_install, "run", return_value="http: open\nmetrics: blocked") as run,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            for content, tag, expected_digest in (
+                (values, "8.24.0", digest),
+                (values.replace(digest, updated_digest), "8.24.0", updated_digest),
+                (values.replace("8.24.0", "8.25.0"), "8.25.0", digest),
+            ):
+                with self.subTest(tag=tag, digest=expected_digest):
+                    (Path(tmp) / "values.yaml").write_text(content, encoding="utf-8")
+                    run.reset_mock()
+                    self.assertEqual(chart_install.main([]), 0)
+                    [command] = [
+                        call.args[0] for call in run.call_args_list if "--image" in call.args[0]
+                    ]
+                    self.assertEqual(
+                        command[command.index("--image") + 1],
+                        f"registry.example:5000/curlimages/curl:{tag}@sha256:{expected_digest}",
+                    )
+                    self.assertIn(":3000/healthz", command[-1])
+                    self.assertIn("-metrics.audio-router:9091/metrics", command[-1])
+
+    def test_invalid_pins_fail_before_running_commands(self) -> None:
+        prefix = '# Helm image\ntestImage:\n  repository: curlimages/curl\n  tag: "8.24.0"\n'
+        digest = "a" * 64
+        pinned = prefix + f'  digest: "sha256:{digest}"\n'
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(chart_install, "CHART", Path(tmp)),
+            patch.object(chart_install, "run") as run,
+        ):
+            for contents, field, line in (
+                (pinned.replace("curlimages/curl", "curlimages//curl"), "repository", 3),
+                (pinned.replace("curlimages/curl", "curlimages/curl:8"), "repository", 3),
+                (pinned.replace("8.24.0", "invalid:tag"), "tag", 4),
+                (pinned.replace("8.24.0", ""), "tag", 4),
+                (prefix + f'otherImage:\n  digest: "sha256:{digest}"\n', "digest", 2),
+                (pinned.replace("sha256:", "sha256:sha256:"), "digest", 5),
+                ("# Helm image\ntestImage:", "repository", 2),
+            ):
+                with (
+                    self.subTest(contents=contents),
+                    contextlib.redirect_stderr(io.StringIO()) as err,
+                ):
+                    values = Path(tmp) / "values.yaml"
+                    values.write_text(contents, encoding="utf-8")
+                    self.assertEqual(chart_install.main([]), 1)
+                    self.assertIn(f"{values}:{line}: testImage.{field}", err.getvalue())
+                    run.assert_not_called()
 
     def test_an_open_site_and_blocked_metrics_are_no_finding(self) -> None:
         self.assertEqual(chart_install.policy_findings("http: open\nmetrics: blocked\n"), [])

@@ -27,6 +27,7 @@ import contextlib
 import json
 import os
 import platform
+import re
 import socket
 import subprocess
 import sys
@@ -42,15 +43,54 @@ ROOT = Path(__file__).resolve().parent.parent
 CHART = ROOT / "charts" / "audio-router"
 # The tag is the Kubernetes version of `kubectl` in `mise.toml`.
 K3S_IMAGE = "rancher/k3s:v1.37.4-k3s1@sha256:df13d70f3ae9f8b4fc60516ef6c78d6f7da7367e41016611ed9a7f2e9b804f9a"  # noqa: E501
-# The test image of the chart (`testImage` in `values.yaml`). The probe runs with it, so `helm test`
-# has pulled it into the cluster already.
-PROBE_IMAGE = (
-    "curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"  # noqa: E501
-)
 NAMESPACE = "audio-router"
 RELEASE = "site"
 DOCS = "localhost/audio-router-docs:local"
 LANDING = "localhost/audio-router-landing:local"
+
+
+def test_image_of(path: Path) -> str:
+    """Reads the pinned image of `helm test` from the chart's top-level testImage block."""
+    values = path.read_text(encoding="utf-8")
+    block = re.search(
+        r"^testImage:[ \t]*(?:#.*)?(?:\n|$)((?:[ \t#][^\n]*\n?|\n)*)", values, re.MULTILINE
+    )
+    block_line = values.count("\n", 0, block.start()) + 1 if block else 1
+    fields: dict[str, str] = {}
+    lines: dict[str, int] = {}
+    for line, text in enumerate(block.group(1).splitlines() if block else [], block_line + 1):
+        field = re.fullmatch(r"  (repository|tag|digest):(.*)", text)
+        if field:
+            key, raw = field.groups()
+            scalar = re.fullmatch(r"""[ \t]*(["']?)([^"'\s#]+)\1(?:[ \t]+#.*)?[ \t]*""", raw)
+            fields[key] = scalar[2] if scalar else ""
+            lines[key] = line
+
+    repository, tag, digest = (fields.get(key, "") for key in ("repository", "tag", "digest"))
+    components = repository.split("/")
+    registry_valid = True
+    if len(components) > 1 and ":" in components[0]:
+        host, _, port = components.pop(0).partition(":")
+        registry_valid = bool(re.fullmatch(r"[0-9]+", port)) and all(
+            re.fullmatch(r"[a-z0-9]+(?:-+[a-z0-9]+)*", label) for label in host.split(".")
+        )
+    repository_valid = registry_valid and all(
+        re.fullmatch(r"[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*", component)
+        for component in components
+    )
+    for field, valid, requirement in (
+        ("repository", repository_valid, "an image repository"),
+        ("tag", re.fullmatch(r"[\w][\w.-]{0,127}", tag, re.ASCII), "a valid image tag"),
+        (
+            "digest",
+            re.fullmatch(r"sha256:[0-9a-f]{64}", digest),
+            "sha256: followed by 64 lowercase hex digits",
+        ),
+    ):
+        if not valid:
+            line = lines.get(field, block_line)
+            raise ValueError(f"{path}:{line}: testImage.{field} needs {requirement}")
+    return f"{repository}:{tag}@{digest}"
 
 
 def cluster_name(pid: int) -> str:
@@ -324,11 +364,11 @@ def install(kubeconfig: str, values: str) -> None:
         raise
 
 
-def check_policy(kubeconfig: str) -> list[str]:
+def check_policy(kubeconfig: str, image: str) -> list[str]:
     """Runs in the layout with metrics and a policy that lets only `monitoring` reach them."""
     pod = ["--namespace", "default", "pod/policy-probe"]
     try:
-        run(policy_probe_command(kubeconfig, PROBE_IMAGE))
+        run(policy_probe_command(kubeconfig, image))
         run(["kubectl", *kube(kubeconfig), "wait", "--for=jsonpath={.status.phase}=Succeeded",
              "--timeout=120s", *pod])  # fmt: skip
         output = run(["kubectl", *kube(kubeconfig), "logs", *pod])
@@ -340,7 +380,7 @@ def check_policy(kubeconfig: str) -> list[str]:
     return policy_findings(output)
 
 
-def check_layout(kubeconfig: str, name: str) -> list[str]:
+def check_layout(kubeconfig: str, name: str, test_image: str) -> list[str]:
     values, expectations = LAYOUTS[name]
     install(kubeconfig, values)
     try:
@@ -348,7 +388,7 @@ def check_layout(kubeconfig: str, name: str) -> list[str]:
     except RuntimeError:
         diagnose(kubeconfig)
         raise
-    findings = check_policy(kubeconfig) if name == "one-host" else []
+    findings = check_policy(kubeconfig, test_image) if name == "one-host" else []
     answers: dict[Expectation, str] = {}
     for component in ("landing", "docs"):
         with port_forward(kubeconfig, component) as port:
@@ -430,6 +470,12 @@ def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", default="podman")
     args = parser.parse_args(argv)
+    try:
+        # The policy probe uses the same image that helm test already pulled.
+        test_image = test_image_of(CHART / "values.yaml")
+    except (OSError, ValueError) as error:
+        print(f"chart install: {error}", file=sys.stderr)
+        return 1
     for command in build_commands(args.engine):
         run(command)
     name = cluster_name(os.getpid())
@@ -438,7 +484,7 @@ def main(argv: Sequence[str]) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             kubeconfig = start_cluster(args.engine, name, tmp)
             for layout in LAYOUTS:
-                findings += check_layout(kubeconfig, layout)
+                findings += check_layout(kubeconfig, layout, test_image)
             findings += check_negative(kubeconfig)
     finally:
         run([args.engine, "rm", "--force", "--volumes", name], check=False)
