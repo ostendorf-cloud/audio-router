@@ -86,7 +86,7 @@ task check   # every check, in parallel
 ```
 
 `task --list` shows one task per check, named `check:<name>`. `task check` is the gate CI runs, except
-`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:landing-image`, `check:docs-image` and
+`check:bundle`, `check:cask-audit`, `check:landing-e2e`, `check:docs-e2e`, `check:landing-image`, `check:docs-image` and
 `check:chart-install`, which need Xcode, Homebrew, a browser or a container engine and run in CI only.
 The commit checks read the commits of `origin/main..HEAD`, so fetch `origin/main` first. Text is American English.
 A line with `spelling-ok: <reason>` or

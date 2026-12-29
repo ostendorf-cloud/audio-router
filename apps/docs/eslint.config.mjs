@@ -5,7 +5,7 @@
 import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt(
-  { ignores: ['.output/**', '.nuxt/**', '.data/**', 'dist/**'] },
+  { ignores: ['.output/**', '.nuxt/**', '.data/**', 'dist/**', 'test-results/**', 'playwright-report/**'] },
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',

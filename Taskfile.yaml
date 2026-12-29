@@ -208,6 +208,7 @@ tasks:
     deps: [install:web]
     cmds:
       - pnpm --filter @audio-router/landing exec playwright install {{if .CI}}--with-deps {{end}}chromium
+      - pnpm --filter @audio-router/docs exec playwright install chromium
 
   prepare:landing:
     desc: Generate the types and the ESLint config of the landing page
@@ -370,6 +371,13 @@ tasks:
     cmds:
       - python scripts/site_build.py verify docs
 
+  # CI only: not part of "check", because it needs a browser with its system packages.
+  check:docs-e2e:
+    desc: Browser tests of the language switch at the root and under /docs. CI only
+    deps: [build:docs, install:web-browsers]
+    cmds:
+      - pnpm --filter @audio-router/docs exec playwright test
+
   check:docs-i18n:
     desc: Both languages of the docs have the same pages, the front matter is complete and a translation keeps the structure
     deps: [install:web]
@@ -455,8 +463,8 @@ tasks:
 
   # Every check, in parallel. The Swift tasks share .build: SwiftPM serializes them with its own
   # lock, so check:swift-build and check:swift-test can run side by side. check:cask-audit,
-  # check:bundle, check:landing-e2e, check:landing-image, check:docs-image and check:chart-install are
-  # CI only and not listed here.
+  # check:bundle, check:landing-e2e, check:docs-e2e, check:landing-image, check:docs-image and
+  # check:chart-install are CI only and not listed here.
   check:
     desc: Every check, in parallel
     deps:

@@ -22,7 +22,7 @@ export default defineNuxtConfig({
   telemetry: false,
 
   // The preview picture of a page is 1200 by 630 pixels, the size that link previews ask for.
-  ogImage: { defaults: { width: 1200, height: 630 } },
+  ogImage: { defaults: { width: 1200, height: 630 }, security: { renderTimeout: 120_000 } },
 
   // The brand tokens, loaded after the layer.
   css: ['~/assets/css/main.css'],
