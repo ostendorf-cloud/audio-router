@@ -19,7 +19,7 @@ const links = useSiteLinks()
           <CopyButton :text="homebrewCommand" :label="t('copy.label', { name: t('install.homebrew.title') })" />
         </template>
         <pre
-          class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:p-5"
+          class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-5"
           tabindex="0"
           :aria-label="t('install.homebrew.title')"
         >{{ homebrewCommand }}</pre>

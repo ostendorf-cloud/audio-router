@@ -84,3 +84,18 @@ test('back returns to the page in the language before the switch', async ({ page
   await expect(page).toHaveURL(`${baseURL}getting-started/install`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
 })
+
+test.describe('documentation entry without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  for (const [entry, firstPage] of [
+    ['./', 'getting-started/what-is-audio-router'],
+    ['de-DE/', 'de-DE/getting-started/what-is-audio-router'],
+  ] as const) {
+    test(`opens the first page from ${entry}`, async ({ page, baseURL }) => {
+      await page.goto(entry)
+      await expect(page).toHaveURL(new RegExp(`^${baseURL}${firstPage}/?$`))
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    })
+  }
+})

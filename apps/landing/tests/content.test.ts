@@ -51,7 +51,7 @@ describe('the marks "not verified"', () => {
     const readme = readmeText()
     expect(readme).toContain('Not verified: an install from the tap')
     expect(readme).toContain('Start again after a login is not verified')
-    expect(readme).toMatch(/not verified until\s+the first notarized release ran/)
+    expect(readme).toMatch(/without a Gatekeeper warning is not verified/)
     expect(readme).toMatch(/drag `audio-router.app` to `\/Applications`\.\s+Expected: the app appears in `\/Applications`\. Not verified/)
   })
 })
@@ -59,16 +59,14 @@ describe('the marks "not verified"', () => {
 describe('the facts of the release', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ')
 
-  it('are the same in the README, the install pages and the page', () => {
-    for (const path of ['../../../README.md', '../../../docs/01.getting-started/2.install.md']) {
-      const text = flat(read(path))
-      expect(text, path).toContain('cask of version 0.1.0')
-      expect(text, path).toContain('Version 0.1.0 is ad hoc signed and not notarized, so macOS warns')
-      expect(text, path).not.toMatch(/first cask/i)
+  it('describes the cask without pinning its version in visitor copy', () => {
+    const installPage = flat(read('../../../docs/01.getting-started/2.install.md'))
+    expect(installPage).toContain('The cask installs the release ZIP')
+    expect(installPage).toContain('Version 0.1.0 is ad hoc signed and not notarized, so macOS warns')
+    expect(installPage).not.toContain('cask of version')
+    for (const locale of locales) {
+      expect(at(messages(locale), 'install.homebrew.note')).not.toMatch(/\d+\.\d+\.\d+/)
     }
-    expect(flat(read('../../../docs/de/01.getting-started/2.install.md'))).toContain('das Cask der Version 0.1.0')
-    expect(at(messages('en-US'), 'install.homebrew.note')).toContain('cask of version 0.1.0')
-    expect(at(messages('de-DE'), 'install.homebrew.note')).toContain('das Cask der Version 0.1.0')
   })
 
   it('shows the version of the chart and of the package', () => {
@@ -110,17 +108,6 @@ describe('the requirements', () => {
       expect(text, locale).toContain('14.2')
       expect(text, locale).toMatch(/Apple silicon|Apple Silicon/)
       expect(text, locale).toContain('macOS 27')
-    }
-  })
-})
-
-describe('the limits', () => {
-  it('say what the README says, in both languages', () => {
-    for (const locale of locales) {
-      const data = messages(locale)
-      for (const key of ['default', 'devices', 'gain', 'latency']) {
-        expect(at(data, `how.limits.${key}`).length, `${locale} ${key}`).toBeGreaterThan(10)
-      }
     }
   })
 })

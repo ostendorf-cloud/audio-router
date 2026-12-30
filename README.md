@@ -43,14 +43,14 @@ Where Audio Router stops: it has no cross device routing, no device input as a s
   brew install --cask ostendorf-cloud/tap/audio-router
   ```
 
-  The tap holds the cask of version 0.1.0. Not verified: an install from the tap.
+  The cask installs the release ZIP. Not verified: an install from the tap.
 
 - Without Homebrew, download `audio-router-<version>-arm64.zip` from the
   [GitHub release](https://github.com/ostendorf-cloud/audio-router/releases), unzip it and drag `audio-router.app` to
   `/Applications`.
 
-- Version 0.1.0 is ad hoc signed and not notarized, so macOS warns. Later releases are notarized, not verified until
-  the first notarized release ran.
+- Version 0.1.0 is ad hoc signed and not notarized, so macOS warns. Releases from 0.2.0 are notarized.
+  Opening the app on the first double click without a Gatekeeper warning is not verified.
 
 ## 🚀 Quick start
 

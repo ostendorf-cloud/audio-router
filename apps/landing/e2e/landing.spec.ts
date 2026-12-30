@@ -308,3 +308,26 @@ for (const { locale, label, copied, recovery } of clipboardCases) {
     await expect(copy).toBeFocused()
   })
 }
+
+test.describe('installation without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  for (const locale of ['en-US', 'de-DE']) {
+    test(`shows the download instructions and release link in ${locale}`, async ({ page }) => {
+      await page.goto(`/${locale}`)
+      await expect(page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first()).toBeVisible()
+      await expect(page.locator('noscript').getByText(/arm64/)).toBeVisible()
+      await expect(page.getByRole('link', { name: /releases auf github|releases on github/i })).toHaveAttribute(
+        'href', 'https://github.com/example/audio-router/releases',
+      )
+    })
+  }
+})
+
+test('the language chooser has a share image before any script runs', async ({ request }) => {
+  const response = await request.get('/')
+  const html = await response.text()
+  const image = /<meta property="og:image" content="([^"]+)">/.exec(html)?.[1]
+  expect(image).toBeDefined()
+  expect((await request.get(image!)).headers()['content-type']).toContain('image/png')
+})

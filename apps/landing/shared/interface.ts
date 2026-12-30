@@ -1,6 +1,7 @@
 // Copyright 2026 Simon Ostendorf
 // SPDX-License-Identifier: Apache-2.0
 
+import { version } from '../package.json'
 import { product } from './product'
 
 // The interface of the app as the landing page draws it: the open menu and the settings window, in the
@@ -43,7 +44,7 @@ export const appText = {
 /** The title of the settings window: the CFBundleName of Resources/Info.plist.template and "Settings". */
 export const settingsWindowTitle = `${product} Settings`
 
-export const aboutVersion = '0.1.0'
+export const aboutVersion = version
 export const deviceName = 'Audio Interface'
 
 /** The lowest value of a meter, see `MeterLevel.floorDBFS`. */

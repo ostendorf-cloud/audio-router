@@ -15,7 +15,7 @@ const text = computed(() => installCommands[props.method].join('\n'))
       <CopyButton v-if="method === 'homebrew'" :text="text" :label="t('copy.label', { name: title })" />
     </template>
     <pre
-      class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:p-5"
+      class="p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-5"
       tabindex="0"
       :aria-label="title"
     >{{ text }}</pre>

@@ -13,13 +13,12 @@ const links = useSiteLinks()
     <div class="mx-auto max-w-6xl">
       <SectionHeading
         id="license"
-        align="start"
         :eyebrow="t('license.eyebrow')"
         :icon="FileText"
         :title="t('license.title')"
         :intro="t('license.text')"
       />
-      <div class="mt-8 flex flex-wrap gap-3">
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
         <div v-for="href in links.repository" :key="href" :data-ss-any="href">
           <UiButton as-child variant="outline">
             <a :href="href"><GithubMark />{{ t('license.sourceLink') }}</a>

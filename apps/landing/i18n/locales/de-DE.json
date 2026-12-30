@@ -16,7 +16,7 @@
   },
   "meta": {
     "title": "{product}: eine macOS-App, ein Kanalpaar",
-    "description": "Mit der macOS-Menüleisten-App {product} leitest du das Audio einer einzelnen App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts. Open Source, Apache-2.0.",
+    "description": "Mit {product} leitest du das Audio einzelner Mac-Apps auf Stereo-Kanalpaare deiner Standardausgabe. In der Menüleiste siehst du die Live-Pegel deiner Routen.",
     "imageAlt": "Das App-Symbol, daneben der Name {product} und die Überschrift der Seite"
   },
   "nav": {
@@ -26,24 +26,23 @@
     "repository": "Quellcode auf GitHub"
   },
   "hero": {
-    "eyebrow": "macOS-Menüleisten-App",
     "title": "Eine App. Ein Kanalpaar.",
-    "lead": "{product} leitet das Audio einer einzelnen macOS-App auf ein Stereo-Kanalpaar eines beliebigen Ausgabegeräts.",
+    "lead": "Leite das Audio einer Mac-App auf ein Stereo-Kanalpaar deiner Standardausgabe, etwa auf Kanal 3 und 4 eines Mischpults.",
     "docs": "Dokumentation",
     "repository": "Repository"
   },
   "install": {
     "label": "Installationsart",
-    "requirements": "Du brauchst macOS 14.2 oder neuer und einen Mac mit Apple Silicon. Getestet ist nur macOS 27, und einen Intel-Build gibt es nicht.",
+    "requirements": "Du brauchst einen Mac mit Apple Silicon und macOS 14.2 oder neuer. Getestet ist die App nur auf macOS 27.",
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "Der Tap ostendorf-cloud/tap enthält das Cask der Version 0.1.0. Es installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert. Version 0.1.0 ist ad hoc signiert und nicht notarisiert, deshalb warnt macOS. Spätere Releases sind notarisiert. Das ist nicht verifiziert, solange das erste notarisierte Release nicht gelaufen ist."
+      "note": "Homebrew installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert."
     },
     "download": {
       "tab": "Download",
       "title": "Herunterladen und prüfen",
-      "note": "Lade das arm64-Zip und die zugehörige .sha256-Datei aus dem GitHub-Release in denselben Ordner und führe den Befehl mit deiner Version aus. Danach entpackst du das Zip und ziehst audio-router.app nach /Applications. Diese Schritte sind nicht verifiziert."
+      "note": "Lade das arm64-Zip und die Prüfsumme von GitHub Releases herunter. Prüfe den Download, entpacke das Zip und ziehe audio-router.app nach /Applications. Die manuelle Installation ist nicht verifiziert."
     },
     "version": "Aktuelle Version: {version}",
     "releases": "Alle Releases auf GitHub"
@@ -63,61 +62,34 @@
   },
   "features": {
     "eyebrow": "Funktionen",
-    "title": "Eine Route pro App",
+    "title": "Direkt in der Menüleiste",
     "pair": {
       "title": "Eine App, ein Kanalpaar",
-      "text": "Jede Route leitet eine App auf ein Stereo-Kanalpaar eines Ausgabegeräts, zum Beispiel auf die Kanäle 3 und 4 eines Mischpults."
-    },
-    "silent": {
-      "title": "Stumm auf dem normalen Ausgang",
-      "text": "Solange eine Route läuft, ist die App auf ihrem normalen Ausgang stumm."
+      "text": "Wähle am Mischpult ein Kanalpaar für deine App. Solange die Route läuft, bleibt die App auf ihrem normalen Ausgang stumm."
     },
     "stored": {
       "title": "Gespeicherte Routen",
-      "text": "Deine Routen bleiben gespeichert und starten wieder, wenn du die App neu startest oder ein Gerät zurückkommt. Ob sie auch nach einer Anmeldung wieder starten, ist nicht verifiziert."
-    },
-    "state": {
-      "title": "Zustand in der Menüleiste",
-      "text": "Am Symbol in der Menüleiste siehst du den Zustand der ganzen App: aus, läuft, Warnung oder Fehler."
+      "text": "Audio Router speichert deine Routen und setzt sie fort, wenn du die App neu öffnest oder das Gerät wieder anschließt. Der automatische Start der Routen bei der Anmeldung ist nicht verifiziert."
     },
     "levels": {
       "title": "Live-Pegel",
-      "text": "Solange das Menü offen ist, siehst du zu jeder Route ihren Zustand und ihre Live-Pegel."
-    },
-    "dock": {
-      "title": "Kein Dock-Symbol",
-      "text": "{product} ist eine reine Menüleisten-App und erscheint nicht im Dock."
+      "text": "Im Menü siehst du, welche Routen laufen und wie hoch ihre Live-Pegel sind."
     }
   },
   "how": {
     "eyebrow": "So funktioniert es",
-    "title": "Von der Installation zur laufenden Route",
-    "step1": {
-      "title": "App installieren",
-      "text": "Nutze Homebrew oder den Download weiter oben."
-    },
-    "step2": {
+    "title": "Deine erste Route",
+    "route": {
       "title": "Route anlegen",
-      "text": "Wähle im Menü „Settings…“ und dann unter „Routes“ den Button „Add route…“. Lege die App, das Zielgerät mit einem Kanalpaar und das Quellpaar der App fest und speichere."
+      "text": "Öffne „Settings…“ und wähle „Add route…“. Wähle die App, ihr Quellpaar und das Kanalpaar deines Zielgeräts. Klicke auf „Save“."
     },
-    "step3": {
-      "title": "Audioaufnahme erlauben",
-      "text": "Bei der ersten Route fragt macOS, ob du die Audioaufnahme erlaubst."
-    },
-    "step4": {
+    "output": {
       "title": "Standardausgabe einstellen",
       "text": "Stelle das Zielgerät als Standardausgabe des Systems ein."
     },
-    "step5": {
-      "title": "Route einschalten",
-      "text": "Schalte die Route im Menü ein. Beim Speichern bleibt sie ein- oder ausgeschaltet, so wie sie war."
-    },
-    "limits": {
-      "title": "Grenzen",
-      "default": "Das Zielgerät muss die Standardausgabe des Systems sein.",
-      "devices": "Routing zwischen Geräten gibt es nicht, und Geräteeingänge kannst du nicht als Quelle wählen.",
-      "gain": "Den Gain kannst du nicht pro Route einstellen.",
-      "latency": "Die zusätzliche Latenz und die Drift sind noch nicht gemessen."
+    "play": {
+      "title": "Audio abspielen",
+      "text": "Schalte die Route im Menü ein und spiele Audio in der App ab. Erlaube die Audioaufnahme, wenn macOS danach fragt."
     }
   },
   "license": {
@@ -129,7 +101,7 @@
   },
   "cta": {
     "title": "Die erste Route anlegen",
-    "text": "Installiere {product} mit Homebrew und folge dann den Schritten oben.",
+    "text": "Installiere {product} und lege deine erste Route über die Menüleiste an.",
     "repository": "Quellcode ansehen"
   },
   "footer": {

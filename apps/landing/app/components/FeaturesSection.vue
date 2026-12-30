@@ -2,17 +2,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { product } from '../../shared/product'
-import { Activity, AudioLines, History, PanelTop, Split, VolumeX } from '@lucide/vue'
+import { AudioLines, History, Split } from '@lucide/vue'
 
 // What the app does, one card for each. The text is the text of the README.
 const { t } = useI18n()
 const features = [
   { key: 'pair', icon: Split },
-  { key: 'silent', icon: VolumeX },
   { key: 'stored', icon: History },
-  { key: 'state', icon: Activity },
   { key: 'levels', icon: AudioLines },
-  { key: 'dock', icon: PanelTop },
 ] as const
 </script>
 

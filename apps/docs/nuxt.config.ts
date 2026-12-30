@@ -20,6 +20,7 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint'],
   devtools: { enabled: false },
   telemetry: false,
+  experimental: { prerenderErrorPages: [404] },
 
   // The preview picture of a page is 1200 by 630 pixels, the size that link previews ask for.
   ogImage: { defaults: { width: 1200, height: 630 }, security: { renderTimeout: 120_000 } },
