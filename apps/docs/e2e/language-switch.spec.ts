@@ -85,7 +85,7 @@ test('back returns to the page in the language before the switch', async ({ page
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
 })
 
-test.describe('documentation entry without JavaScript', () => {
+test.describe('visiting documentation without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   for (const [entry, firstPage] of [
@@ -100,6 +100,19 @@ test.describe('documentation entry without JavaScript', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     })
   }
+
+  test('all install commands fit on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 })
+    for (const path of ['getting-started/install', 'de-DE/getting-started/install']) {
+      await page.goto(path)
+      const commands = page.getByRole('main').locator('pre')
+      await expect(commands).toHaveCount(2)
+      const hidden = await commands.evaluateAll((blocks) =>
+        blocks.map((block) => block.scrollWidth - block.clientWidth),
+      )
+      expect(hidden).toEqual([0, 0])
+    }
+  })
 })
 
 test('the section entry keeps its query and fragment', async ({ page, baseURL }) => {
