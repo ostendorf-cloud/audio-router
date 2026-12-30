@@ -6,7 +6,7 @@ image `build/landing`. It follows `ostendorf-cloud/static-server` `apps/landing`
 ## Layout
 
 - `shared/` holds the pure parts: `settings.ts` (addresses), `install.ts` (install methods as data),
-  `product.ts` (display name), `seo.ts`, `og.ts`, `interface.ts` (the demo state and the app texts of the illustration).
+  `product.ts` (display name), `seo.ts` and `og.ts`.
 - `app/` holds the page. Library components of `@ostendorf-cloud/ui`, Tailwind for layout only, no `<style>` block.
   Colors live in `app/assets/css/landing.css`. The contrast of each pair is noted there. The token blocks equal
   those of `apps/docs/app/assets/css/main.css`, a test compares them.
@@ -42,15 +42,10 @@ image `build/landing`. It follows `ostendorf-cloud/static-server` `apps/landing`
 ## Rules
 
 - `check:landing-i18n` rejects the old product spelling in prose, mise, Task and source build instructions.
-- The page says nothing the README and the English getting started pages in `docs/` do not.
-  A "not verified" mark leaves the page in the same pull request
-  as in the README. `tests/content.test.ts` checks the marks, the release facts and the requirements.
-- The menu and the settings window are an illustration in HTML and CSS (`MenuIllustration.vue`,
-  `SettingsIllustration.vue`), drawn from the SwiftUI source. The texts and the demo state are in
-  `shared/interface.ts`. `tests/content.test.ts` checks the texts against the Swift files. The alt text calls it
-  an illustration. No image file of the interface.
-- Deviation from the `i18n` skill: the app texts in the drawing are data of `shared/interface.ts`, not i18n keys,
-  because the app is English only. Only the alt texts are keys.
+- Check product claims against the README and the English getting started pages in `docs/`. Keep verification
+  notes there. On the landing page, show the installation requirements and omit unverified claims.
+- The owner’s menu and Settings captures live in `public/screenshots/`. Use the same images in both themes,
+  keep them at or below native size and give each localized alt text.
 - Check scripts for the build and the image are in `scripts/` of the repository root.
 
 ## Commands

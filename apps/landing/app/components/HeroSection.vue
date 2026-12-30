@@ -7,6 +7,7 @@ import { version } from '../../package.json'
 import { downloadArchive, downloadChecksum, installCommands, installMethods } from '../../shared/install'
 
 const { t } = useI18n()
+const base = useRuntimeConfig().app.baseURL
 const links = useSiteLinks()
 const { method, choose } = useInstallMethod()
 const downloadNote = computed(() => t('install.download.note', {
@@ -63,9 +64,13 @@ const downloadNote = computed(() => t('install.download.note', {
         </UiButton>
       </div>
 
-      <div class="mx-auto mt-10 w-full max-w-sm lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mt-0">
-        <MenuIllustration />
-      </div>
+      <img
+        :src="`${base}screenshots/menu.png`"
+        :alt="t('screenshots.menu.alt', { product })"
+        width="362"
+        height="294"
+        class="mx-auto mt-10 h-auto max-w-full lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mt-0"
+      >
     </div>
   </section>
 </template>

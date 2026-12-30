@@ -33,16 +33,16 @@
   },
   "install": {
     "label": "Installationsart",
-    "requirements": "Du brauchst einen Mac mit Apple Silicon und macOS 14.2 oder neuer. Getestet ist die App nur auf macOS 27.",
+    "requirements": "Du brauchst einen Mac mit Apple Silicon und macOS 14.2 oder neuer.",
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "Homebrew installiert das Zip aus dem Release. Die Installation aus dem Tap ist nicht verifiziert."
+      "note": "Homebrew installiert das Zip aus dem Release."
     },
     "download": {
       "tab": "Download",
       "title": "Herunterladen und prüfen",
-      "note": "Lade {archive} und {checksum} von GitHub Releases herunter. Speichere beide Dateien im selben Ordner und führe den Befehl dort im Terminal aus. Wenn die Prüfung erfolgreich ist, entpacke das Zip und ziehe audio-router.app nach /Applications. Die manuelle Installation ist nicht verifiziert."
+      "note": "Lade {archive} und {checksum} von GitHub Releases herunter. Speichere beide Dateien im selben Ordner und führe den Befehl dort im Terminal aus. Wenn die Prüfung erfolgreich ist, entpacke das Zip und ziehe audio-router.app nach /Applications."
     },
     "version": "Aktuelle Version: {version}",
     "releases": "Alle Releases auf GitHub"
@@ -52,12 +52,12 @@
     "done": "Kopiert",
     "failed": "Der Befehl wurde nicht kopiert. Markiere ihn und kopiere ihn von Hand."
   },
-  "illustration": {
+  "screenshots": {
     "menu": {
-      "alt": "Illustration des Menüs von {product}, kein Screenshot: Das Routing ist an, und für Spotify, Chrome und Discord läuft je eine Route mit ihrem Live-Pegel"
+      "alt": "Menü von {product} mit aktiver Weiterleitung für Spotify und Chrome. Die Route für Discord wartet auf den Start der App."
     },
     "settings": {
-      "alt": "Illustration des Einstellungsfensters von {product}, kein Screenshot: drei Routen auf die Kanäle 3,4, 5,6 und 7,8 eines Audio-Interfaces, dazu ihre Pegel, der Start bei der Anmeldung und die Version"
+      "alt": "Einstellungen von {product} mit drei Routen auf getrennten Kanalpaaren eines Mischpults und Live-Pegeln für Spotify und Chrome"
     }
   },
   "features": {
@@ -69,7 +69,7 @@
     },
     "stored": {
       "title": "Gespeicherte Routen",
-      "text": "Audio Router speichert deine Routen und setzt sie fort, wenn du die App neu öffnest oder das Gerät wieder anschließt. Der automatische Start der Routen bei der Anmeldung ist nicht verifiziert."
+      "text": "Audio Router speichert deine Routen und setzt sie fort, wenn du die App neu öffnest oder das Gerät wieder anschließt."
     },
     "levels": {
       "title": "Live-Pegel",

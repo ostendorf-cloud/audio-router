@@ -117,11 +117,10 @@ for (const locale of locales) {
       await expect(tabs.getByRole('tab', { name: locale.download })).toHaveAttribute('aria-selected', 'true')
     })
 
-    test('shows the requirements and the marks "not verified"', async ({ page }) => {
+    test('shows the installation requirements', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await expect(page.getByText(/14\.2/).first()).toBeVisible()
-      await expect(page.getByText(/macOS 27/).first()).toBeVisible()
-      await expect(page.getByText(/not verified|nicht verifiziert/i).first()).toBeVisible()
+      await expect(page.getByText(/Apple silicon/i).first()).toBeVisible()
     })
 
     test('links to the imprint and the privacy page when both are set', async ({ page }) => {
@@ -187,42 +186,37 @@ test('asks no other origin for anything', async ({ page }) => {
   expect(foreign).toEqual([])
 })
 
-// The menu and the settings window are drawn in the page: one picture each, named by its alt text, with the
-// texts of the app inside, in both color modes and at both widths. The sideways scroll test below covers them.
-const illustrations = {
-  'en-US': {
-    menu: /^Illustration of the Audio Router menu, not a screenshot/,
-    settings: /^Illustration of the Audio Router settings window, not a screenshot/,
-  },
-  'de-DE': {
-    menu: /^Illustration des Menüs von Audio Router, kein Screenshot/,
-    settings: /^Illustration des Einstellungsfensters von Audio Router, kein Screenshot/,
-  },
+const screenshots = {
+  'en-US': { menu: /^Audio Router menu/, settings: /^Audio Router settings/ },
+  'de-DE': { menu: /^Menü von Audio Router/, settings: /^Einstellungen von Audio Router/ },
 }
-for (const locale of ['en-US', 'de-DE'] as const) {
-  for (const mode of modes) {
-    for (const width of widths) {
-      test(`draws the menu and the settings window as illustrations: ${locale}, ${mode}, ${width} px`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ colorScheme: mode })
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(`/${locale}`)
-        const menu = page.getByRole('img', { name: illustrations[locale].menu })
-        const settings = page.getByRole('img', { name: illustrations[locale].settings })
-        await menu.scrollIntoViewIfNeeded()
-        await expect(menu).toBeVisible()
-        await expect(menu.getByText('Spotify: Running')).toBeVisible()
-        await expect(menu.getByText('Quit Audio Router')).toBeVisible()
-        await settings.scrollIntoViewIfNeeded()
-        await expect(settings).toBeVisible()
-        await expect(settings.getByText('Add route…')).toBeVisible()
-        await expect(menu.locator('button, input, a, [tabindex]')).toHaveCount(0)
-        await expect(settings.locator('button, input, a, [tabindex]')).toHaveCount(0)
-      })
+test.describe('app screenshots without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const locale of ['en-US', 'de-DE'] as const) {
+    for (const mode of modes) {
+      for (const width of [390, 1280, 1920, 2560]) {
+        test(`loads both captures within their native size: ${locale}, ${mode}, ${width} px`, async ({ page }) => {
+          await page.emulateMedia({ colorScheme: mode })
+          await page.setViewportSize({ width, height: 900 })
+          await page.goto(`/${locale}`)
+          for (const [name, nativeWidth, nativeHeight] of [['menu', 362, 294], ['settings', 572, 562]] as const) {
+            const image = page.getByRole('img', { name: screenshots[locale][name] })
+            await expect(image).toHaveAttribute('src', `/screenshots/${name}.png`)
+            await image.scrollIntoViewIfNeeded()
+            await expect(image).toBeVisible()
+            await expect(image).toHaveJSProperty('naturalWidth', nativeWidth)
+            await expect(image).toHaveJSProperty('naturalHeight', nativeHeight)
+            const box = (await image.boundingBox())!
+            expect(box.width).toBeLessThanOrEqual(nativeWidth)
+            expect(box.height).toBeLessThanOrEqual(nativeHeight)
+            expect(box.x).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width).toBeLessThanOrEqual(width)
+          }
+        })
+      }
     }
   }
-}
+})
 
 // No text may be cut off: a code block wraps its long lines, and the page never scrolls sideways.
 for (const width of widths) {

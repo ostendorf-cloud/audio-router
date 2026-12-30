@@ -42,18 +42,6 @@ describe('the ways to install on the page', () => {
     }
   })
 
-  it('carry a "not verified" note in both languages, as the README does', () => {
-    expect(readme).toMatch(/Not verified: an install from the tap/)
-    for (const locale of ['en-US', 'de-DE']) {
-      const messages = JSON.parse(read(`../i18n/locales/${locale}.json`)) as {
-        install: Record<string, { note: string }>
-      }
-      for (const method of installMethods) {
-        expect(messages.install[method]?.note, `${locale} ${method}`).toMatch(/not verified|nicht verifiziert/i)
-      }
-    }
-  })
-
   it('knows a method by its name only', () => {
     expect(isInstallMethod('homebrew')).toBe(true)
     expect(isInstallMethod('npm')).toBe(false)

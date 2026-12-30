@@ -2,8 +2,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 import { Route } from '@lucide/vue'
+import { product } from '../../shared/product'
 
 const { t } = useI18n()
+const base = useRuntimeConfig().app.baseURL
 const steps = ['route', 'output', 'play'] as const
 </script>
 
@@ -23,9 +25,14 @@ const steps = ['route', 'output', 'play'] as const
           <p class="text-muted-foreground">{{ t(`how.${step}.text`) }}</p>
         </li>
       </ol>
-      <div class="mx-auto w-full max-w-md">
-        <SettingsIllustration />
-      </div>
+      <img
+        :src="`${base}screenshots/settings.png`"
+        :alt="t('screenshots.settings.alt', { product })"
+        width="572"
+        height="562"
+        loading="lazy"
+        class="mx-auto h-auto max-w-full"
+      >
     </div>
   </section>
 </template>

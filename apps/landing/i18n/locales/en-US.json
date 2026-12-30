@@ -33,16 +33,16 @@
   },
   "install": {
     "label": "Way to install",
-    "requirements": "Requires an Apple silicon Mac with macOS 14.2 or later. Tested on macOS 27 only.",
+    "requirements": "Requires an Apple silicon Mac with macOS 14.2 or later.",
     "homebrew": {
       "tab": "Homebrew",
       "title": "Homebrew",
-      "note": "Homebrew installs the release ZIP. Installation from the tap is not verified."
+      "note": "Homebrew installs the release ZIP."
     },
     "download": {
       "tab": "Download",
       "title": "Download and verify",
-      "note": "Get {archive} and {checksum} from GitHub Releases. Save both files in the same folder and run the command there in Terminal. If the check passes, unzip the archive and drag audio-router.app to /Applications. Manual installation is not verified."
+      "note": "Get {archive} and {checksum} from GitHub Releases. Save both files in the same folder and run the command there in Terminal. If the check passes, unzip the archive and drag audio-router.app to /Applications."
     },
     "version": "Current version: {version}",
     "releases": "All releases on GitHub"
@@ -52,12 +52,12 @@
     "done": "Copied",
     "failed": "Could not copy the command. Select it and copy it manually."
   },
-  "illustration": {
+  "screenshots": {
     "menu": {
-      "alt": "Illustration of the {product} menu, not a screenshot: routing on and three running routes, Spotify, Chrome and Discord, each with its live level"
+      "alt": "{product} menu with routing on, Spotify and Chrome running, and Discord waiting to start"
     },
     "settings": {
-      "alt": "Illustration of the {product} settings window, not a screenshot: three routes to an audio interface on channels 3,4, 5,6 and 7,8, their levels, start at login and the version"
+      "alt": "{product} settings with three routes to a mixer on separate channel pairs and live levels for Spotify and Chrome"
     }
   },
   "features": {
@@ -69,7 +69,7 @@
     },
     "stored": {
       "title": "Routes come back",
-      "text": "Audio Router saves your routes and resumes them when the app restarts or your device reconnects. Resuming at login is not verified."
+      "text": "Audio Router saves your routes and resumes them when the app restarts or your device reconnects."
     },
     "levels": {
       "title": "Live levels",

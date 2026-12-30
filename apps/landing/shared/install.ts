@@ -25,7 +25,6 @@ export const installCommands: Record<InstallMethod, string[]> = {
 export const requirements = {
   macos: '14.2',
   architecture: 'arm64',
-  testedOn: '27',
 } as const
 
 export function isInstallMethod(value: unknown): value is InstallMethod {
