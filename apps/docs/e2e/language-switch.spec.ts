@@ -91,6 +91,8 @@ test.describe('documentation entry without JavaScript', () => {
   for (const [entry, firstPage] of [
     ['./', 'getting-started/what-is-audio-router'],
     ['de-DE/', 'de-DE/getting-started/what-is-audio-router'],
+    ['guides/', 'guides/start-at-login'],
+    ['de-DE/guides/', 'de-DE/guides/start-at-login'],
   ] as const) {
     test(`opens the first page from ${entry}`, async ({ page, baseURL }) => {
       await page.goto(entry)
@@ -98,4 +100,9 @@ test.describe('documentation entry without JavaScript', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     })
   }
+})
+
+test('the section entry keeps its query and fragment', async ({ page, baseURL }) => {
+  await page.goto('guides/?source=docs#content')
+  await expect(page).toHaveURL(`${baseURL}guides/start-at-login?source=docs#content`)
 })

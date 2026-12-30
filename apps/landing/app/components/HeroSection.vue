@@ -33,9 +33,7 @@ const { method, choose } = useInstallMethod()
             <p class="px-1 text-sm text-muted-foreground">{{ t(`install.${id}.note`) }}</p>
           </UiTabsContent>
         </UiTabs>
-        <noscript>
-          <p class="mt-3 px-1 text-sm text-muted-foreground">{{ t('install.download.note') }}</p>
-        </noscript>
+        <noscript class="px-1 text-sm text-muted-foreground" v-text="t('install.download.note')" />
         <p class="mt-3 border-t px-1 pt-3 text-sm text-muted-foreground">{{ t('install.requirements') }}</p>
         <p class="px-1 text-sm text-muted-foreground">
           {{ t('install.version', { version }) }}

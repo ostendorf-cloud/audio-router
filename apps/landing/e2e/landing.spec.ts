@@ -309,14 +309,23 @@ for (const { locale, label, copied, recovery } of clipboardCases) {
   })
 }
 
-test.describe('installation without JavaScript', () => {
+test.describe('visiting without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+
+  test('an unknown address still offers a way back', async ({ page }) => {
+    const response = await page.goto('/missing-page')
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist')
+    await expect(page.getByRole('main').getByRole('link', { name: 'Go to the start page' })).toBeVisible()
+  })
 
   for (const locale of ['en-US', 'de-DE']) {
     test(`shows the download instructions and release link in ${locale}`, async ({ page }) => {
       await page.goto(`/${locale}`)
       await expect(page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first()).toBeVisible()
-      await expect(page.locator('noscript').getByText(/arm64/)).toBeVisible()
+      const instructions = page.locator('noscript')
+      await expect(instructions).toBeVisible()
+      expect(await instructions.textContent()).toContain('arm64')
       await expect(page.getByRole('link', { name: /releases auf github|releases on github/i })).toHaveAttribute(
         'href', 'https://github.com/example/audio-router/releases',
       )
