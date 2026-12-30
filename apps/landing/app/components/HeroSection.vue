@@ -4,11 +4,15 @@
 import { product } from '../../shared/product'
 import { BookOpenText } from '@lucide/vue'
 import { version } from '../../package.json'
-import { installMethods } from '../../shared/install'
+import { downloadArchive, downloadChecksum, installCommands, installMethods } from '../../shared/install'
 
 const { t } = useI18n()
 const links = useSiteLinks()
 const { method, choose } = useInstallMethod()
+const downloadNote = computed(() => t('install.download.note', {
+  archive: downloadArchive,
+  checksum: downloadChecksum,
+}))
 </script>
 
 <template>
@@ -30,10 +34,13 @@ const { method, choose } = useInstallMethod()
           </UiTabsList>
           <UiTabsContent v-for="id in installMethods" :key="id" :value="id" class="mt-2 flex flex-col gap-3">
             <InstallSnippet :method="id" :title="t(`install.${id}.title`)" />
-            <p class="px-1 text-sm text-muted-foreground">{{ t(`install.${id}.note`) }}</p>
+            <p class="px-1 text-sm text-muted-foreground">{{ id === 'download' ? downloadNote : t('install.homebrew.note') }}</p>
           </UiTabsContent>
         </UiTabs>
-        <noscript class="px-1 text-sm text-muted-foreground" v-text="t('install.download.note')" />
+        <noscript
+          class="mt-3 block px-1 text-sm whitespace-pre-line [overflow-wrap:anywhere] text-muted-foreground"
+          v-text="[installCommands.download.join('\n'), downloadNote].join('\n\n')"
+        />
         <p class="mt-3 border-t px-1 pt-3 text-sm text-muted-foreground">{{ t('install.requirements') }}</p>
         <p class="px-1 text-sm text-muted-foreground">
           {{ t('install.version', { version }) }}

@@ -42,7 +42,7 @@
     "download": {
       "tab": "Download",
       "title": "Herunterladen und prüfen",
-      "note": "Lade das arm64-Zip und die Prüfsumme von GitHub Releases herunter. Prüfe den Download, entpacke das Zip und ziehe audio-router.app nach /Applications. Die manuelle Installation ist nicht verifiziert."
+      "note": "Lade {archive} und {checksum} von GitHub Releases herunter. Speichere beide Dateien im selben Ordner und führe den Befehl dort im Terminal aus. Wenn die Prüfung erfolgreich ist, entpacke das Zip und ziehe audio-router.app nach /Applications. Die manuelle Installation ist nicht verifiziert."
     },
     "version": "Aktuelle Version: {version}",
     "releases": "Alle Releases auf GitHub"
@@ -89,7 +89,7 @@
     },
     "play": {
       "title": "Audio abspielen",
-      "text": "Schalte die Route im Menü ein und spiele Audio in der App ab. Erlaube die Audioaufnahme, wenn macOS danach fragt."
+      "text": "Spiele Audio in der App ab. Schau im Menü nach, ob neben der Route ein Häkchen steht. Wenn es fehlt, wähle die Route aus, um sie einzuschalten. Erlaube die Audioaufnahme, wenn macOS danach fragt."
     }
   },
   "license": {

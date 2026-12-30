@@ -13,6 +13,10 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
   version: string
 }
 
+const archive = `audio-router-${version}-arm64.zip`
+const checksum = `${archive}.sha256`
+const verifyCommand = `shasum -a 256 -c ${checksum}`
+
 const locales = [
   {
     code: 'en-US',
@@ -25,6 +29,8 @@ const locales = [
     privacy: /Privacy/,
     download: 'Download',
     versionText: `Current version: ${version}`,
+    downloadFiles: `${archive} and ${checksum}`,
+    downloadFolder: 'Save both files in the same folder',
   },
   {
     code: 'de-DE',
@@ -37,6 +43,8 @@ const locales = [
     privacy: /Datenschutz/,
     download: 'Download',
     versionText: `Aktuelle Version: ${version}`,
+    downloadFiles: `${archive} und ${checksum}`,
+    downloadFolder: 'Speichere beide Dateien im selben Ordner',
   },
 ]
 
@@ -97,7 +105,10 @@ for (const locale of locales) {
         })
       }).toPass({ timeout: 15_000 })
       await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0)
-      const command = page.getByText('shasum -a 256 -c audio-router-<version>-arm64.zip.sha256')
+      const panel = page.getByRole('tabpanel')
+      const command = panel.getByText(verifyCommand, { exact: true })
+      await expect(panel).toContainText(locale.downloadFiles)
+      await expect(panel).toContainText(locale.downloadFolder)
       await expect(command).toHaveCount(1)
       await expect(command).toBeVisible()
       const hidden = await command.evaluate((node) => node.scrollWidth - node.clientWidth)
@@ -319,13 +330,16 @@ test.describe('visiting without JavaScript', () => {
     await expect(page.getByRole('main').getByRole('link', { name: 'Go to the start page' })).toBeVisible()
   })
 
-  for (const locale of ['en-US', 'de-DE']) {
-    test(`shows the download instructions and release link in ${locale}`, async ({ page }) => {
-      await page.goto(`/${locale}`)
+  for (const locale of locales) {
+    test(`shows the download instructions and release link in ${locale.code}`, async ({ page }) => {
+      await page.goto(`/${locale.code}`)
       await expect(page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first()).toBeVisible()
       const instructions = page.locator('noscript')
       await expect(instructions).toBeVisible()
-      expect(await instructions.textContent()).toContain('arm64')
+      const text = await instructions.textContent()
+      expect(text).toContain(verifyCommand)
+      expect(text).toContain(locale.downloadFiles)
+      expect(text).toContain(locale.downloadFolder)
       await expect(page.getByRole('link', { name: /releases auf github|releases on github/i })).toHaveAttribute(
         'href', 'https://github.com/example/audio-router/releases',
       )

@@ -3,6 +3,7 @@
 
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { version } from '../package.json'
 import { homebrewCommand, installCommands, installMethods, isInstallMethod } from '../shared/install'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -24,7 +25,7 @@ function shellLines(page: string): Set<string> {
 
 describe('the ways to install on the page', () => {
   const readme = readmeText()
-  const documented = shellLines(readme)
+  const documented = shellLines(readme.replaceAll('<version>', version))
 
   it('are exactly Homebrew and the download', () => {
     expect([...installMethods]).toEqual(['homebrew', 'download'])

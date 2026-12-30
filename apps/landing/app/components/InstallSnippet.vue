@@ -3,7 +3,6 @@
 <script setup lang="ts">
 import { installCommands, type InstallMethod } from '../../shared/install'
 
-// The checksum template needs a release version before it can run.
 const props = defineProps<{ method: InstallMethod; title: string }>()
 const { t } = useI18n()
 const text = computed(() => installCommands[props.method].join('\n'))

@@ -42,7 +42,7 @@
     "download": {
       "tab": "Download",
       "title": "Download and verify",
-      "note": "Get the arm64 ZIP and its checksum from GitHub Releases. After checking the download, unzip it and drag audio-router.app to /Applications. Manual installation is not verified."
+      "note": "Get {archive} and {checksum} from GitHub Releases. Save both files in the same folder and run the command there in Terminal. If the check passes, unzip the archive and drag audio-router.app to /Applications. Manual installation is not verified."
     },
     "version": "Current version: {version}",
     "releases": "All releases on GitHub"
@@ -89,7 +89,7 @@
     },
     "play": {
       "title": "Play audio",
-      "text": "Turn on the route in the menu and play audio in the app. Allow audio capture when macOS asks."
+      "text": "Play audio in the app. Check that the route has a checkmark in the menu. If it is unchecked, select it to turn it on. Allow audio capture when macOS asks."
     }
   },
   "license": {
