@@ -70,3 +70,8 @@
   --sidebar-border: oklch(0.3 0.005 250);
   --sidebar-ring: #7a9feb;
 }
+
+.duxt-code pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -3,6 +3,7 @@
 
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { version } from '../package.json'
 import { homebrewCommand, installCommands, installMethods, isInstallMethod } from '../shared/install'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -24,7 +25,7 @@ function shellLines(page: string): Set<string> {
 
 describe('the ways to install on the page', () => {
   const readme = readmeText()
-  const documented = shellLines(readme)
+  const documented = shellLines(readme.replaceAll('<version>', version))
 
   it('are exactly Homebrew and the download', () => {
     expect([...installMethods]).toEqual(['homebrew', 'download'])
@@ -38,18 +39,6 @@ describe('the ways to install on the page', () => {
   it('use only commands of the README', () => {
     for (const method of installMethods) {
       for (const line of installCommands[method]) expect(documented, line).toContain(line)
-    }
-  })
-
-  it('carry a "not verified" note in both languages, as the README does', () => {
-    expect(readme).toMatch(/Not verified: an install from the tap/)
-    for (const locale of ['en-US', 'de-DE']) {
-      const messages = JSON.parse(read(`../i18n/locales/${locale}.json`)) as {
-        install: Record<string, { note: string }>
-      }
-      for (const method of installMethods) {
-        expect(messages.install[method]?.note, `${locale} ${method}`).toMatch(/not verified|nicht verifiziert/i)
-      }
     }
   })
 

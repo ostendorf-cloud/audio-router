@@ -13,6 +13,10 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
   version: string
 }
 
+const archive = `audio-router-${version}-arm64.zip`
+const checksum = `${archive}.sha256`
+const verifyCommand = `shasum -a 256 -c ${checksum}`
+
 const locales = [
   {
     code: 'en-US',
@@ -25,6 +29,8 @@ const locales = [
     privacy: /Privacy/,
     download: 'Download',
     versionText: `Current version: ${version}`,
+    downloadFiles: `${archive} and ${checksum}`,
+    downloadFolder: 'Save both files in the same folder',
   },
   {
     code: 'de-DE',
@@ -37,6 +43,8 @@ const locales = [
     privacy: /Datenschutz/,
     download: 'Download',
     versionText: `Aktuelle Version: ${version}`,
+    downloadFiles: `${archive} und ${checksum}`,
+    downloadFolder: 'Speichere beide Dateien im selben Ordner',
   },
 ]
 
@@ -97,7 +105,10 @@ for (const locale of locales) {
         })
       }).toPass({ timeout: 15_000 })
       await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0)
-      const command = page.getByText('shasum -a 256 -c audio-router-<version>-arm64.zip.sha256')
+      const panel = page.getByRole('tabpanel')
+      const command = panel.getByText(verifyCommand, { exact: true })
+      await expect(panel).toContainText(locale.downloadFiles)
+      await expect(panel).toContainText(locale.downloadFolder)
       await expect(command).toHaveCount(1)
       await expect(command).toBeVisible()
       const hidden = await command.evaluate((node) => node.scrollWidth - node.clientWidth)
@@ -106,11 +117,10 @@ for (const locale of locales) {
       await expect(tabs.getByRole('tab', { name: locale.download })).toHaveAttribute('aria-selected', 'true')
     })
 
-    test('shows the requirements and the marks "not verified"', async ({ page }) => {
+    test('shows the installation requirements', async ({ page }) => {
       await page.goto(`/${locale.code}`)
       await expect(page.getByText(/14\.2/).first()).toBeVisible()
-      await expect(page.getByText(/macOS 27/).first()).toBeVisible()
-      await expect(page.getByText(/not verified|nicht verifiziert/i).first()).toBeVisible()
+      await expect(page.getByText(/Apple silicon/i).first()).toBeVisible()
     })
 
     test('links to the imprint and the privacy page when both are set', async ({ page }) => {
@@ -176,42 +186,37 @@ test('asks no other origin for anything', async ({ page }) => {
   expect(foreign).toEqual([])
 })
 
-// The menu and the settings window are drawn in the page: one picture each, named by its alt text, with the
-// texts of the app inside, in both color modes and at both widths. The sideways scroll test below covers them.
-const illustrations = {
-  'en-US': {
-    menu: /^Illustration of the Audio Router menu, not a screenshot/,
-    settings: /^Illustration of the Audio Router settings window, not a screenshot/,
-  },
-  'de-DE': {
-    menu: /^Illustration des Menüs von Audio Router, kein Screenshot/,
-    settings: /^Illustration des Einstellungsfensters von Audio Router, kein Screenshot/,
-  },
+const screenshots = {
+  'en-US': { menu: /^Audio Router menu/, settings: /^Audio Router settings/ },
+  'de-DE': { menu: /^Menü von Audio Router/, settings: /^Einstellungen von Audio Router/ },
 }
-for (const locale of ['en-US', 'de-DE'] as const) {
-  for (const mode of modes) {
-    for (const width of widths) {
-      test(`draws the menu and the settings window as illustrations: ${locale}, ${mode}, ${width} px`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ colorScheme: mode })
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(`/${locale}`)
-        const menu = page.getByRole('img', { name: illustrations[locale].menu })
-        const settings = page.getByRole('img', { name: illustrations[locale].settings })
-        await menu.scrollIntoViewIfNeeded()
-        await expect(menu).toBeVisible()
-        await expect(menu.getByText('Spotify: Running')).toBeVisible()
-        await expect(menu.getByText('Quit Audio Router')).toBeVisible()
-        await settings.scrollIntoViewIfNeeded()
-        await expect(settings).toBeVisible()
-        await expect(settings.getByText('Add route…')).toBeVisible()
-        await expect(menu.locator('button, input, a, [tabindex]')).toHaveCount(0)
-        await expect(settings.locator('button, input, a, [tabindex]')).toHaveCount(0)
-      })
+test.describe('app screenshots without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const locale of ['en-US', 'de-DE'] as const) {
+    for (const mode of modes) {
+      for (const width of [390, 1280, 1920, 2560]) {
+        test(`loads both captures within their native size: ${locale}, ${mode}, ${width} px`, async ({ page }) => {
+          await page.emulateMedia({ colorScheme: mode })
+          await page.setViewportSize({ width, height: 900 })
+          await page.goto(`/${locale}`)
+          for (const [name, nativeWidth, nativeHeight] of [['menu', 362, 294], ['settings', 572, 562]] as const) {
+            const image = page.getByRole('img', { name: screenshots[locale][name] })
+            await expect(image).toHaveAttribute('src', `/screenshots/${name}.png`)
+            await image.scrollIntoViewIfNeeded()
+            await expect(image).toBeVisible()
+            await expect(image).toHaveJSProperty('naturalWidth', nativeWidth)
+            await expect(image).toHaveJSProperty('naturalHeight', nativeHeight)
+            const box = (await image.boundingBox())!
+            expect(box.width).toBeLessThanOrEqual(nativeWidth)
+            expect(box.height).toBeLessThanOrEqual(nativeHeight)
+            expect(box.x).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width).toBeLessThanOrEqual(width)
+          }
+        })
+      }
     }
   }
-}
+})
 
 // No text may be cut off: a code block wraps its long lines, and the page never scrolls sideways.
 for (const width of widths) {
@@ -308,3 +313,38 @@ for (const { locale, label, copied, recovery } of clipboardCases) {
     await expect(copy).toBeFocused()
   })
 }
+
+test.describe('visiting without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('an unknown address still offers a way back', async ({ page }) => {
+    const response = await page.goto('/missing-page')
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist')
+    await expect(page.getByRole('main').getByRole('link', { name: 'Go to the start page' })).toBeVisible()
+  })
+
+  for (const locale of locales) {
+    test(`shows the download instructions and release link in ${locale.code}`, async ({ page }) => {
+      await page.goto(`/${locale.code}`)
+      await expect(page.getByText('brew install --cask ostendorf-cloud/tap/audio-router').first()).toBeVisible()
+      const instructions = page.locator('noscript')
+      await expect(instructions).toBeVisible()
+      const text = await instructions.textContent()
+      expect(text).toContain(verifyCommand)
+      expect(text).toContain(locale.downloadFiles)
+      expect(text).toContain(locale.downloadFolder)
+      await expect(page.getByRole('link', { name: /releases auf github|releases on github/i })).toHaveAttribute(
+        'href', 'https://github.com/example/audio-router/releases',
+      )
+    })
+  }
+})
+
+test('the language chooser has a share image before any script runs', async ({ request }) => {
+  const response = await request.get('/')
+  const html = await response.text()
+  const image = /<meta property="og:image" content="([^"]+)">/.exec(html)?.[1]
+  expect(image).toBeDefined()
+  expect((await request.get(image!)).headers()['content-type']).toContain('image/png')
+})

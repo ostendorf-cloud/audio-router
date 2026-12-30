@@ -35,7 +35,7 @@ The global baseline already applies here and is not repeated below.
   `Resources/Branding` holds the icon sources and the committed PNGs: `Resources/Branding/AGENTS.md`.
 - `.github/workflows/`: pins, release flows (app, sites) and CodeQL scope are in `.github/workflows/AGENTS.md`.
 - `apps/landing` is the prerendered landing page (Nuxt), built into the image `build/landing` on static-server.
-  Settings, the interface illustration and the README rule: `apps/landing/AGENTS.md`.
+  Settings, the app screenshots and the README rule: `apps/landing/AGENTS.md`.
 - `charts/audio-router` is the Helm chart of both sites. `build/landing` and `build/docs` hold their images.
 - `docs/` holds the user docs in English and in German (`docs/de/`), `apps/docs` builds them as a static site.
   Rules, the owner's templates and the outside list: `apps/docs/AGENTS.md`.
@@ -78,8 +78,8 @@ run in CI only. The other `check:landing-*` and `check:docs-*` tasks need Node a
   Agents cannot verify on a real Mac: the sandbox has no audio permission and Core Audio lists no devices there.
 - A claim marked "not verified" in the README, the docs or `CONTRIBUTING.md` stays marked until the owner's hardware
   checklist confirms it.
-- Keep the landing page text in step with the README and the getting started pages of `docs/`: it says nothing they
-  do not, and a "not verified" mark leaves the page in the same pull request as theirs.
+- Keep the landing page in step with the README and the getting started pages of `docs/`. Omit unverified claims
+  from the landing page and keep the verification notes in the README and docs.
 - Every Swift file starts with the license header:
 
   ```swift

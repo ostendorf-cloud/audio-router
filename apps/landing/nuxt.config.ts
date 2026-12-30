@@ -10,6 +10,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   devtools: { enabled: false },
   telemetry: false,
+  experimental: { prerenderErrorPages: [404] },
 
   // The shared UI library.
   extends: ['@ostendorf-cloud/ui'],
