@@ -17,4 +17,4 @@ allowBuilds:
   # and pnpm refuses the install when a build script is not allowed.
   vue-demi: true
 minimumReleaseAgeExclude:
-  - '@ostendorf-cloud/ui@0.5.2'
+  - '@ostendorf-cloud/ui@0.20.0'
