@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.2.1](https://github.com/ostendorf-cloud/audio-router/compare/v0.2.0...v0.2.1) (2027-01-01)
+
+### Bug Fixes
+
+- **landing:** show the consumer dispute resolution notice (#131)
+- **site:** improve the landing page and documentation entry (#130)
+- **deps:** update minor and patch updates (#123)
+- **ci:** use the chart test image and shared Renovate preset (#126)
+- **landing:** make install command copying reliable (#125)
+- **docs:** reload navigation when the language changes (#121)
+- write Audio Router properly and keep developer tools off the landing page (#119)
+
 ## [v0.2.0](https://github.com/ostendorf-cloud/audio-router/compare/v0.1.0...v0.2.0) (2026-12-27)
 
 ### Features
