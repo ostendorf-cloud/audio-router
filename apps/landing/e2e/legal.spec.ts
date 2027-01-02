@@ -20,6 +20,10 @@ const blocks = {
   'en-US': ['Hosting on a rented server', 'Delivery through Cloudflare', 'Server log files'],
   'de-DE': ['Hosting auf einem gemieteten Server', 'Auslieferung über Cloudflare', 'Server-Log-Dateien'],
 }
+const cloudflareContract = {
+  'en-US': 'A data processing agreement is in place with Cloudflare.',
+  'de-DE': 'Mit Cloudflare besteht ein Vertrag über Auftragsverarbeitung.',
+}
 /** The address of a page. The server adds a slash to the address of a folder. */
 const address = (locale: string, path: string) => new RegExp(`/${locale}${path}/?$`)
 const mail = { 'en-US': 'mail server that we operate', 'de-DE': 'Mailserver verarbeitet' }
@@ -104,6 +108,7 @@ for (const locale of locales) {
     for (const heading of blocks[locale]) {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible()
     }
+    await expect(page.getByText(cloudflareContract[locale])).toBeVisible()
     await expect(page.getByText(mail[locale])).toBeVisible()
     for (const paragraph of siteStorage[locale]) {
       await expect(page.getByText(paragraph)).toBeVisible()
