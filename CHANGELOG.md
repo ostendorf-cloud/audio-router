@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.2.2](https://github.com/ostendorf-cloud/audio-router/compare/v0.2.1...v0.2.2) (2027-01-02)
+
+### Bug Fixes
+
+- **deps:** update ostendorf-cloud/ui to 0.21.0 (#132)
+
 ## [v0.2.1](https://github.com/ostendorf-cloud/audio-router/compare/v0.2.0...v0.2.1) (2027-01-01)
 
 ### Bug Fixes
